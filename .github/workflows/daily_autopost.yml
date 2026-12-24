@@ -1,0 +1,113 @@
+name: Daily AI Autopost (15 Posts/Day - Free)
+
+on:
+  # 15 hourly slots from 09:00 AM to 11:00 PM Asia/Karachi (UTC+5)
+  # GitHub Actions cron uses UTC: 04:00 -> 18:00 UTC
+  schedule:
+    - cron: "0 4-18 * * *"
+  # Allows one-click manual test runs from the GitHub Actions tab
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "live = post to FB+IG, dry-run = render 15 preview images only"
+        required: true
+        default: "live"
+        type: choice
+        options:
+          - live
+          - dry-run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiwithaftab-autopost
+  cancel-in-progress: false
+
+jobs:
+  autopost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install lightweight free dependencies
+        run: pip install -r requirements.txt
+
+      - name: Dry-run preview batch (15 branded posts)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+          POSTS_PER_DAY: "15"
+        run: python scripts/run_autopost.py --dry-run --count 15
+
+      - name: Commit dry-run gallery to GitHub Pages
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+        run: |
+          git config user.name "aiwithaftab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: render 15 dry-run preview posts"
+            git push
+          fi
+
+      - name: Step 1 — Render next hourly post JPEG
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+          POSTS_PER_DAY: "15"
+        run: python scripts/run_autopost.py --prepare-slot
+
+      - name: Step 2 — Push JPEG to GitHub Pages (free HTTPS hosting for Meta API)
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        run: |
+          if [ -f state/pending_post.json ]; then
+            git config user.name "aiwithaftab-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add docs/posts/
+            if ! git diff --cached --quiet; then
+              git commit -m "chore: host next post image on GitHub Pages"
+              git push
+            fi
+          fi
+
+      - name: Step 3 — Publish to Facebook Page + Instagram Business via Meta Graph API
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          META_GRAPH_VERSION: "v21.0"
+          PUBLIC_BASE_URL: ${{ secrets.PUBLIC_BASE_URL }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+          POSTS_PER_DAY: "15"
+        run: python scripts/run_autopost.py --publish-pending
+
+      - name: Step 4 — Commit updated history & public gallery
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.mode == 'live') }}
+        run: |
+          git config user.name "aiwithaftab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/history.json docs/index.html
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update autopost history and gallery"
+            git pull --rebase origin main || true
+            git push
+          fi

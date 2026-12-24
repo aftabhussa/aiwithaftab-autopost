@@ -1,0 +1,358 @@
+"""
+Main automated daily posting orchestrator for @aiwithaftab (100% Free Stack).
+
+Modes:
+  1) Local dry-run preview (zero credentials needed!):
+     python scripts/run_autopost.py --dry-run --count 15
+
+  2) GitHub Actions Step A (render next slot image + save pending_post.json):
+     python scripts/run_autopost.py --prepare-slot
+
+  3) GitHub Actions Step C (wait for GitHub Pages HTTPS URL -> publish FB + IG -> update history):
+     python scripts/run_autopost.py --publish-pending
+
+  4) Single local live run (when PUBLIC_BASE_URL is already serving the image):
+     python scripts/run_autopost.py --dry-run --count 1
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import pathlib
+import sys
+from typing import Dict, List
+from zoneinfo import ZoneInfo
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+
+from ai_generator import generate_live_post  # noqa: E402
+from content_bank import PILLAR_META, PILLAR_ORDER, get_pillar_balanced_order  # noqa: E402
+from meta_publisher import (  # noqa: E402
+    publish_facebook_photo,
+    publish_instagram_photo,
+    wait_for_public_image,
+)
+from render_post import render_post_jpeg  # noqa: E402
+
+DOCS_DIR = ROOT / "docs"
+POSTS_DIR = DOCS_DIR / "posts"
+STATE_DIR = ROOT / "state"
+HISTORY_FILE = STATE_DIR / "history.json"
+PENDING_FILE = STATE_DIR / "pending_post.json"
+INDEX_HTML = DOCS_DIR / "index.html"
+
+
+def _load_dotenv() -> None:
+    env_path = ROOT / ".env"
+    if not env_path.exists():
+        return
+    for line in env_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+def _now_local() -> dt.datetime:
+    tz_name = os.getenv("TIMEZONE", "Asia/Karachi").strip() or "Asia/Karachi"
+    try:
+        return dt.datetime.now(ZoneInfo(tz_name))
+    except Exception:
+        return dt.datetime.now(dt.timezone(dt.timedelta(hours=5)))
+
+
+def _load_history() -> dict:
+    if HISTORY_FILE.exists():
+        try:
+            return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pass
+    return {"posted": [], "bank_cursor": 0}
+
+
+def _save_history(history: dict) -> None:
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    HISTORY_FILE.write_text(json.dumps(history, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+def _today_posted_count(history: dict, date_str: str) -> int:
+    return sum(1 for item in history.get("posted", []) if item.get("date") == date_str)
+
+
+def _format_caption(post: dict, handle: str) -> str:
+    meta = PILLAR_META[post["pillar"]]
+    caption = post["caption"].strip().replace("@aiwithaftab", handle)
+    return f"{caption}\n\n{meta['hashtags']}"
+
+
+def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: bool = True) -> dict:
+    pillar = PILLAR_ORDER[slot_index % len(PILLAR_ORDER)]
+    if allow_ai:
+        live = generate_live_post(pillar, slot_index, date_str)
+        if live:
+            return live
+
+    bank = get_pillar_balanced_order()
+    cursor = int(history.get("bank_cursor", 0))
+    chosen = bank[cursor % len(bank)].copy()
+    chosen["source"] = "content_bank"
+    history["bank_cursor"] = (cursor + 1) % len(bank)
+    return chosen
+
+
+def _build_gallery_html(date_str: str, items: List[dict], handle: str) -> None:
+    cards = []
+    for item in items:
+        rel_img = html.escape(item["rel_image"])
+        pillar_lbl = html.escape(PILLAR_META[item["pillar"]]["label"])
+        accent = PILLAR_META[item["pillar"]]["accent"]
+        title = html.escape(f"{item['title']} — {item['highlight']}")
+        caption = html.escape(item["full_caption"])
+        status = html.escape(item.get("status", "PREVIEW"))
+        slot = item["slot"]
+        cards.append(
+            f"""
+        <article class="card" style="border-top: 4px solid {accent};">
+          <div class="meta">
+            <span class="pill" style="color:{accent};border-color:{accent};">{pillar_lbl}</span>
+            <span class="slot">SLOT {slot:02d} · {status}</span>
+          </div>
+          <img src="{rel_img}" alt="{title}" loading="lazy" />
+          <h3>{title}</h3>
+          <pre class="cap">{caption}</pre>
+        </article>"""
+        )
+
+    page = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{html.escape(handle)} — Automated Daily Posts ({html.escape(date_str)})</title>
+  <style>
+    :root {{ color-scheme: dark; }}
+    body {{
+      margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #050507; color: #f8f9fc; padding: 28px 20px 60px;
+      background-image: linear-gradient(#1b1d2438 1px, transparent 1px),
+                        linear-gradient(90deg, #1b1d2438 1px, transparent 1px);
+      background-size: 48px 48px;
+    }}
+    header {{ max-width: 1320px; margin: 0 auto 28px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; }}
+    h1 {{ margin: 0; font-size: 26px; letter-spacing: .5px; }}
+    .hl {{ background: #F9DF50; color: #050507; padding: 4px 10px; font-weight: 800; }}
+    .sub {{ color: #a8b0c0; font-size: 13px; margin-top: 6px; }}
+    .grid {{ max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 22px; }}
+    .card {{ background: #0e1016; border: 1px solid #242834; padding: 14px; display:flex; flex-direction:column; gap:10px; }}
+    .meta {{ display:flex; justify-content:space-between; align-items:center; font-size: 11px; }}
+    .pill {{ border: 1px solid; padding: 3px 8px; font-weight: 700; }}
+    .slot {{ color: #a8b0c0; }}
+    img {{ width: 100%; height: auto; display:block; border: 1px solid #1b1d24; }}
+    h3 {{ margin: 4px 0 0; font-size: 14px; color: #F9DF50; }}
+    .cap {{ white-space: pre-wrap; font-family: system-ui, sans-serif; font-size: 12px; line-height: 1.45; color: #cfd6e3; margin: 0; max-height: 180px; overflow:auto; }}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span class="hl">{html.escape(handle)}</span> Daily AI Autopost Gallery</h1>
+      <div class="sub">Batch Date: {html.escape(date_str)} · {len(items)} posts · 100% Free Stack (Python + GitHub Pages + GitHub Actions + Meta Graph API)</div>
+    </div>
+  </header>
+  <main class="grid">
+    {"".join(cards)}
+  </main>
+</body>
+</html>
+"""
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    INDEX_HTML.write_text(page, encoding="utf-8")
+
+
+def cmd_dry_run(count: int, allow_ai: bool) -> None:
+    now = _now_local()
+    date_str = now.strftime("%Y-%m-%d")
+    handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
+    history = _load_history()
+    total_slots = max(count, int(os.getenv("POSTS_PER_DAY", "15")))
+
+    day_dir = POSTS_DIR / date_str
+    day_dir.mkdir(parents=True, exist_ok=True)
+
+    rendered_items: List[dict] = []
+    temp_history = json.loads(json.dumps(history))
+    for i in range(count):
+        slot = i + 1
+        post = _pick_next_post(temp_history, date_str, i, allow_ai=allow_ai)
+        filename = f"slot_{slot:02d}_{post['id']}.jpg"
+        out_path = day_dir / filename
+        render_post_jpeg(post, out_path, slot_num=slot, total_slots=total_slots, handle=handle)
+        full_caption = _format_caption(post, handle)
+        rendered_items.append(
+            {
+                "slot": slot,
+                "id": post["id"],
+                "pillar": post["pillar"],
+                "layout": post["layout"],
+                "title": post["title"],
+                "highlight": post["highlight"],
+                "rel_image": f"posts/{date_str}/{filename}",
+                "full_caption": full_caption,
+                "status": "DRY-RUN",
+                "source": post.get("source", "content_bank"),
+            }
+        )
+        print(f"[dry-run] Rendered {slot:02d}/{count:02d}: {out_path.name} ({post['pillar']} / {post['layout']})")
+
+    manifest = day_dir / "manifest.json"
+    manifest.write_text(json.dumps(rendered_items, indent=2, ensure_ascii=False), encoding="utf-8")
+    _build_gallery_html(date_str, rendered_items, handle)
+    print(f"\n[dry-run] Done! Preview gallery: {INDEX_HTML}")
+    print(f"[dry-run] Manifest JSON: {manifest}")
+
+
+def cmd_prepare_slot() -> None:
+    now = _now_local()
+    date_str = now.strftime("%Y-%m-%d")
+    posts_per_day = int(os.getenv("POSTS_PER_DAY", "15"))
+    handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
+
+    history = _load_history()
+    posted_today = _today_posted_count(history, date_str)
+    if posted_today >= posts_per_day:
+        print(f"[prepare] Daily target reached ({posted_today}/{posts_per_day}) for {date_str}. Skipping.")
+        if PENDING_FILE.exists():
+            PENDING_FILE.unlink()
+        return
+
+    slot = posted_today + 1
+    post = _pick_next_post(history, date_str, posted_today, allow_ai=True)
+    day_dir = POSTS_DIR / date_str
+    day_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"slot_{slot:02d}_{post['id']}.jpg"
+    out_path = day_dir / filename
+    render_post_jpeg(post, out_path, slot_num=slot, total_slots=posts_per_day, handle=handle)
+
+    pending = {
+        "date": date_str,
+        "slot": slot,
+        "posts_per_day": posts_per_day,
+        "id": post["id"],
+        "pillar": post["pillar"],
+        "layout": post["layout"],
+        "title": post["title"],
+        "highlight": post["highlight"],
+        "rel_image": f"posts/{date_str}/{filename}",
+        "full_caption": _format_caption(post, handle),
+        "source": post.get("source", "content_bank"),
+        "next_bank_cursor": history["bank_cursor"],
+        "prepared_at": now.isoformat(),
+    }
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    PENDING_FILE.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"[prepare] Ready slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({post['source']})")
+
+
+def cmd_publish_pending() -> None:
+    if not PENDING_FILE.exists():
+        print("[publish] No pending_post.json found (likely daily quota already reached).")
+        return
+
+    pending = json.loads(PENDING_FILE.read_text(encoding="utf-8"))
+    token = os.getenv("META_ACCESS_TOKEN", "").strip()
+    fb_page_id = os.getenv("FB_PAGE_ID", "").strip()
+    ig_user_id = os.getenv("IG_USER_ID", "").strip()
+    base_url = os.getenv("PUBLIC_BASE_URL", "").strip().rstrip("/")
+    handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
+
+    if not (token and base_url and (fb_page_id or ig_user_id)):
+        raise RuntimeError(
+            "Missing required secrets: META_ACCESS_TOKEN, PUBLIC_BASE_URL, and FB_PAGE_ID/IG_USER_ID. "
+            "See SETUP_FREE_GITHUB.md."
+        )
+
+    image_url = f"{base_url}/{pending['rel_image']}"
+    if not wait_for_public_image(image_url):
+        raise RuntimeError(f"Image did not become reachable via HTTPS in time: {image_url}")
+
+    results: Dict[str, dict] = {}
+    errors: List[str] = []
+
+    if fb_page_id:
+        try:
+            results["facebook"] = publish_facebook_photo(fb_page_id, token, image_url, pending["full_caption"])
+            print(f"[publish] Facebook OK -> {results['facebook']['post_id']}")
+        except Exception as exc:
+            errors.append(str(exc))
+            print(f"[publish] ERROR {exc}")
+
+    if ig_user_id:
+        try:
+            results["instagram"] = publish_instagram_photo(ig_user_id, token, image_url, pending["full_caption"])
+            print(f"[publish] Instagram OK -> {results['instagram']['post_id']}")
+        except Exception as exc:
+            errors.append(str(exc))
+            print(f"[publish] ERROR {exc}")
+
+    if not results:
+        raise RuntimeError("Both platforms failed: " + " | ".join(errors))
+
+    history = _load_history()
+    history["bank_cursor"] = pending.get("next_bank_cursor", history.get("bank_cursor", 0))
+    record = {
+        "date": pending["date"],
+        "slot": pending["slot"],
+        "id": pending["id"],
+        "pillar": pending["pillar"],
+        "layout": pending["layout"],
+        "title": pending["title"],
+        "highlight": pending["highlight"],
+        "rel_image": pending["rel_image"],
+        "image_url": image_url,
+        "full_caption": pending["full_caption"],
+        "results": {k: v.get("post_id") for k, v in results.items()},
+        "errors": errors,
+        "status": "LIVE" if not errors else "PARTIAL",
+        "published_at": _now_local().isoformat(),
+    }
+    history.setdefault("posted", []).append(record)
+    # Keep last 200 entries so history.json stays tiny
+    history["posted"] = history["posted"][-200:]
+    _save_history(history)
+    PENDING_FILE.unlink(missing_ok=True)
+
+    # Refresh public gallery with latest 30 live posts
+    latest = list(reversed(history["posted"][-30:]))
+    _build_gallery_html(pending["date"], latest, handle)
+    if errors:
+        raise RuntimeError("Published with partial errors: " + " | ".join(errors))
+
+
+def main() -> None:
+    _load_dotenv()
+    parser = argparse.ArgumentParser(description="100% Free FB+IG Daily Autoposter for @aiwithaftab")
+    parser.add_argument("--dry-run", action="store_true", help="Render sample posts + HTML gallery locally (no API needed)")
+    parser.add_argument("--count", type=int, default=15, help="Number of posts to render in --dry-run")
+    parser.add_argument("--no-ai", action="store_true", help="Force built-in content bank during --dry-run")
+    parser.add_argument("--prepare-slot", action="store_true", help="Render next daily slot JPEG for GitHub Pages")
+    parser.add_argument("--publish-pending", action="store_true", help="Publish pending slot to FB + IG via Meta Graph API")
+    args = parser.parse_args()
+
+    if args.dry_run:
+        cmd_dry_run(count=args.count, allow_ai=not args.no_ai)
+    elif args.prepare_slot:
+        cmd_prepare_slot()
+    elif args.publish_pending:
+        cmd_publish_pending()
+    else:
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()
