@@ -165,6 +165,28 @@
       ],
       "status": "PARTIAL",
       "published_at": "2026-12-25T22:02:10.151232+05:00"
+    },
+    {
+      "date": "2026-12-25",
+      "slot": 9,
+      "id": "ai_2026-12-25_09_ai_automation",
+      "pillar": "AI_AUTOMATION",
+      "layout": "prompt_box",
+      "style": "pastel_mascot",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "4-STEP AI WORKFLOW",
+      "highlight": "FOR LEADS AND OPS",
+      "rel_image": "posts/2026-12-25/slot_09_ai_2026-12-25_09_ai_automation.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-25/slot_09_ai_2026-12-25_09_ai_automation.jpg",
+      "full_caption": "Most small business owners waste 15 hours a week doing manual admin work that a basic AI workflow can handle in minutes.\n\nYeh sab tasks tedious hain, but they don't need a human brain. Jab main as an AI consultant kisi business ke andar audit karta hoon, toh main pehle repetitive bottlenecks dhoondhta hoon, not fancy tech.\n\nAgar aap apni operations ko streamline nahi karenge, toh scaling ke waqt team burnout ho jayegi. The secret is building simple systems using tools you already pay for, like Zapier, OpenAI, and Notion.\n\nWhat is your #1 operational bottleneck right now?\n\n#AIAutomation #NoCode #AIwithAftab #WorkflowAutomation #AIAgents #AutomationSkills #BuildWithAI #TechCareers",
+      "results": {
+        "facebook": "558140044038859_122203547078694385",
+        "instagram": "18125789513056167"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-25T23:02:23.781932+05:00"
     }
   ],
   "bank_cursor": 2,
