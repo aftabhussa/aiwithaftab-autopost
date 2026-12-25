@@ -30,14 +30,40 @@ from zoneinfo import ZoneInfo
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from ai_generator import generate_live_post  # noqa: E402
+from ai_generator import generate_live_post, generate_news_post  # noqa: E402
 from content_bank import PILLAR_META, PILLAR_ORDER, get_pillar_balanced_order  # noqa: E402
 from meta_publisher import (  # noqa: E402
     publish_facebook_photo,
+    publish_facebook_text,
     publish_instagram_photo,
     wait_for_public_image,
 )
+from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
+
+# Balanced 15-slot daily variety mix so consecutive posts NEVER share style or pillar:
+#   4x pastel_mascot       (bright pastel grid + 3D plush AI mascot + glossy tiles)
+#   3x founder_portrait    (Aftab's REAL headshot executive insight card)
+#   3x breaking_news_text  (REAL live RSS AI news — FB native TEXT post + IG news brief card!)
+#   3x dark_grid_tech      (obsidian #050507 + #F9DF50 highlighter terminal card)
+#   2x split_editorial     (warm #F7F6F2 paper-grid notebook card + Aftab avatar)
+SLOT_SCHEDULE = [
+    ("pastel_mascot",      "AI_TOOLS"),       # 01 · 09:00 PKT
+    ("founder_portrait",   "AI_LEARNING"),    # 02 · 10:00 PKT
+    ("breaking_news_text", "AI_TOOLS"),       # 03 · 11:00 PKT (Live AI News!)
+    ("dark_grid_tech",     "AI_AUTOMATION"),  # 04 · 12:00 PKT
+    ("pastel_mascot",      "AI_BUSINESS"),    # 05 · 13:00 PKT
+    ("founder_portrait",   "AI_TOOLS"),       # 06 · 14:00 PKT
+    ("split_editorial",    "AI_LEARNING"),    # 07 · 15:00 PKT
+    ("breaking_news_text", "AI_AUTOMATION"),  # 08 · 16:00 PKT (Live AI News!)
+    ("pastel_mascot",      "AI_AUTOMATION"),  # 09 · 17:00 PKT
+    ("dark_grid_tech",     "AI_BUSINESS"),    # 10 · 18:00 PKT
+    ("founder_portrait",   "AI_AUTOMATION"),  # 11 · 19:00 PKT
+    ("breaking_news_text", "AI_BUSINESS"),    # 12 · 20:00 PKT (Live AI News!)
+    ("pastel_mascot",      "AI_LEARNING"),    # 13 · 21:00 PKT
+    ("dark_grid_tech",     "AI_TOOLS"),       # 14 · 22:00 PKT
+    ("split_editorial",    "AI_BUSINESS"),    # 15 · 23:00 PKT
+]
 
 DOCS_DIR = ROOT / "docs"
 POSTS_DIR = DOCS_DIR / "posts"
@@ -70,10 +96,14 @@ def _now_local() -> dt.datetime:
 def _load_history() -> dict:
     if HISTORY_FILE.exists():
         try:
-            return json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+            data = json.loads(HISTORY_FILE.read_text(encoding="utf-8"))
+            data.setdefault("posted", [])
+            data.setdefault("bank_cursor", 0)
+            data.setdefault("news_urls", [])
+            return data
         except json.JSONDecodeError:
             pass
-    return {"posted": [], "bank_cursor": 0}
+    return {"posted": [], "bank_cursor": 0, "news_urls": []}
 
 
 def _save_history(history: dict) -> None:
@@ -92,16 +122,36 @@ def _format_caption(post: dict, handle: str) -> str:
 
 
 def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: bool = True) -> dict:
-    pillar = PILLAR_ORDER[slot_index % len(PILLAR_ORDER)]
+    style, pillar = SLOT_SCHEDULE[slot_index % len(SLOT_SCHEDULE)]
+
+    # Live AI News slot (fetches REAL fresh RSS news — posts native TEXT on FB + News Card on IG!)
+    if style == "breaking_news_text" and allow_ai:
+        used_urls = set(history.get("news_urls", []))
+        article = fetch_latest_ai_news(used_urls)
+        if article:
+            news_post = generate_news_post(article, slot_index, date_str)
+            news_post["pillar"] = pillar
+            history.setdefault("news_urls", []).append(article["link"])
+            history["news_urls"] = history["news_urls"][-120:]
+            return news_post
+        # Fallback if RSS temporarily unreachable
+        style = "dark_grid_tech"
+
     if allow_ai:
         live = generate_live_post(pillar, slot_index, date_str)
         if live:
+            live["style"] = style
+            live["fb_mode"] = "photo"
             return live
 
     bank = get_pillar_balanced_order()
     cursor = int(history.get("bank_cursor", 0))
     chosen = bank[cursor % len(bank)].copy()
     chosen["source"] = "content_bank"
+    chosen["style"] = style
+    chosen["fb_mode"] = "text" if style == "breaking_news_text" else "photo"
+    if style == "breaking_news_text":
+        chosen["news_source"] = "AI INSIGHT"
     history["bank_cursor"] = (cursor + 1) % len(bank)
     return chosen
 
@@ -200,6 +250,8 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
                 "id": post["id"],
                 "pillar": post["pillar"],
                 "layout": post["layout"],
+                "style": post.get("style", "pastel_mascot"),
+                "fb_mode": post.get("fb_mode", "photo"),
                 "title": post["title"],
                 "highlight": post["highlight"],
                 "rel_image": f"posts/{date_str}/{filename}",
@@ -246,17 +298,21 @@ def cmd_prepare_slot() -> None:
         "id": post["id"],
         "pillar": post["pillar"],
         "layout": post["layout"],
+        "style": post.get("style", "pastel_mascot"),
+        "fb_mode": post.get("fb_mode", "photo"),
+        "news_url": post.get("news_url", ""),
         "title": post["title"],
         "highlight": post["highlight"],
         "rel_image": f"posts/{date_str}/{filename}",
         "full_caption": _format_caption(post, handle),
         "source": post.get("source", "content_bank"),
         "next_bank_cursor": history["bank_cursor"],
+        "news_urls": history.get("news_urls", []),
         "prepared_at": now.isoformat(),
     }
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     PENDING_FILE.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[prepare] Ready slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({post['source']})")
+    print(f"[prepare] Ready slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({pending['style']} / fb={pending['fb_mode']} / {post['source']})")
 
 
 def cmd_publish_pending() -> None:
@@ -286,8 +342,12 @@ def cmd_publish_pending() -> None:
 
     if fb_page_id:
         try:
-            results["facebook"] = publish_facebook_photo(fb_page_id, token, image_url, pending["full_caption"])
-            print(f"[publish] Facebook OK -> {results['facebook']['post_id']}")
+            if pending.get("fb_mode") == "text":
+                results["facebook"] = publish_facebook_text(fb_page_id, token, pending["full_caption"])
+                print(f"[publish] Facebook TEXT OK -> {results['facebook']['post_id']}")
+            else:
+                results["facebook"] = publish_facebook_photo(fb_page_id, token, image_url, pending["full_caption"])
+                print(f"[publish] Facebook OK -> {results['facebook']['post_id']}")
         except Exception as exc:
             errors.append(str(exc))
             print(f"[publish] ERROR {exc}")
@@ -305,12 +365,17 @@ def cmd_publish_pending() -> None:
 
     history = _load_history()
     history["bank_cursor"] = pending.get("next_bank_cursor", history.get("bank_cursor", 0))
+    if pending.get("news_urls"):
+        history["news_urls"] = pending["news_urls"][-120:]
     record = {
         "date": pending["date"],
         "slot": pending["slot"],
         "id": pending["id"],
         "pillar": pending["pillar"],
         "layout": pending["layout"],
+        "style": pending.get("style", "pastel_mascot"),
+        "fb_mode": pending.get("fb_mode", "photo"),
+        "news_url": pending.get("news_url", ""),
         "title": pending["title"],
         "highlight": pending["highlight"],
         "rel_image": pending["rel_image"],

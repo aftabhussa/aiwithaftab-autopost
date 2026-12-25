@@ -138,6 +138,22 @@ def publish_facebook_photo(fb_page_id: str, access_token: str, image_url: str, c
     return {"platform": "facebook", "post_id": data.get("post_id") or data.get("id"), "raw": data}
 
 
+def publish_facebook_text(fb_page_id: str, access_token: str, message: str) -> dict:
+    """Publish a native TEXT-ONLY status post to the Facebook Page (used for latest AI news!)."""
+    page_token = _resolve_page_access_token(fb_page_id, access_token)
+    url = f"{_graph_base()}/{fb_page_id}/feed"
+    payload = {
+        "message": message,
+        "published": "true",
+        "access_token": page_token,
+    }
+    resp = requests.post(url, data=payload, timeout=45)
+    if resp.status_code != 200:
+        raise RuntimeError(f"Facebook text post failed: {_format_error(resp)}")
+    data = resp.json()
+    return {"platform": "facebook", "mode": "text", "post_id": data.get("id"), "raw": data}
+
+
 def publish_instagram_photo(
     ig_user_id: str,
     access_token: str,

@@ -173,3 +173,93 @@ def generate_live_post(pillar: str, slot_index: int, date_str: str) -> Optional[
         if post:
             return post
     return None
+
+
+def generate_news_post(article: dict, slot_index: int, date_str: str) -> dict:
+    """Turn a real RSS AI news article into a crisp text-post + Instagram news card."""
+    source = str(article.get("source", "AI News"))
+    headline = str(article.get("title", "")).strip()
+    summary = str(article.get("summary", "")).strip()
+    link = str(article.get("link", "")).strip()
+
+    prompt = f"""You are @aiwithaftab summarizing a REAL latest AI news story for beginners, creators, and small business owners.
+Source: {source}
+Headline: {headline}
+Summary: {summary}
+
+Return ONLY a valid raw JSON object (NO markdown fences) with these exact keys:
+- "title": short uppercase card headline (<= 28 chars, punchy, NO emojis, ASCII only)
+- "highlight": short uppercase takeaway line (<= 26 chars, NO emojis, ASCII only)
+- "subtitle": 1 crisp sentence explaining what happened (<= 95 chars, NO emojis, ASCII only)
+- "bullets": list of 3 very short plain-English takeaway strings (<= 72 chars each, NO emojis, ASCII only)
+- "text_post": a strong, natural Facebook native TEXT post (550-850 chars) written in first-person educator voice:
+    * Line 1: crisp hook about the news (1-2 tasteful emojis)
+    * Short explanation of what actually happened (stick strictly to the headline & summary — NEVER invent fake numbers!)
+    * "Why it matters:" with 3 short bullet lines
+    * Ends with an engaging question + "Source: {source}"
+    Do NOT include hashtags (appended automatically).
+"""
+
+    for caller in (_call_gemini, _call_groq):
+        raw = caller(prompt)
+        if not raw:
+            continue
+        data = _extract_json(raw)
+        if not data:
+            continue
+        bullets = data.get("bullets")
+        if not isinstance(bullets, list) or len(bullets) < 2:
+            continue
+        if not all(data.get(k) for k in ("title", "highlight", "subtitle", "text_post")):
+            continue
+        text_post = str(data["text_post"]).strip()
+        if link and link not in text_post:
+            text_post = f"{text_post}\n\nRead more: {link}"
+        return {
+            "id": f"news_{date_str}_{slot_index + 1:02d}",
+            "pillar": "AI_TOOLS",
+            "layout": "stat_tip",
+            "style": "breaking_news_text",
+            "fb_mode": "text",
+            "badge": f"LIVE NEWS · {source.upper()}",
+            "news_source": source,
+            "news_url": link,
+            "title": str(data["title"]).upper()[:32],
+            "highlight": str(data["highlight"]).upper()[:30],
+            "subtitle": str(data["subtitle"])[:115],
+            "items": [str(b)[:88] for b in bullets[:3]],
+            "cta": "FOLLOW @AIWITHAFTAB FOR DAILY AI NEWS",
+            "caption": text_post,
+            "source": "live_rss_ai",
+        }
+
+    # Safe fallback (no AI key or rate-limited — still posts REAL fresh news!)
+    short_title = " ".join(headline.upper().split()[:5])[:30]
+    fallback_body = (
+        f"Latest AI Update ({source}) 📰\n\n"
+        f"{headline}\n\n"
+        f"{summary[:280]}{'...' if len(summary) > 280 else ''}\n\n"
+        f"Read more: {link}\n\n"
+        f"How do you think this impacts creators and small businesses? Drop your take below! 👇"
+    )
+    return {
+        "id": f"news_{date_str}_{slot_index + 1:02d}",
+        "pillar": "AI_TOOLS",
+        "layout": "stat_tip",
+        "style": "breaking_news_text",
+        "fb_mode": "text",
+        "badge": f"LIVE NEWS · {source.upper()}",
+        "news_source": source,
+        "news_url": link,
+        "title": short_title or "LATEST AI NEWS",
+        "highlight": "WHAT JUST HAPPENED",
+        "subtitle": headline[:105],
+        "items": [
+            f"Reported by {source}",
+            summary[:78] or "Check the full story linked in the caption",
+            "Follow @aiwithaftab for plain-English AI updates",
+        ],
+        "cta": "FOLLOW @AIWITHAFTAB FOR DAILY AI NEWS",
+        "caption": fallback_body,
+        "source": "live_rss_fallback",
+    }
