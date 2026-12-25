@@ -75,14 +75,61 @@ def get_instagram_quota(ig_user_id: str, access_token: str) -> Optional[Dict[str
         return None
 
 
+def _resolve_page_access_token(fb_page_id: str, access_token: str) -> str:
+    """Resolve a Page Access Token if a User Token was provided in META_ACCESS_TOKEN."""
+    base = _graph_base()
+    # If caller is already the target Page, use the token directly.
+    try:
+        me = requests.get(f"{base}/me", params={"fields": "id,name", "access_token": access_token}, timeout=20).json()
+        caller_id = str(me.get("id", ""))
+        print(f"[meta] FB caller id={caller_id} target_page={fb_page_id}")
+        if caller_id == str(fb_page_id):
+            return access_token
+    except Exception as exc:
+        print(f"[meta] FB caller check skipped: {exc}")
+
+    # Otherwise exchange User/System token for the target Page Access Token.
+    try:
+        resp = requests.get(
+            f"{base}/{fb_page_id}",
+            params={"fields": "access_token", "access_token": access_token},
+            timeout=20,
+        )
+        if resp.status_code == 200:
+            page_tok = resp.json().get("access_token")
+            if page_tok:
+                print("[meta] Resolved Page Access Token for Facebook publishing.")
+                return page_tok
+        else:
+            print(f"[meta] Page token lookup warning: {_format_error(resp)}")
+    except Exception as exc:
+        print(f"[meta] Page token lookup skipped: {exc}")
+
+    # Fallback: check /me/accounts
+    try:
+        accs = requests.get(
+            f"{base}/me/accounts",
+            params={"fields": "id,access_token", "access_token": access_token},
+            timeout=20,
+        ).json()
+        for page in accs.get("data", []):
+            if str(page.get("id")) == str(fb_page_id) and page.get("access_token"):
+                print("[meta] Resolved Page Access Token via /me/accounts.")
+                return page["access_token"]
+    except Exception:
+        pass
+    return access_token
+
+
 def publish_facebook_photo(fb_page_id: str, access_token: str, image_url: str, caption: str) -> dict:
     """Publish a photo post to the Facebook Page using a public HTTPS URL."""
+    page_token = _resolve_page_access_token(fb_page_id, access_token)
     url = f"{_graph_base()}/{fb_page_id}/photos"
     payload = {
         "url": image_url,
         "caption": caption,
         "published": "true",
-        "access_token": access_token,
+        "access_token": page_token,
     }
     resp = requests.post(url, data=payload, timeout=45)
     if resp.status_code != 200:
