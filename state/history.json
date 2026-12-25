@@ -76,7 +76,30 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-25T05:47:42.990661+05:00"
+    },
+    {
+      "date": "2026-12-25",
+      "slot": 5,
+      "id": "ai_2026-12-25_05_ai_business",
+      "pillar": "AI_BUSINESS",
+      "layout": "stat_tip",
+      "style": "pastel_mascot",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "BUSINESS AI",
+      "highlight": "SAVE 10 HOURS A WEEK",
+      "rel_image": "posts/2026-12-25/slot_05_ai_2026-12-25_05_ai_business.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-25/slot_05_ai_2026-12-25_05_ai_business.jpg",
+      "full_caption": "Running a small business or working as a creator means your time is your most valuable asset.\n\nYet, most people waste hours every single week on repetitive admin tasks like writing routine emails, scheduling content, and sorting meeting notes.\n\nArtificial intelligence makes it easy to automate these chores without needing any coding skills.\n\nBy setting up basic workflows, you can free up valuable hours to focus on growth and strategy.\n\nWhich daily task takes up most of your time right now?\n\n#AIForBusiness #BusinessGrowth #AIwithAftab #SmallBusinessAI #StartupTips #Entrepreneurship #WorkSmarter #BusinessAutomation",
+      "results": {
+        "facebook": "558140044038859_122203504352694385",
+        "instagram": "17957541240050614"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-25T16:20:16.495275+05:00"
     }
   ],
-  "bank_cursor": 2
+  "bank_cursor": 2,
+  "news_urls": []
 }
