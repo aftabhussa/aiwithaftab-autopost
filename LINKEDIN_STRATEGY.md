@@ -1,0 +1,153 @@
+# Executive LinkedIn Automation Strategy — Aftab Hussain (`@aiwithaftab`)
+
+**Positioning:** AI Expert · AI Consultant · Entrepreneur  
+**Target:** Personal LinkedIn Profile (decision-makers, founders, SME operators, agency owners, and product leads)  
+**Total Operating Cost:** **$0/month forever** (Official LinkedIn Posts API + GitHub Actions + existing free-tier Gemini/Groq + free RSS feeds + Python/Pillow)
+
+> **Pipeline Isolation Guarantee:** This LinkedIn system lives alongside the existing Facebook/Instagram 15-post/day pipeline without touching `daily_autopost.yml`, `scripts/run_autopost.py`, `state/history.json`, `docs/posts/`, or `docs/index.html`.
+> - LinkedIn workflow: `.github/workflows/linkedin_autopost.yml`
+> - LinkedIn state: `state/linkedin_history.json`
+> - LinkedIn gallery/previews: `docs/linkedin/`
+> - LinkedIn scripts: `scripts/linkedin_*.py` and `scripts/check_linkedin.py`
+
+---
+
+## 1. Executive Content Pillars (5 Pillars)
+
+Every post is mapped to one of five authority pillars designed to attract founders, operators, and consulting leads — never vanity hype:
+
+| Pillar ID | Pillar Name | What Aftab Shares | Commercial Role |
+| --- | --- | --- | --- |
+| `BUILD_FOR_BUSINESS` | **How I Build Through AI for Businesses** | Real workflow architectures, trigger-to-action breakdowns, failure-handling patterns, ROI-first engineering decisions | Proves Aftab builds reliable systems, not toy demos |
+| `AUTOMATION_GUIDE` | **Business Automation Guides** | Practical SME, agency, and e-commerce playbooks: what to automate first, data privacy boundaries, human-in-the-loop guardrails, team SOPs | Earns bookmarks/saves from operators who want clear execution steps |
+| `MODEL_GUIDANCE` | **AI Models Knowledge & Guidance** | Crisp executive briefs on which AI model to use and when (ChatGPT vs Claude vs Gemini vs Perplexity vs local models), cost reality, evals, and reliability tradeoffs | Establishes trusted advisory judgment before buyers overspend |
+| `CONSULTING_POSITIONING` | **Hiring & Consulting Positioning** | High-trust, non-spammy soft CTAs explaining how founders engage Aftab for AI audits, workflow mapping, and custom automation builds (DM keyword or Contra profile reference) | Converts quiet readers into qualified inbound conversations |
+| `PERSONAL_BRAND` | **Personal Brand Building in the AI Era** | Sharp founder POV, building in public, practical leadership, learning discipline, and career leverage in the AI era | Builds human trust, differentiation, and profile visits |
+
+---
+
+## 2. Prime Executive Cadence (2–3 Posts/Day, NOT 15/Day)
+
+LinkedIn penalizes high-frequency posting with audience fatigue and feed cannibalization. This system defaults to **3 posts/day** (configurable to `2` via `LINKEDIN_POSTS_PER_DAY`) at prime Asia/Karachi (`PKT`, UTC+5) executive windows, with a **120-minute minimum spacing guard** in code to prevent accidental double-posts:
+
+| Slot | Time (PKT) | UTC Cron Offset | Typical Audience Window | Format Mix |
+| --- | --- | --- | --- | --- |
+| **01** | `~09:27 AM` | `27 4 * * *` | Morning planning (PKT / GCC start / early EU) | `saas_framework` or `portrait_brief` (`1080×1350`) |
+| **02** | `~02:27 PM` | `27 9 * * *` | Midday break (PKT / UK morning / EU midday) | Alternates `model_comparison` card & native `text_only` |
+| **03** | `~07:27 PM` | `27 14 * * *` | Evening reflection (PKT / US East Coast morning) | Alternates `portrait_brief` card & native `text_only` |
+
+*Why offset cron at `:27`?* GitHub Actions queues drop or delay heavily at `:00` and `:30`. To lock exact clock times for $0/month, you can also trigger `.github/workflows/linkedin_autopost.yml` via `workflow_dispatch` from `cron-job.org` at `09:30`, `14:30`, and `19:30` `Asia/Karachi` (just like the FB/IG pipeline).
+
+### Setting 2 Posts/Day Instead of 3
+Set environment variable `LINKEDIN_POSTS_PER_DAY: "2"` inside `.github/workflows/linkedin_autopost.yml` and remove the middle hour (`27 4,14 * * *`).
+
+---
+
+## 3. Visual & Editorial Aesthetic (Zero Cartoon Mascots)
+
+LinkedIn receives a strictly **executive, minimal, consulting-grade** visual system reusing existing brand assets (`assets/aftab_portrait.jpg`, `assets/ai_with_aftab_logo.png`, and `assets/fonts/`):
+
+1. **`portrait_brief` (`1080×1350` sRGB JPEG)** — Deep obsidian-navy canvas, refined brass/amber rule accents, subtle architectural dot/line grid, Aftab's real circular headshot framed cleanly, crisp numbered takeaways, and minimal `@aiwithaftab` attribution.
+2. **`saas_framework` (`1080×1350` sRGB JPEG)** — Clean light architectural slate (`#F8FAFC`), cobalt steel accent (`#1D4ED8`), vertical connector rail (`01 → 02 → 03 → 04`) showing real workflow architecture or SOP playbooks, bottom founder strip.
+3. **`model_comparison` (`1080×1350` sRGB JPEG)** — Executive comparison brief with dark charcoal masthead, structured table rows (`MODEL / OPTION`, `BEST FOR`, `WATCHOUT`), crisp hierarchy built for saves and team sharing.
+4. **`text_only` (Native LinkedIn Post)** — Pure text-first thought leadership posts (short 1–2 line paragraphs, sharp opening hook, concrete practitioner judgment, thoughtful closing question or soft consulting invite).
+
+### Why `1080×1350` (4:5)?
+Portrait 4:5 cards occupy the maximum vertical feed space on LinkedIn mobile without clipping, while remaining crisp and balanced on desktop.
+
+---
+
+## 4. Non-Negotiable Quality Standards (Enforced in Code)
+
+Every post — whether generated live by Gemini/Groq or pulled from `scripts/linkedin_content_bank.py` — passes `validate_linkedin_post()`:
+
+1. **Banned AI Cliché Filter:** Automatically rejects any post containing:
+   - `"game-changer"`, `"game changer"`, `"revolutionize"`, `"revolutionary"`, `"unlock the power"`, `"delve"`, `"in today's fast-paced world"`, `"unleash"`, `"skyrocket"`, `"let's dive in"`, `"ever-evolving landscape"`, `"tapestry"`, `"beacon"`, `"supercharge"`, `"magic bullet"`, `"secret hack"`.
+2. **Zero Fabricated Proof:** Prompts and validators forbid fake revenue claims, invented client counts, unverified ROI percentages, or fabricated testimonials. Example patterns like `"made $100k"` or `"our client grew 10x"` are rejected.
+3. **Strict Count-Match Validation:** Any heading, subtitle, or opening hook that claims a number (e.g., `"3-step playbook"`, `"4 checks"`, `"5 rules"`) must exactly match the item count in the rendered card (`items`) and numbered list in the commentary.
+4. **LinkedIn `little` Text Safety:** `scripts/linkedin_publisher.py` escapes all 15 reserved LinkedIn `little` text characters (`\ | { } @ [ ] ( ) < > # * _ ~`) while converting trailing `#Hashtag` tags into native `{hashtag|#|Hashtag}` templates so posts are never silently truncated mid-sentence.
+5. **No Raw Markdown Artifacts:** Strips or blocks `**bold**` syntax because LinkedIn renders raw asterisks.
+6. **Hashtag Restraint:** 3–5 relevant executive hashtags max, placed cleanly at the end.
+
+---
+
+## 5. Free $0 Setup Guide — Official LinkedIn Developer App (Personal Profile)
+
+> **Security Rule:** NEVER paste your `LINKEDIN_ACCESS_TOKEN` or Client Secret in chat, commits, issues, or `.md` files. Store them strictly inside **GitHub Secrets** (and optionally a local `.env` which is gitignored).
+
+### Step 1: Create Your Free LinkedIn Developer App (3 minutes)
+1. Sign in to [LinkedIn Developers — My Apps](https://www.linkedin.com/developers/apps).
+2. Click **Create app**.
+3. Fill in:
+   - **App name:** `Aftab Executive Autopost` (or your personal brand name).
+   - **LinkedIn Page:** Link an existing company page you admin (LinkedIn requires associating a Page even when posting to your personal profile — creating a free LinkedIn Page for `AI With Aftab` takes 2 minutes if you don't already have one).
+   - **App logo:** Upload `assets/ai_with_aftab_logo.png`.
+4. Check the Legal Agreement box and click **Create app**.
+
+### Step 2: Enable Both Free Self-Serve Products (1 minute)
+Open your new app → **Products** tab and request/add these two instant self-serve products (no manual approval wait, $0 forever):
+1. **Share on LinkedIn** → grants `w_member_social` (create posts & upload images on your personal profile).
+2. **Sign In with LinkedIn using OpenID Connect** → grants `openid` and `profile` (lets `check_linkedin.py` fetch your `urn:li:person:...` identifier cleanly).
+
+Confirm both show as **Added products** before moving on.
+
+### Step 3: Generate Your Free Access Token (2 minutes)
+Use LinkedIn's official free built-in **OAuth 2.0 Token Generator** (no local redirect server needed):
+1. Go to [LinkedIn Developer OAuth 2.0 Tools](https://www.linkedin.com/developers/tools/oauth/token-generator).
+2. Select your app from the dropdown.
+3. Check **exactly** these 3 scopes:
+   - `openid`
+   - `profile`
+   - `w_member_social`
+4. Click **Request access token**, review the consent screen for your personal profile, and approve.
+5. Copy the generated token directly to a temporary password manager note (do **not** paste it in chat).
+
+*Note on expiry:* Self-serve LinkedIn OAuth access tokens typically last **60 days**. Set a calendar reminder every **50–55 days** to regenerate the token in OAuth 2.0 Tools and update the single GitHub Secret `LINKEDIN_ACCESS_TOKEN` (2 minutes total, $0 forever).
+
+### Step 4: Discover Your `LINKEDIN_PERSON_URN` Safely (1 minute)
+Put `LINKEDIN_ACCESS_TOKEN=...` in your local gitignored `.env` file (or pass it temporarily in your local shell environment), then run:
+
+```powershell
+python scripts/check_linkedin.py
+```
+
+The diagnostic **never prints your token**. It calls `GET https://api.linkedin.com/v2/userinfo`, verifies your scopes/token health, and prints:
+- Account owner name
+- `LINKEDIN_PERSON_URN=urn:li:person:<YOUR_ID>`
+
+### Step 5: Save Secrets in GitHub (1 minute)
+Open your repository:
+`https://github.com/aftabhussa/aiwithaftab-autopost` → **Settings → Secrets and variables → Actions → New repository secret**
+
+Add these **2 new secrets** (reuse your existing `GEMINI_API_KEY` — no extra key needed!):
+
+| GitHub Secret Name | Value |
+| --- | --- |
+| `LINKEDIN_ACCESS_TOKEN` | Token from LinkedIn OAuth 2.0 Tools |
+| `LINKEDIN_PERSON_URN` | Exact `urn:li:person:...` output from `check_linkedin.py` |
+
+*(Optional: delete `LINKEDIN_ACCESS_TOKEN` from your local `.env` once saved in GitHub Secrets.)*
+
+### Step 6: Run Your First Test
+1. Go to GitHub **Actions** → **Executive LinkedIn Autopost (Free)** → **Run workflow**.
+2. First run with `mode: dry-run` and `count: 3` → inspect previews under `docs/linkedin/`.
+3. Once happy with the tone and visual polish, run `mode: live` for 1 test post on your real LinkedIn profile.
+4. Confirm it renders cleanly (image crisp, no truncated parentheses, clickable hashtags), then let the schedule run at `~09:27 AM`, `~02:27 PM`, and `~07:27 PM PKT`.
+
+---
+
+## 6. High-Leverage Human Habits (15 Minutes/Day)
+
+Automation ensures steady executive authority. Inbound client trust happens in the comments and DMs:
+1. **Reply inside the first 60 minutes** to every thoughtful comment — expand the point rather than posting "Thanks!".
+2. **Comment on 5 relevant founder/operator posts/day** (no pitch, just crisp practical perspective).
+3. **Keep your LinkedIn Profile Featured section sharp:**
+   - Card 1: Short intro on who you help & what you build (`AI Audits · Custom Workflows · Automation Systems`).
+   - Card 2: Your **Contra profile** link for streamlined hiring.
+   - Card 3: One real working system walkthrough (for example, your $0 automated publishing stack or a sanitized architecture breakdown).
+4. **DM Conversion Flow:** When someone comments or sends your DM keyword (e.g., `AUDIT` or `WORKFLOW`), ask 2 qualifying questions about their current bottleneck before proposing a short scoping call or Contra project brief.
+
+---
+
+## 7. API Maintenance Note
+LinkedIn deprecates versioned REST API headers (`Linkedin-Version: YYYYMM`) roughly 12 months after release. This repository defaults to `202611` (supported until November 2027). When LinkedIn rotates versions next year, update `LINKEDIN_API_VERSION` in `.github/workflows/linkedin_autopost.yml` (no code changes needed).

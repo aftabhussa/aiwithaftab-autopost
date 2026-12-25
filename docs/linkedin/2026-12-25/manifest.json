@@ -1,0 +1,41 @@
+[
+  {
+    "slot": 1,
+    "id": "li_build_01",
+    "pillar": "BUILD_FOR_BUSINESS",
+    "card_style": "saas_framework",
+    "title": "RELIABLE AI WORKFLOW",
+    "highlight": "4-LAYER BUILD PATTERN",
+    "rel_image": "2026-12-25/li_slot_01_saas_framework.jpg",
+    "full_text": "Most teams blame the AI model when a business automation breaks.\n\nNine times out of ten, the model was fine. The architecture around it was missing.\n\nWhen I build an AI workflow for a business, I structure it as a 4-layer system:\n\n1. Trigger layer: Collect clean, predictable inputs via webhook, form, or schedule. Garbage input guarantees noisy output.\n2. AI layer: Ask the model for strict JSON with explicit keys. Downstream tools should never parse conversational paragraphs.\n3. Guardrail layer: Run plain deterministic code to verify required fields, count integrity, banned words, and formatting.\n4. Fallback layer: If an API times out or confidence drops, fail gracefully into a human review queue and log the payload.\n\nNotice how little of that depends on chasing the newest model release.\n\nReliable operations come from boring engineering wrapped around capable models.\n\nWhere do your current automations break most often: input quality, prompt drift, or silent API failures?\n\n#AIAutomation #WorkflowDesign #BusinessSystems #AIEngineering",
+    "source": "content_bank",
+    "status": "DRY-RUN",
+    "validated": true
+  },
+  {
+    "slot": 2,
+    "id": "li_model_01",
+    "pillar": "MODEL_GUIDANCE",
+    "card_style": "model_comparison",
+    "title": "WHICH AI MODEL",
+    "highlight": "5-OPTION FIELD GUIDE",
+    "rel_image": "2026-12-25/li_slot_02_model_comparison.jpg",
+    "full_text": "Most teams do not have an AI capability problem.\n\nThey have a model-routing problem.\n\nOne subscription rarely wins every task, and buying five seats for everyone wastes budget without lifting output quality.\n\nHere is the practical 5-option guide I share with founders and ops leads:\n\n1. ChatGPT: Solid daily generalist for structured planning, quick drafts, and live voice thinking. Always double-check factual links.\n2. Claude: Strong default for clear writing, code refactoring, and policy-sensitive editing where tone matters.\n3. Gemini: Best fit when your team lives in Google Docs/Drive or processes very long PDFs, audio, and video context.\n4. Perplexity: Useful first stop for cited web research and comparing vendors quickly — still open the source link before citing publicly.\n5. Local models (e.g., open-weight runtimes): Worth considering when strict data residency matters more than peak reasoning.\n\nPick one primary model for daily work, one specialist for research or privacy, and review usage quarterly.\n\nWhich single model covers the largest share of your team's real work right now?\n\n#AIModels #AIStrategy #LLMs #TechLeadership",
+    "source": "content_bank",
+    "status": "DRY-RUN",
+    "validated": true
+  },
+  {
+    "slot": 3,
+    "id": "li_consult_01",
+    "pillar": "CONSULTING_POSITIONING",
+    "card_style": "portrait_brief",
+    "title": "WHAT AN AI AUDIT",
+    "highlight": "3-PART DELIVERABLE",
+    "rel_image": "2026-12-25/li_slot_03_portrait_brief.jpg",
+    "full_text": "Most founders do not need a vague strategy deck about the future of AI.\n\nThey need to know which two workflows to automate this month, what data should stay off public models, and how to ship without adding operational risk.\n\nThat is why every consulting engagement I run starts with a focused 3-part AI audit:\n\n1. Workflow map: We trace where hours actually leak across lead handling, onboarding, reporting, and client delivery.\n2. Priority filter: Each idea is scored on repeatability, data privacy exposure, and ease of human review.\n3. Concrete roadmap: Clear tool choices, architecture notes, and build specs you can hand to your own team — or have me implement.\n\nZero hype, zero bloated retainers for tools you will never touch.\n\nIf you are a founder or agency operator exploring AI automation this quarter, DM me AUDIT for a brief fit check — or review my services directly on Contra (link in my Featured section).\n\n#AIConsulting #FounderAdvice #Automation #AIWithAftab",
+    "source": "content_bank",
+    "status": "DRY-RUN",
+    "validated": true
+  }
+]

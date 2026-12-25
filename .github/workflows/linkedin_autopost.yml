@@ -1,0 +1,106 @@
+name: Executive LinkedIn Autopost (Free)
+
+on:
+  # 3 prime executive slots/day (Asia/Karachi UTC+5):
+  #   04:27 UTC ≈ 09:27 AM PKT
+  #   09:27 UTC ≈ 02:27 PM PKT
+  #   14:27 UTC ≈ 07:27 PM PKT
+  # Offset off :00/:30 reduces GitHub Actions queue drops/delays.
+  schedule:
+    - cron: "27 4,9,14 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run = render preview posts only, live = publish 1 executive post to LinkedIn"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - live
+      count:
+        description: "Number of preview posts (dry-run only)"
+        required: false
+        default: "3"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiwithaftab-linkedin-autopost
+  cancel-in-progress: false
+
+jobs:
+  linkedin_autopost:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install lightweight dependencies (no FFmpeg needed)
+        run: pip install "Pillow>=10.0.0" "requests>=2.31.0"
+
+      - name: Validate executive content bank
+        run: python scripts/linkedin_autopost.py --validate
+
+      - name: Dry-run executive LinkedIn previews
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+          LINKEDIN_POSTS_PER_DAY: "3"
+        run: python scripts/linkedin_autopost.py --dry-run --count "${{ inputs.count || '3' }}"
+
+      - name: Commit LinkedIn dry-run previews (isolated under docs/linkedin/)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+        run: |
+          git config user.name "aiwithaftab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/linkedin/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(linkedin): render executive dry-run previews"
+            git pull --rebase origin main || true
+            git push
+          fi
+
+      - name: Publish next executive LinkedIn post via official Posts API
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        env:
+          LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
+          LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
+          LINKEDIN_API_VERSION: "202611"
+          LINKEDIN_POSTS_PER_DAY: "3"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+        run: python scripts/linkedin_autopost.py --publish-next
+
+      - name: Commit updated LinkedIn state & gallery (does not touch FB/IG files)
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.mode == 'live') }}
+        run: |
+          git config user.name "aiwithaftab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -f state/linkedin_history.json ]; then
+            git add state/linkedin_history.json
+          fi
+          if [ -d docs/linkedin ]; then
+            git add docs/linkedin/
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(linkedin): update LinkedIn autopost history and gallery"
+            git pull --rebase origin main || true
+            git push
+          fi
