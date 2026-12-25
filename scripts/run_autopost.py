@@ -44,29 +44,30 @@ from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from reel_builder import render_urdu_reel_mp4  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# Balanced 15-slot daily variety mix (includes 2 DAILY ANIMATED URDU VOICEOVER REELS <30s!):
-#   4x pastel_mascot       (bright pastel grid + 3D plush AI mascot + glossy tiles)
+# Balanced 15-slot daily variety mix (NO mascot overload — only 2x/day!):
+#   3x modern_guide        (clean royal-blue/white SaaS editorial cards — zero mascot)
 #   2x founder_portrait    (Aftab's REAL headshot executive insight card)
 #   3x breaking_news_text  (REAL live RSS AI news — FB native TEXT post + IG news brief card!)
 #   2x dark_grid_tech      (obsidian #050507 + #F9DF50 highlighter terminal card)
 #   2x split_editorial     (warm #F7F6F2 paper-grid notebook card + Aftab avatar)
-#   2x reel_urdu           (animated 1080x1920 @25fps <30s Pakistani Urdu voiceover Reel, 3s hook!)
+#   1x pastel_mascot       (optional variety — bright pastel grid + mascot!)
+#   2x reel_urdu           (professional 30-50s Urdu voiceover Reels — NO mascot, NO cheesy hook banner!)
 SLOT_SCHEDULE = [
-    ("pastel_mascot",      "AI_TOOLS"),       # 01 · 09:00 PKT
-    ("founder_portrait",   "AI_LEARNING"),    # 02 · 10:00 PKT
-    ("breaking_news_text", "AI_TOOLS"),       # 03 · 11:00 PKT (Live AI News!)
-    ("dark_grid_tech",     "AI_AUTOMATION"),  # 04 · 12:00 PKT
-    ("pastel_mascot",      "AI_BUSINESS"),    # 05 · 13:00 PKT
-    ("reel_urdu_news",     "AI_TOOLS"),       # 06 · 14:00 PKT (Urdu Reel #1 — Latest AI News <30s!)
-    ("split_editorial",    "AI_LEARNING"),    # 07 · 15:00 PKT
-    ("breaking_news_text", "AI_AUTOMATION"),  # 08 · 16:00 PKT (Live AI News!)
-    ("pastel_mascot",      "AI_AUTOMATION"),  # 09 · 17:00 PKT
-    ("founder_portrait",   "AI_BUSINESS"),    # 10 · 18:00 PKT
-    ("reel_urdu_tip",      "AI_AUTOMATION"),  # 11 · 19:00 PKT (Urdu Reel #2 — AI Tip <30s!)
-    ("breaking_news_text", "AI_BUSINESS"),    # 12 · 20:00 PKT (Live AI News!)
-    ("pastel_mascot",      "AI_LEARNING"),    # 13 · 21:00 PKT
-    ("dark_grid_tech",     "AI_TOOLS"),       # 14 · 22:00 PKT
-    ("split_editorial",    "AI_BUSINESS"),    # 15 · 23:00 PKT
+    ("modern_guide",       "AI_TOOLS"),       # 01 · 09:23 PKT
+    ("founder_portrait",   "AI_LEARNING"),    # 02 · 10:23 PKT
+    ("breaking_news_text", "AI_TOOLS"),       # 03 · 11:23 PKT (Live AI News!)
+    ("dark_grid_tech",     "AI_AUTOMATION"),  # 04 · 12:23 PKT
+    ("modern_guide",       "AI_BUSINESS"),    # 05 · 13:23 PKT
+    ("reel_urdu_news",     "AI_TOOLS"),       # 06 · 14:23 PKT (Urdu Reel #1 — 30-50s News/Guide!)
+    ("split_editorial",    "AI_LEARNING"),    # 07 · 15:23 PKT
+    ("breaking_news_text", "AI_AUTOMATION"),  # 08 · 16:23 PKT (Live AI News!)
+    ("pastel_mascot",      "AI_AUTOMATION"),  # 09 · 17:23 PKT (1 playful mascot card/day)
+    ("founder_portrait",   "AI_BUSINESS"),    # 10 · 18:23 PKT
+    ("reel_urdu_tip",      "AI_AUTOMATION"),  # 11 · 19:23 PKT (Urdu Reel #2 — 30-50s Practical Guide!)
+    ("breaking_news_text", "AI_BUSINESS"),    # 12 · 20:23 PKT (Live AI News!)
+    ("modern_guide",       "AI_LEARNING"),    # 13 · 21:23 PKT
+    ("dark_grid_tech",     "AI_TOOLS"),       # 14 · 22:23 PKT
+    ("split_editorial",    "AI_BUSINESS"),    # 15 · 23:23 PKT
 ]
 
 DOCS_DIR = ROOT / "docs"
@@ -470,11 +471,10 @@ def main() -> None:
         now = _now_local()
         date_str = now.strftime("%Y-%m-%d")
         handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
-        art = fetch_latest_ai_news(set())
-        script = generate_urdu_reel_script("AI_TOOLS", 5, date_str, news_article=art)
-        out = POSTS_DIR / date_str / "sample_urdu_reel.mp4"
+        script = generate_urdu_reel_script("AI_AUTOMATION", 10, date_str, news_article=None)
+        out = POSTS_DIR / date_str / "sample_pro_urdu_reel.mp4"
         mp4, dur = render_urdu_reel_mp4(script, out, handle=handle)
-        print(f"[test-reel] Rendered {mp4} | duration={dur:.2f}s | size={mp4.stat().st_size // 1024} KB | source={script['source']}")
+        print(f"[test-reel] Rendered {mp4} | topic={script.get('topic')} | duration={dur:.2f}s | size={mp4.stat().st_size // 1024} KB | source={script['source']}")
     elif args.dry_run:
         cmd_dry_run(count=args.count, allow_ai=not args.no_ai)
     elif args.prepare_slot:

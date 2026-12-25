@@ -17,6 +17,7 @@ from render_styles import (  # noqa: F401
     render_breaking_news_card,
     render_dark_grid_tech,
     render_founder_portrait,
+    render_modern_guide,
     render_split_editorial,
 )
 
@@ -29,7 +30,7 @@ def render_post_jpeg(
     handle: str = "@aiwithaftab",
 ) -> pathlib.Path:
     """Dispatch each slot to its assigned visual style and save RGB JPEG."""
-    style = post.get("style", "pastel_mascot")
+    style = post.get("style", "modern_guide")
     if style == "founder_portrait":
         return render_founder_portrait(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style == "breaking_news_text":
@@ -38,4 +39,6 @@ def render_post_jpeg(
         return render_dark_grid_tech(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style == "split_editorial":
         return render_split_editorial(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
-    return render_pastel_mascot(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style == "pastel_mascot":
+        return render_pastel_mascot(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    return render_modern_guide(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)

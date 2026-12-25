@@ -445,3 +445,92 @@ def render_split_editorial(post: dict, output_path: pathlib.Path, slot_num: int 
     d.text((168, 1200), f"Aftab Hussain  ·  {handle}", font=_font("Poppins-Black.ttf", 25), fill=ink)
     d.text((168, 1236), str(post.get("cta", "Save this framework for later")).title()[:44], font=_font("Poppins-Bold.ttf", 20), fill=coral)
     return _save_jpg(canvas, output_path)
+
+
+# ==============================================================================
+# STYLE 6: MODERN SAAS GUIDE (Clean white/navy/blue editorial — ZERO mascot!)
+# ==============================================================================
+def render_modern_guide(post: dict, output_path: pathlib.Path, slot_num: int = 1, total_slots: int = 15, handle: str = "@aiwithaftab") -> pathlib.Path:
+    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (244, 247, 252, 255))
+    d = ImageDraw.Draw(canvas)
+
+    # Subtle architectural dot grid
+    for x in range(48, WIDTH, 48):
+        for y in range(48, HEIGHT, 48):
+            d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(203, 213, 225, 190))
+
+    navy = (15, 23, 42)
+    royal = (29, 78, 216)
+    sky = (219, 234, 254)
+    slate = (71, 85, 105)
+    white = (255, 255, 255)
+
+    # Crisp top bar
+    d.rectangle((0, 0, WIDTH, 14), fill=royal)
+
+    # Top row: clean topic pill + slot counter
+    badge = str(post.get("badge", "PRACTICAL GUIDE")).upper()[:22]
+    f_b = _font("Poppins-Bold.ttf", 20)
+    bb = d.textbbox((0, 0), badge, font=f_b)
+    d.rounded_rectangle((68, 56, 68 + (bb[2] - bb[0]) + 44, 104), radius=24, fill=sky, outline=royal, width=2)
+    d.text((90, 67), badge, font=f_b, fill=royal)
+
+    st = f"{handle}  ·  {slot_num:02d}/{total_slots:02d}"
+    f_st = _font("JetBrainsMono-Bold.ttf", 19)
+    sb = d.textbbox((0, 0), st, font=f_st)
+    d.text((WIDTH - 68 - (sb[2] - sb[0]), 68), st, font=f_st, fill=slate)
+
+    # Authoritative headline
+    max_w = WIDTH - 136
+    t1 = str(post["title"]).upper()
+    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 84, 48, max_w)
+    d.text((68, 146), t1, font=f_t1, fill=navy)
+    y = d.textbbox((68, 146), t1, font=f_t1)[3] + 10
+
+    t2 = str(post["highlight"]).upper()
+    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 68, 40, max_w)
+    d.text((68, y), t2, font=f_t2, fill=royal)
+    y = d.textbbox((68, y), t2, font=f_t2)[3] + 22
+
+    # Crisp accent underline + subtitle
+    y += 10
+    d.rectangle((68, y, 220, y + 7), fill=royal)
+    y += 28
+    for ln in _wrap(d, str(post["subtitle"]), _font("Poppins-Bold.ttf", 27), max_w)[:2]:
+        d.text((68, y), ln, font=_font("Poppins-Bold.ttf", 27), fill=slate)
+        y += 39
+
+    # Clean elevated white stacked cards (no mascot, crisp hierarchy!)
+    items = _flatten_items(post)[:4]
+    area_top = max(y + 34, 470)
+    area_bot = 1140
+    gap = 20
+    ch = min(195 if len(items) <= 2 else 155, (area_bot - area_top - gap * (len(items) - 1)) // max(len(items), 1))
+    total_h = len(items) * ch + max(0, len(items) - 1) * gap
+    cy = area_top + max(0, (area_bot - area_top - total_h) // 2)
+
+    for i, txt in enumerate(items, start=1):
+        d.rounded_rectangle((68, cy + 6, WIDTH - 68, cy + ch + 6), radius=20, fill=(216, 226, 240))
+        d.rounded_rectangle((68, cy, WIDTH - 68, cy + ch), radius=20, fill=white, outline=(203, 213, 225), width=2)
+        d.rectangle((68, cy + 22, 78, cy + ch - 22), fill=royal if i % 2 == 1 else navy)
+        # Number circle
+        d.ellipse((104, cy + (ch - 52) // 2, 156, cy + (ch - 52) // 2 + 52), fill=sky)
+        d.text((120, cy + (ch - 52) // 2 + 8), str(i), font=_font("Poppins-Black.ttf", 26), fill=royal)
+        lines = _wrap(d, txt, _font("Poppins-Bold.ttf", 25 if len(items) <= 3 else 23), WIDTH - 280)[:3]
+        lh = 34 if len(items) <= 3 else 31
+        ly = cy + (ch - len(lines) * lh) // 2
+        for ln in lines:
+            d.text((180, ly), ln, font=_font("Poppins-Bold.ttf", 25 if len(items) <= 3 else 23), fill=navy)
+            ly += lh
+        cy += ch + gap
+
+    # Clean footer bar
+    d.line([(68, 1200), (WIDTH - 68, 1200)], fill=(203, 213, 225), width=2)
+    cta = str(post.get("cta", "Save for later & follow @aiwithaftab")).upper()[:46]
+    f_cta = _fit(d, cta, "Poppins-Black.ttf", 24, 18, WIDTH - 240)
+    d.text((68, 1236), cta, font=f_cta, fill=navy)
+    if LOGO_PATH.exists():
+        lg = Image.open(LOGO_PATH).convert("RGBA").resize((52, 52), Image.Resampling.LANCZOS)
+        d.ellipse((WIDTH - 122, 1224, WIDTH - 66, 1280), fill=navy)
+        canvas.alpha_composite(lg, (WIDTH - 120, 1226))
+    return _save_jpg(canvas, output_path)
