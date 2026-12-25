@@ -12,16 +12,20 @@
 from __future__ import annotations
 
 import asyncio
+import base64
 import math
+import os
 import pathlib
 import random
+import re
 import shutil
 import subprocess
 import tempfile
 import wave
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 import numpy as np
+import requests
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -36,6 +40,8 @@ FPS = 25
 SAMPLE_RATE = 44100
 MAX_SECONDS = 28.0
 DEFAULT_URDU_VOICE = "ur-PK-AsadNeural"
+DEFAULT_GEMINI_TTS_VOICE = "Charon"  # warm, natural male educator voice (override via GEMINI_TTS_VOICE)
+GEMINI_TTS_MODELS = ("gemini-2.5-flash-preview-tts", "gemini-3.1-flash-tts-preview")
 
 
 def _font(name: str, size: int) -> ImageFont.FreeTypeFont:
@@ -105,7 +111,189 @@ async def _tts_async(text: str, out_mp3: pathlib.Path, voice: str, rate: str) ->
     await comm.save(str(out_mp3))
 
 
-def _synthesize_scene_voices(scenes: List[dict], tmp_dir: pathlib.Path, voice: str = DEFAULT_URDU_VOICE, rate: str = "+14%") -> List[Tuple[pathlib.Path, float]]:
+def _detect_silences(wav_path: pathlib.Path) -> List[float]:
+    """Return midpoint timestamps of natural pauses in a single seamless voiceover take."""
+    res = subprocess.run(
+        [
+            "ffmpeg", "-i", str(wav_path),
+            "-af", "silencedetect=noise=-32dB:d=0.18",
+            "-f", "null", "-",
+        ],
+        capture_output=True, text=True,
+    )
+    starts = [float(m) for m in re.findall(r"silence_start:\s*([0-9.]+)", res.stderr)]
+    ends = [float(m) for m in re.findall(r"silence_end:\s*([0-9.]+)", res.stderr)]
+    mids: List[float] = []
+    for st, en in zip(starts, ends):
+        mids.append(0.5 * (st + en))
+    return mids
+
+
+def _compute_scene_timings(scenes: List[dict], wav_path: pathlib.Path, total_dur: float) -> List[Tuple[float, float]]:
+    """Map 5 scenes to a single natural TTS take by snapping proportional word boundaries to real pauses."""
+    weights = [max(1, len(str(sc.get("urdu_voice", sc.get("on_screen", ""))).split())) for sc in scenes]
+    total_w = float(sum(weights))
+    # Compute ideal cut times between scenes
+    ideals: List[float] = []
+    acc = 0.0
+    for w in weights[:-1]:
+        acc += (w / total_w) * total_dur
+        ideals.append(acc)
+
+    pauses = [p for p in _detect_silences(wav_path) if 0.5 < p < total_dur - 0.5]
+    cuts: List[float] = []
+    prev = 0.0
+    for ideal in ideals:
+        # Snap to nearest real breath/pause within +/- 1.4s so cuts feel human!
+        candidates = [p for p in pauses if abs(p - ideal) <= 1.4 and p > prev + 0.8]
+        cut = min(candidates, key=lambda p: abs(p - ideal)) if candidates else max(prev + 0.8, ideal)
+        cut = min(cut, total_dur - 0.6)
+        cuts.append(cut)
+        prev = cut
+
+    timings: List[Tuple[float, float]] = []
+    cur = 0.0
+    for c in cuts:
+        timings.append((cur, c))
+        cur = c
+    timings.append((cur, total_dur))
+    return timings
+
+
+def _synthesize_gemini_single_take(scenes: List[dict], tmp_dir: pathlib.Path) -> Optional[Tuple[pathlib.Path, List[Tuple[float, float]]]]:
+    """Generate ONE seamless, natural Pakistani-Urdu voiceover using Gemini free-tier TTS!"""
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if not api_key:
+        return None
+    voice_name = os.getenv("GEMINI_TTS_VOICE", DEFAULT_GEMINI_TTS_VOICE).strip() or DEFAULT_GEMINI_TTS_VOICE
+
+    lines = [str(sc.get("urdu_voice", "")).strip() for sc in scenes if str(sc.get("urdu_voice", "")).strip()]
+    transcript = "\n\n".join(lines)
+    prompt = (
+        "Read the following short Urdu script aloud as a real, warm, confident young Pakistani tech educator "
+        "from Lahore speaking naturally to a friend on an Instagram Reel. Keep a lively, natural human rhythm "
+        "with subtle breathing, genuine curiosity on the opening hook, crisp pronunciation of English tech terms, "
+        "brief natural pauses between paragraphs, and ZERO robotic newsreader tone:\n\n"
+        f"{transcript}"
+    )
+
+    for model in GEMINI_TTS_MODELS:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        payload = {
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}
+                },
+            },
+        }
+        try:
+            resp = requests.post(url, params={"key": api_key}, json=payload, timeout=60)
+            if resp.status_code != 200:
+                print(f"[reel_tts] {model} HTTP {resp.status_code}: {resp.text[:160]}")
+                continue
+            part = resp.json()["candidates"][0]["content"]["parts"][0]["inlineData"]
+            mime = part.get("mimeType", "")
+            raw = base64.b64decode(part["data"])
+            raw_wav = tmp_dir / "gemini_raw.wav"
+            if "wav" in mime.lower():
+                raw_wav.write_bytes(raw)
+            else:
+                # Gemini L16 PCM default is 24kHz mono 16-bit signed LE
+                rate_match = re.search(r"rate=(\d+)", mime)
+                sr = int(rate_match.group(1)) if rate_match else 24000
+                with wave.open(str(raw_wav), "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(sr)
+                    wf.writeframes(raw)
+
+            # Resample cleanly to 44.1kHz mono WAV for mixing
+            clean_wav = tmp_dir / "voice_raw.wav"
+            subprocess.run(
+                ["ffmpeg", "-y", "-i", str(raw_wav), "-ar", str(SAMPLE_RATE), "-ac", "1", str(clean_wav)],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            )
+            dur = _probe_duration(clean_wav)
+            timings = _compute_scene_timings(scenes, clean_wav, dur)
+            print(f"[reel_tts] Gemini TTS OK ({model} / {voice_name}) -> {dur:.2f}s single seamless take!")
+            return clean_wav, timings
+        except Exception as exc:
+            print(f"[reel_tts] {model} skipped: {exc}")
+            continue
+    return None
+
+
+def _build_mixed_audio_from_voice(
+    raw_voice: pathlib.Path,
+    timings: List[Tuple[float, float]],
+    tmp_dir: pathlib.Path,
+) -> Tuple[pathlib.Path, List[Tuple[float, float]]]:
+    """Add warm chest EQ, subtle hook impact + quiet ambient bed, cap <= MAX_SECONDS, master -14 LUFS."""
+    total_dur = timings[-1][1]
+    speed = 1.0
+    if total_dur > MAX_SECONDS:
+        speed = min(1.32, total_dur / MAX_SECONDS)
+    scaled_timings = [(st / speed, en / speed) for st, en in timings]
+    final_dur = scaled_timings[-1][1]
+
+    n_samples = int(final_dur * SAMPLE_RATE) + SAMPLE_RATE // 4
+    t = np.arange(n_samples, dtype=np.float32) / SAMPLE_RATE
+    sfx = np.zeros(n_samples, dtype=np.float32)
+
+    # Very subtle warm tech bed (~ -24 dB under voice)
+    beat_env = 0.5 + 0.5 * np.sin(2.0 * math.pi * 2.0 * t)
+    bed = (0.015 * np.sin(2.0 * math.pi * 110.0 * t) + 0.007 * np.sin(2.0 * math.pi * 165.0 * t)) * (0.45 + 0.55 * beat_env)
+    sfx += bed.astype(np.float32)
+
+    for s_idx, (st, _) in enumerate(scaled_timings):
+        start_i = int(st * SAMPLE_RATE)
+        if s_idx == 0:
+            ln = min(int(0.34 * SAMPLE_RATE), n_samples - start_i)
+            tt = np.arange(ln, dtype=np.float32) / SAMPLE_RATE
+            freq = 130.0 * np.exp(-tt * 5.2) + 42.0
+            sfx[start_i : start_i + ln] += 0.24 * np.sin(2.0 * math.pi * freq * tt) * np.exp(-tt * 7.0)
+        else:
+            ln = min(int(0.14 * SAMPLE_RATE), n_samples - start_i)
+            tt = np.arange(ln, dtype=np.float32) / SAMPLE_RATE
+            sfx[start_i : start_i + ln] += 0.10 * np.sin(2.0 * math.pi * (420.0 + 360.0 * tt / 0.14) * tt) * np.exp(-tt * 20.0)
+
+    fade_n = min(int(0.45 * SAMPLE_RATE), n_samples)
+    sfx[-fade_n:] *= np.linspace(1.0, 0.0, fade_n, dtype=np.float32)
+    sfx = np.clip(sfx, -0.95, 0.95)
+
+    sfx_wav = tmp_dir / "sfx_bed.wav"
+    with wave.open(str(sfx_wav), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(SAMPLE_RATE)
+        wf.writeframes((sfx * 32767.0).astype(np.int16).tobytes())
+
+    master_wav = tmp_dir / "master.wav"
+    tempo_filter = f"atempo={speed:.4f}," if speed > 1.005 else ""
+    # Warm natural voice chain matching AI with Aftab BRAND_RULES.md
+    fc = (
+        f"[0:a]{tempo_filter}highpass=f=75,lowpass=f=12500,"
+        f"equalizer=f=145:t=q:w=1.2:g=2.4,equalizer=f=300:t=q:w=1.5:g=-1.0,"
+        f"acompressor=threshold=-19dB:ratio=2.3:attack=8:release=90:makeup=2dB,volume=1.18[v];"
+        f"[1:a]volume=0.80[b];"
+        f"[v][b]amix=inputs=2:duration=first:dropout_transition=0,"
+        f"loudnorm=I=-14:TP=-1:LRA=4[out]"
+    )
+    subprocess.run(
+        [
+            "ffmpeg", "-y", "-i", str(raw_voice), "-i", str(sfx_wav),
+            "-filter_complex", fc, "-map", "[out]",
+            "-ar", str(SAMPLE_RATE), "-ac", "2", "-t", f"{final_dur:.3f}",
+            str(master_wav),
+        ],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    return master_wav, scaled_timings
+
+
+def _synthesize_scene_voices(scenes: List[dict], tmp_dir: pathlib.Path, voice: str = DEFAULT_URDU_VOICE, rate: str = "+6%") -> List[Tuple[pathlib.Path, float]]:
     results: List[Tuple[pathlib.Path, float]] = []
     for idx, sc in enumerate(scenes):
         mp3 = tmp_dir / f"scene_{idx:02d}.mp3"
@@ -485,11 +673,15 @@ def render_urdu_reel_mp4(
 
     tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="aiwithaftab_reel_"))
     try:
-        # 1. Generate per-scene Pakistani Urdu neural voiceover
-        scene_wavs = _synthesize_scene_voices(scenes, tmp_dir, voice=voice, rate="+14%")
-
-        # 2. Build synced mixed audio (capped <= 28.0s, mastered -14 LUFS)
-        master_wav, timings = _build_mixed_audio(scene_wavs, tmp_dir)
+        # 1. Prefer natural single-take Gemini Free-Tier TTS (`Charon`); fallback to `edge-tts` if unavailable
+        gem = _synthesize_gemini_single_take(scenes, tmp_dir)
+        if gem is not None:
+            raw_voice, raw_timings = gem
+            master_wav, timings = _build_mixed_audio_from_voice(raw_voice, raw_timings, tmp_dir)
+        else:
+            print("[reel_tts] Falling back to edge-tts (set GEMINI_API_KEY for natural Gemini voice!).")
+            scene_wavs = _synthesize_scene_voices(scenes, tmp_dir, voice=voice, rate="+6%")
+            master_wav, timings = _build_mixed_audio(scene_wavs, tmp_dir)
         total_dur = timings[-1][1]
         total_frames = max(1, int(round(total_dur * FPS)))
 
