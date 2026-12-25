@@ -39,7 +39,7 @@ def _format_error(resp: requests.Response) -> str:
 
 
 def wait_for_public_image(image_url: str, timeout_seconds: int = 150, interval: int = 6) -> bool:
-    """Poll the GitHub Pages HTTPS URL until it returns HTTP 200 image/jpeg."""
+    """Poll the GitHub Pages HTTPS URL until it returns HTTP 200 image/* or video/*."""
     deadline = time.time() + timeout_seconds
     attempt = 0
     while time.time() < deadline:
@@ -47,8 +47,8 @@ def wait_for_public_image(image_url: str, timeout_seconds: int = 150, interval: 
         try:
             resp = requests.head(image_url, allow_redirects=True, timeout=15)
             ctype = resp.headers.get("Content-Type", "").lower()
-            if resp.status_code == 200 and ("image/jpeg" in ctype or "image/jpg" in ctype or "image/" in ctype):
-                print(f"[meta] Public image live after {attempt} check(s): {image_url} ({ctype})")
+            if resp.status_code == 200 and ("image/" in ctype or "video/" in ctype):
+                print(f"[meta] Public media live after {attempt} check(s): {image_url} ({ctype})")
                 return True
             print(f"[meta] Waiting for GitHub Pages (attempt {attempt}): HTTP {resp.status_code}, {ctype}")
         except requests.RequestException as exc:
@@ -152,6 +152,90 @@ def publish_facebook_text(fb_page_id: str, access_token: str, message: str) -> d
         raise RuntimeError(f"Facebook text post failed: {_format_error(resp)}")
     data = resp.json()
     return {"platform": "facebook", "mode": "text", "post_id": data.get("id"), "raw": data}
+
+
+def publish_facebook_video(fb_page_id: str, access_token: str, video_url: str, title: str, description: str) -> dict:
+    """Publish an animated MP4 Reel/Video to the Facebook Page using a public HTTPS URL."""
+    page_token = _resolve_page_access_token(fb_page_id, access_token)
+    url = f"{_graph_base()}/{fb_page_id}/videos"
+    payload = {
+        "file_url": video_url,
+        "title": title[:120],
+        "description": description,
+        "published": "true",
+        "access_token": page_token,
+    }
+    resp = requests.post(url, data=payload, timeout=120)
+    if resp.status_code != 200:
+        raise RuntimeError(f"Facebook video publish failed: {_format_error(resp)}")
+    data = resp.json()
+    return {"platform": "facebook", "mode": "video", "post_id": data.get("id"), "raw": data}
+
+
+def publish_instagram_reel(
+    ig_user_id: str,
+    access_token: str,
+    video_url: str,
+    caption: str,
+    max_poll_seconds: int = 180,
+) -> dict:
+    """Two-step Instagram Graph API REELS publish (create REELS container -> poll -> publish)."""
+    base = _graph_base()
+    quota = get_instagram_quota(ig_user_id, access_token)
+    if quota and quota["usage"] >= quota["total"]:
+        raise RuntimeError(
+            f"Instagram 24h publishing quota reached ({quota['usage']}/{quota['total']}). Skipping safely."
+        )
+
+    create_resp = requests.post(
+        f"{base}/{ig_user_id}/media",
+        data={
+            "media_type": "REELS",
+            "video_url": video_url,
+            "caption": caption,
+            "share_to_feed": "true",
+            "access_token": access_token,
+        },
+        timeout=60,
+    )
+    if create_resp.status_code != 200:
+        raise RuntimeError(f"Instagram Reel container failed: {_format_error(create_resp)}")
+
+    creation_id = create_resp.json().get("id")
+    if not creation_id:
+        raise RuntimeError(f"Instagram Reel container ID missing: {create_resp.text}")
+
+    status_url = f"{base}/{creation_id}"
+    deadline = time.time() + max_poll_seconds
+    status_code = "IN_PROGRESS"
+    while time.time() < deadline:
+        st_resp = requests.get(
+            status_url,
+            params={"fields": "status_code,status", "access_token": access_token},
+            timeout=20,
+        )
+        if st_resp.status_code == 200:
+            st_data = st_resp.json()
+            status_code = st_data.get("status_code", "")
+            print(f"[meta] IG Reel status: {status_code}")
+            if status_code == "FINISHED":
+                break
+            if status_code in ("ERROR", "EXPIRED"):
+                raise RuntimeError(f"Instagram Reel container failed ({status_code}): {st_data}")
+        time.sleep(5)
+    else:
+        raise RuntimeError(f"Instagram Reel container timed out in status={status_code}")
+
+    pub_resp = requests.post(
+        f"{base}/{ig_user_id}/media_publish",
+        data={"creation_id": creation_id, "access_token": access_token},
+        timeout=60,
+    )
+    if pub_resp.status_code != 200:
+        raise RuntimeError(f"Instagram Reel publish failed: {_format_error(pub_resp)}")
+
+    data = pub_resp.json()
+    return {"platform": "instagram", "mode": "reel", "post_id": data.get("id"), "creation_id": creation_id, "quota": quota}
 
 
 def publish_instagram_photo(

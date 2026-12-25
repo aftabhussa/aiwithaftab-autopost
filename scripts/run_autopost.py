@@ -30,35 +30,39 @@ from zoneinfo import ZoneInfo
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from ai_generator import generate_live_post, generate_news_post  # noqa: E402
+from ai_generator import generate_live_post, generate_news_post, generate_urdu_reel_script  # noqa: E402
 from content_bank import PILLAR_META, PILLAR_ORDER, get_pillar_balanced_order  # noqa: E402
 from meta_publisher import (  # noqa: E402
     publish_facebook_photo,
     publish_facebook_text,
+    publish_facebook_video,
     publish_instagram_photo,
+    publish_instagram_reel,
     wait_for_public_image,
 )
 from news_fetcher import fetch_latest_ai_news  # noqa: E402
+from reel_builder import render_urdu_reel_mp4  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# Balanced 15-slot daily variety mix so consecutive posts NEVER share style or pillar:
+# Balanced 15-slot daily variety mix (includes 2 DAILY ANIMATED URDU VOICEOVER REELS <30s!):
 #   4x pastel_mascot       (bright pastel grid + 3D plush AI mascot + glossy tiles)
-#   3x founder_portrait    (Aftab's REAL headshot executive insight card)
+#   2x founder_portrait    (Aftab's REAL headshot executive insight card)
 #   3x breaking_news_text  (REAL live RSS AI news — FB native TEXT post + IG news brief card!)
-#   3x dark_grid_tech      (obsidian #050507 + #F9DF50 highlighter terminal card)
+#   2x dark_grid_tech      (obsidian #050507 + #F9DF50 highlighter terminal card)
 #   2x split_editorial     (warm #F7F6F2 paper-grid notebook card + Aftab avatar)
+#   2x reel_urdu           (animated 1080x1920 @25fps <30s Pakistani Urdu voiceover Reel, 3s hook!)
 SLOT_SCHEDULE = [
     ("pastel_mascot",      "AI_TOOLS"),       # 01 · 09:00 PKT
     ("founder_portrait",   "AI_LEARNING"),    # 02 · 10:00 PKT
     ("breaking_news_text", "AI_TOOLS"),       # 03 · 11:00 PKT (Live AI News!)
     ("dark_grid_tech",     "AI_AUTOMATION"),  # 04 · 12:00 PKT
     ("pastel_mascot",      "AI_BUSINESS"),    # 05 · 13:00 PKT
-    ("founder_portrait",   "AI_TOOLS"),       # 06 · 14:00 PKT
+    ("reel_urdu_news",     "AI_TOOLS"),       # 06 · 14:00 PKT (Urdu Reel #1 — Latest AI News <30s!)
     ("split_editorial",    "AI_LEARNING"),    # 07 · 15:00 PKT
     ("breaking_news_text", "AI_AUTOMATION"),  # 08 · 16:00 PKT (Live AI News!)
     ("pastel_mascot",      "AI_AUTOMATION"),  # 09 · 17:00 PKT
-    ("dark_grid_tech",     "AI_BUSINESS"),    # 10 · 18:00 PKT
-    ("founder_portrait",   "AI_AUTOMATION"),  # 11 · 19:00 PKT
+    ("founder_portrait",   "AI_BUSINESS"),    # 10 · 18:00 PKT
+    ("reel_urdu_tip",      "AI_AUTOMATION"),  # 11 · 19:00 PKT (Urdu Reel #2 — AI Tip <30s!)
     ("breaking_news_text", "AI_BUSINESS"),    # 12 · 20:00 PKT (Live AI News!)
     ("pastel_mascot",      "AI_LEARNING"),    # 13 · 21:00 PKT
     ("dark_grid_tech",     "AI_TOOLS"),       # 14 · 22:00 PKT
@@ -284,9 +288,51 @@ def cmd_prepare_slot() -> None:
         return
 
     slot = posted_today + 1
-    post = _pick_next_post(history, date_str, posted_today, allow_ai=True)
+    style, pillar = SLOT_SCHEDULE[posted_today % len(SLOT_SCHEDULE)]
     day_dir = POSTS_DIR / date_str
     day_dir.mkdir(parents=True, exist_ok=True)
+
+    # DAILY ANIMATED URDU VOICEOVER REEL (<30s, 1080x1920 @25fps, strong 3-sec hook!)
+    if style in ("reel_urdu_news", "reel_urdu_tip"):
+        article = None
+        if style == "reel_urdu_news":
+            article = fetch_latest_ai_news(set(history.get("news_urls", [])))
+            if article:
+                history.setdefault("news_urls", []).append(article["link"])
+                history["news_urls"] = history["news_urls"][-120:]
+        script = generate_urdu_reel_script(pillar, posted_today, date_str, news_article=article)
+        filename = f"slot_{slot:02d}_{script['id']}.mp4"
+        out_path = day_dir / filename
+        _, duration = render_urdu_reel_mp4(script, out_path, handle=handle)
+        meta = PILLAR_META[pillar]
+        full_caption = f"{script['caption'].strip()}\n\n{meta['hashtags']} #UrduAI #AIReels #TechUrdu"
+        pending = {
+            "date": date_str,
+            "slot": slot,
+            "posts_per_day": posts_per_day,
+            "id": script["id"],
+            "pillar": pillar,
+            "layout": "reel",
+            "style": style,
+            "media_type": "reel",
+            "fb_mode": "video",
+            "duration_sec": round(duration, 2),
+            "news_url": script.get("news_url", ""),
+            "title": script["title"],
+            "highlight": script["highlight"],
+            "rel_image": f"posts/{date_str}/{filename}",
+            "full_caption": full_caption,
+            "source": script.get("source", "live_ai_reel"),
+            "next_bank_cursor": history["bank_cursor"],
+            "news_urls": history.get("news_urls", []),
+            "prepared_at": now.isoformat(),
+        }
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        PENDING_FILE.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"[prepare] Ready REEL slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({duration:.1f}s / {script['source']})")
+        return
+
+    post = _pick_next_post(history, date_str, posted_today, allow_ai=True)
     filename = f"slot_{slot:02d}_{post['id']}.jpg"
     out_path = day_dir / filename
     render_post_jpeg(post, out_path, slot_num=slot, total_slots=posts_per_day, handle=handle)
@@ -340,9 +386,15 @@ def cmd_publish_pending() -> None:
     results: Dict[str, dict] = {}
     errors: List[str] = []
 
+    is_reel = pending.get("media_type") == "reel"
     if fb_page_id:
         try:
-            if pending.get("fb_mode") == "text":
+            if is_reel:
+                results["facebook"] = publish_facebook_video(
+                    fb_page_id, token, image_url, pending["title"], pending["full_caption"]
+                )
+                print(f"[publish] Facebook REEL/VIDEO OK -> {results['facebook']['post_id']}")
+            elif pending.get("fb_mode") == "text":
                 results["facebook"] = publish_facebook_text(fb_page_id, token, pending["full_caption"])
                 print(f"[publish] Facebook TEXT OK -> {results['facebook']['post_id']}")
             else:
@@ -354,8 +406,12 @@ def cmd_publish_pending() -> None:
 
     if ig_user_id:
         try:
-            results["instagram"] = publish_instagram_photo(ig_user_id, token, image_url, pending["full_caption"])
-            print(f"[publish] Instagram OK -> {results['instagram']['post_id']}")
+            if is_reel:
+                results["instagram"] = publish_instagram_reel(ig_user_id, token, image_url, pending["full_caption"])
+                print(f"[publish] Instagram REEL OK -> {results['instagram']['post_id']}")
+            else:
+                results["instagram"] = publish_instagram_photo(ig_user_id, token, image_url, pending["full_caption"])
+                print(f"[publish] Instagram OK -> {results['instagram']['post_id']}")
         except Exception as exc:
             errors.append(str(exc))
             print(f"[publish] ERROR {exc}")
@@ -405,11 +461,21 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true", help="Render sample posts + HTML gallery locally (no API needed)")
     parser.add_argument("--count", type=int, default=15, help="Number of posts to render in --dry-run")
     parser.add_argument("--no-ai", action="store_true", help="Force built-in content bank during --dry-run")
-    parser.add_argument("--prepare-slot", action="store_true", help="Render next daily slot JPEG for GitHub Pages")
+    parser.add_argument("--prepare-slot", action="store_true", help="Render next daily slot JPEG/MP4 for GitHub Pages")
     parser.add_argument("--publish-pending", action="store_true", help="Publish pending slot to FB + IG via Meta Graph API")
+    parser.add_argument("--test-reel", action="store_true", help="Render one sample <30s Urdu voiceover animated Reel locally")
     args = parser.parse_args()
 
-    if args.dry_run:
+    if args.test_reel:
+        now = _now_local()
+        date_str = now.strftime("%Y-%m-%d")
+        handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
+        art = fetch_latest_ai_news(set())
+        script = generate_urdu_reel_script("AI_TOOLS", 5, date_str, news_article=art)
+        out = POSTS_DIR / date_str / "sample_urdu_reel.mp4"
+        mp4, dur = render_urdu_reel_mp4(script, out, handle=handle)
+        print(f"[test-reel] Rendered {mp4} | duration={dur:.2f}s | size={mp4.stat().st_size // 1024} KB | source={script['source']}")
+    elif args.dry_run:
         cmd_dry_run(count=args.count, allow_ai=not args.no_ai)
     elif args.prepare_slot:
         cmd_prepare_slot()

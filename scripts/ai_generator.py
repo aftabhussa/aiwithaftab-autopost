@@ -263,3 +263,119 @@ Return ONLY a valid raw JSON object (NO markdown fences) with these exact keys:
         "caption": fallback_body,
         "source": "live_rss_fallback",
     }
+
+
+def generate_urdu_reel_script(
+    pillar: str,
+    slot_index: int,
+    date_str: str,
+    news_article: Optional[dict] = None,
+) -> dict:
+    """Generate a punchy <30s (5-scene) Pakistani Urdu voiceover Reel script with a strong 0-3s hook."""
+    meta = PILLAR_META[pillar]
+    news_ctx = ""
+    if news_article:
+        news_ctx = (
+            f"Base this Reel on this REAL latest AI news story:\n"
+            f"Source: {news_article.get('source')}\n"
+            f"Headline: {news_article.get('title')}\n"
+            f"Summary: {news_article.get('summary')}\n"
+        )
+    else:
+        news_ctx = f"Topic pillar: {meta['label']} — teach ONE practical, high-value AI tool, learning skill, business use-case, or automation workflow.\n"
+
+    prompt = f"""Write a punchy vertical Instagram/Facebook Reel script (UNDER 30 SECONDS spoken — about 50-65 Urdu words TOTAL!) for @aiwithaftab.
+Date: {date_str}, Slot: {slot_index + 1}
+{news_ctx}
+
+Return ONLY a valid raw JSON object (NO markdown fences) with these exact keys:
+- "title": short uppercase cover title (<= 24 chars, ASCII English/Roman Urdu only, NO emojis)
+- "highlight": short uppercase accent subtitle (<= 26 chars, ASCII only, NO emojis)
+- "caption": engaging FB/IG Reel caption (Roman Urdu + English mix, 300-500 chars, 2-3 tasteful emojis, ends with a question). No hashtags.
+- "scenes": EXACTLY 5 scene objects in this exact order:
+    1) {{"role": "hook", "kicker": "WAIT! 3-SEC HOOK", "on_screen": "punchy 4-7 word hook in English/Roman Urdu (ASCII ONLY)", "urdu_voice": "natural Pakistani Urdu script (اردو) attention-grabbing 1-sentence hook spoken in ~2.5 seconds!"}}
+    2) {{"role": "point", "kicker": "POINT 01", "on_screen": "short crisp point <= 45 chars (ASCII only)", "urdu_voice": "short natural Urdu sentence (8-12 words)"}}
+    3) {{"role": "point", "kicker": "POINT 02", "on_screen": "short crisp point <= 45 chars (ASCII only)", "urdu_voice": "short natural Urdu sentence (8-12 words)"}}
+    4) {{"role": "point", "kicker": "POINT 03", "on_screen": "short crisp point <= 45 chars (ASCII only)", "urdu_voice": "short natural Urdu sentence (8-12 words)"}}
+    5) {{"role": "outro", "kicker": "FOLLOW", "on_screen": "FOLLOW FOR DAILY AI", "urdu_voice": "روزانہ اے آئی سیکھنے کے لیے ابھی فالو کریں اور کمنٹ میں AI لکھیں!"}}
+
+STRICT rules:
+- Every "on_screen" and "kicker" MUST be ASCII English/Roman Urdu (NO Arabic/Urdu script on screen, NO emojis) so Latin fonts render crisply.
+- Every "urdu_voice" MUST be natural Pakistani Urdu script (اردو) so ur-PK-AsadNeural sounds native and warm.
+- Total spoken Urdu across all 5 scenes must be SHORT (50-65 words) so the video finishes cleanly in 20-27 seconds!
+"""
+
+    for caller in (_call_gemini, _call_groq):
+        raw = caller(prompt)
+        if not raw:
+            continue
+        data = _extract_json(raw)
+        if not data:
+            continue
+        scenes = data.get("scenes")
+        if isinstance(scenes, list) and len(scenes) == 5 and all(
+            isinstance(s, dict) and s.get("on_screen") and s.get("urdu_voice") for s in scenes
+        ):
+            scenes[0]["role"] = "hook"
+            for i in (1, 2, 3):
+                scenes[i]["role"] = "point"
+            scenes[4]["role"] = "outro"
+            link = (news_article or {}).get("link", "")
+            caption = str(data.get("caption", "")).strip()
+            if link and link not in caption:
+                caption = f"{caption}\n\nSource: {link}"
+            return {
+                "id": f"reel_{date_str}_{slot_index + 1:02d}_{pillar.lower()}",
+                "pillar": pillar,
+                "is_news": bool(news_article),
+                "news_url": link,
+                "series_label": "LATEST AI NEWS · URDU" if news_article else f"{meta['label']} · URDU REEL",
+                "title": str(data.get("title", "AI UPDATE")).upper()[:28],
+                "highlight": str(data.get("highlight", "WATCH TILL END")).upper()[:28],
+                "caption": caption,
+                "scenes": scenes,
+                "source": "live_ai_reel",
+            }
+
+    # Safe Urdu fallback Reel script (always works even if Gemini rate-limits!)
+    if news_article:
+        hl = str(news_article.get("title", "Latest AI Update"))[:42]
+        src = str(news_article.get("source", "AI News"))
+        lnk = str(news_article.get("link", ""))
+        return {
+            "id": f"reel_{date_str}_{slot_index + 1:02d}_news_fb",
+            "pillar": pillar,
+            "is_news": True,
+            "news_url": lnk,
+            "series_label": f"LIVE AI NEWS · {src.upper()}",
+            "title": "LATEST AI NEWS",
+            "highlight": "30-SEC URDU BRIEF",
+            "caption": f"Latest AI update from {src}! 📰⚡\n\n{news_article.get('title','')}\n\nSource: {lnk}\n\nIs news par aap ka kya khayal hai? Comment karein! 👇",
+            "scenes": [
+                {"role": "hook", "kicker": "RUKO! BIG AI NEWS", "on_screen": "BIG AI UPDATE JUST DROPPED!", "urdu_voice": "رکو! ابھی ایک بڑی اے آئی خبر سامنے آئی ہے!"},
+                {"role": "point", "kicker": "HEADLINE", "on_screen": hl, "urdu_voice": "یہ نئی اپڈیٹ کری ایٹرز اور بزنس کے لیے کافی اہم ہے."},
+                {"role": "point", "kicker": "WHY IT MATTERS", "on_screen": "Faster tools mean bigger edge for you", "urdu_voice": "جو لوگ وقت سے پہلے اے آئی سیکھیں گے وہ آگے نکلیں گے."},
+                {"role": "point", "kicker": "YOUR NEXT MOVE", "on_screen": "Test new tools early, stay practical", "urdu_voice": "ہر نئے ٹول کو ایک چھوٹے ٹاسک پر ٹیسٹ ضرور کریں."},
+                {"role": "outro", "kicker": "FOLLOW", "on_screen": "FOLLOW FOR DAILY AI NEWS", "urdu_voice": "روزانہ اردو اے آئی اپڈیٹس کے لیے ابھی فالو کریں!"},
+            ],
+            "source": "fallback_news_reel",
+        }
+
+    return {
+        "id": f"reel_{date_str}_{slot_index + 1:02d}_tip_fb",
+        "pillar": pillar,
+        "is_news": False,
+        "news_url": "",
+        "series_label": f"{meta['label']} · URDU REEL",
+        "title": "STOP WASTING HOURS",
+        "highlight": "USE THIS AI RULE",
+        "caption": "Rozana 2 ghante bachane ka simple AI formula! ⚡\n\nSave & share karein aur comment mein 'AI' likhein for more Urdu guides! 👇",
+        "scenes": [
+            {"role": "hook", "kicker": "RUKO! SUNO", "on_screen": "STOP USING AI THE WRONG WAY!", "urdu_voice": "رکو! اگر آپ ابھی بھی اے آئی غلط طریقے سے استعمال کر رہے ہیں تو یہ سنیں!"},
+            {"role": "point", "kicker": "RULE 01", "on_screen": "Give AI a clear role & goal", "urdu_voice": "سب سے پہلے اے آئی کو واضح کردار اور مقصد بتائیں."},
+            {"role": "point", "kicker": "RULE 02", "on_screen": "Add 2 real examples inside prompt", "urdu_voice": "دوسری بات، پرامپٹ میں دو اچھی مثالیں ضرور دیں."},
+            {"role": "point", "kicker": "RULE 03", "on_screen": "Ask for table, bullets or JSON", "urdu_voice": "تیسری بات، جواب ہمیشہ ٹیبل یا بلٹ پوائنٹس میں مانگیں."},
+            {"role": "outro", "kicker": "FOLLOW", "on_screen": "FOLLOW FOR DAILY AI", "urdu_voice": "روزانہ اردو اے آئی سیکھنے کے لیے فالو کریں اور کمنٹ میں AI لکھیں!"},
+        ],
+        "source": "fallback_tip_reel",
+    }
