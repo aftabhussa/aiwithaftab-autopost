@@ -1,5 +1,23 @@
 {
-  "posted": [],
+  "posted": [
+    {
+      "date": "2026-12-25",
+      "slot": 1,
+      "id": "li_ai_2026-12-25_01_automation",
+      "pillar": "AUTOMATION_GUIDE",
+      "card_style": "saas_framework",
+      "title": "3-STEP AUTOMATION",
+      "highlight": "FOR LEAN OPERATIONS",
+      "rel_image": "2026-12-25/li_slot_01_li_ai_2026-12-25_01_automation.jpg",
+      "full_text": "Most SMEs attempt to automate too much, too fast, and end up with brittle workflows that break under real operational load.\n\nAfter auditing operations for dozens of growing companies, I have found that sustainable efficiency comes from rigorous sequencing rather than complex tool stacks.\n\nHere is a reliable 3-step blueprint for implementing AI automation safely:\n\n1. Audit Workflow: Map repetitive cross-department handoffs to identify high-latency bottlenecks.\n\n2. Define Guards: Set hard data privacy boundaries and mandatory human-in-the-loop review gates.\n\n3. Pilot & Measure: Deploy a single narrow automation agent and track error rates for two weeks.\n\nWhen you remove ambiguity from the process, your team gains operational leverage without compromising on quality or security.\n\nWhich manual workflow in your business is currently bottlenecking your growth?\n\n#BusinessAutomation #Operations #AIPlaybook #SMEs",
+      "post_urn": "urn:li:share:7542298843514560513",
+      "image_urn": "urn:li:image:D4D10AQEzg9AUoheFYQ",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-25T23:42:49.325914+05:00"
+    }
+  ],
   "bank_cursor": 0,
   "news_urls": []
 }
