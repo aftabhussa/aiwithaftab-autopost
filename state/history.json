@@ -57,6 +57,25 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-25T05:33:48.965356+05:00"
+    },
+    {
+      "date": "2026-12-25",
+      "slot": 4,
+      "id": "ai_2026-12-25_04_ai_automation",
+      "pillar": "AI_AUTOMATION",
+      "layout": "prompt_box",
+      "title": "AUTO TASKS",
+      "highlight": "WORK SMARTER WITH AI",
+      "rel_image": "posts/2026-12-25/slot_04_ai_2026-12-25_04_ai_automation.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-25/slot_04_ai_2026-12-25_04_ai_automation.jpg",
+      "full_caption": "Automation isn't just for tech giants anymore. Small business owners and creators can now build simple systems that save hours of manual work every single week.\n\nImagine never having to copy-paste data between apps again. With basic trigger-and-action tools, your digital workspace runs smoothly in the background while you focus on high-value work.\n\nWhich repetitive task would you love to automate first? Let us know below!\n\n#AIAutomation #NoCode #AIwithAftab #WorkflowAutomation #AIAgents #AutomationSkills #BuildWithAI #TechCareers",
+      "results": {
+        "facebook": "558140044038859_122203456178694385",
+        "instagram": "18103366049393806"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-25T05:47:42.990661+05:00"
     }
   ],
   "bank_cursor": 2
