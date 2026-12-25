@@ -21,7 +21,7 @@ Every post is mapped to one of five authority pillars designed to attract founde
 | `BUILD_FOR_BUSINESS` | **How I Build Through AI for Businesses** | Real workflow architectures, trigger-to-action breakdowns, failure-handling patterns, ROI-first engineering decisions | Proves Aftab builds reliable systems, not toy demos |
 | `AUTOMATION_GUIDE` | **Business Automation Guides** | Practical SME, agency, and e-commerce playbooks: what to automate first, data privacy boundaries, human-in-the-loop guardrails, team SOPs | Earns bookmarks/saves from operators who want clear execution steps |
 | `MODEL_GUIDANCE` | **AI Models Knowledge & Guidance** | Crisp executive briefs on which AI model to use and when (ChatGPT vs Claude vs Gemini vs Perplexity vs local models), cost reality, evals, and reliability tradeoffs | Establishes trusted advisory judgment before buyers overspend |
-| `CONSULTING_POSITIONING` | **Hiring & Consulting Positioning** | High-trust, non-spammy soft CTAs explaining how founders engage Aftab for AI audits, workflow mapping, and custom automation builds (DM keyword or Contra profile reference) | Converts quiet readers into qualified inbound conversations |
+| `CONSULTING_POSITIONING` | **Hiring & Consulting Positioning** | High-trust, non-spammy soft CTAs explaining how founders engage Aftab for AI audits, workflow mapping, and custom automation builds (direct LinkedIn DM keyword) | Converts quiet readers into qualified inbound conversations |
 | `PERSONAL_BRAND` | **Personal Brand Building in the AI Era** | Sharp founder POV, building in public, practical leadership, learning discipline, and career leverage in the AI era | Builds human trust, differentiation, and profile visits |
 
 ---
@@ -143,9 +143,9 @@ Automation ensures steady executive authority. Inbound client trust happens in t
 2. **Comment on 5 relevant founder/operator posts/day** (no pitch, just crisp practical perspective).
 3. **Keep your LinkedIn Profile Featured section sharp:**
    - Card 1: Short intro on who you help & what you build (`AI Audits · Custom Workflows · Automation Systems`).
-   - Card 2: Your **Contra profile** link for streamlined hiring.
+   - Card 2: A short summary of your core offers (`AI Audits · Custom Workflows · Team SOPs`).
    - Card 3: One real working system walkthrough (for example, your $0 automated publishing stack or a sanitized architecture breakdown).
-4. **DM Conversion Flow:** When someone comments or sends your DM keyword (e.g., `AUDIT` or `WORKFLOW`), ask 2 qualifying questions about their current bottleneck before proposing a short scoping call or Contra project brief.
+4. **DM Conversion Flow:** When someone comments or sends your DM keyword (e.g., `AUDIT` or `WORKFLOW`), ask 2 qualifying questions about their current bottleneck before proposing a short scoping call or simple project brief.
 
 ---
 

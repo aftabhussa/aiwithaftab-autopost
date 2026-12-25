@@ -5,7 +5,7 @@ Covers 5 authority pillars (3 handcrafted posts each = 15 evergreen executive po
   1. BUILD_FOR_BUSINESS      — Real workflow architectures, failure handling, ROI-first builds
   2. AUTOMATION_GUIDE        — SME / agency / e-commerce playbooks, privacy, guardrails, SOPs
   3. MODEL_GUIDANCE          — Which AI model to use & when, cost reality, evals, reliability
-  4. CONSULTING_POSITIONING  — High-trust, non-spammy soft CTAs (DM keyword / Contra profile)
+  4. CONSULTING_POSITIONING  — High-trust, non-spammy soft CTAs (direct DM keyword)
   5. PERSONAL_BRAND          — Sharp founder POV, building in public, leadership lessons
 
 Enforces strict anti-cliche, no-fake-claims, ASCII-image-field, and exact count-match checks.
@@ -200,6 +200,10 @@ def validate_linkedin_post(post: dict) -> List[str]:
     cliches = find_banned_cliches(full_text)
     if cliches:
         errors.append(f"Contains banned cliches: {', '.join(cliches)}")
+
+    # 1b. Do not promote external marketplace names like Contra in posts
+    if re.search(r"\bcontra\b", full_text, flags=re.IGNORECASE):
+        errors.append("Contains unwanted 'Contra' reference")
 
     # 2. Zero fake claims
     claims = find_suspicious_claims(full_text)
@@ -429,7 +433,7 @@ EXECUTIVE_CONTENT_BANK: List[dict] = [
             ("BUILD PRIORITY", "Rank opportunities by implementation effort, privacy risk, and reliability."),
             ("ACTION ROADMAP", "Walk away with concrete specs your team can run - or hire me to build."),
         ],
-        "cta": "DM 'AUDIT' OR VISIT CONTRA",
+        "cta": "DM 'AUDIT' TO DISCUSS",
         "post_text": (
             "Most founders do not need a vague strategy deck about the future of AI.\n\n"
             "They need to know which two workflows to automate this month, what data should stay off public models, and how to ship without adding operational risk.\n\n"
@@ -438,7 +442,7 @@ EXECUTIVE_CONTENT_BANK: List[dict] = [
             "2. Priority filter: Each idea is scored on repeatability, data privacy exposure, and ease of human review.\n"
             "3. Concrete roadmap: Clear tool choices, architecture notes, and build specs you can hand to your own team — or have me implement.\n\n"
             "Zero hype, zero bloated retainers for tools you will never touch.\n\n"
-            "If you are a founder or agency operator exploring AI automation this quarter, DM me AUDIT for a brief fit check — or review my services directly on Contra (link in my Featured section)."
+            "If you are a founder or agency operator exploring AI automation this quarter, DM me AUDIT for a brief fit check."
         ),
     },
     {
@@ -464,7 +468,7 @@ EXECUTIVE_CONTENT_BANK: List[dict] = [
             "2. Tool sprawl: People are pasting business data into random personal accounts with no SOPs or review standards.\n"
             "3. Execution gap: You know what should be built, but your ops lead does not have the engineering time to ship and harden it.\n\n"
             "If two or more of those sound familiar, I help founders scope practical builds, set guardrails, and deploy working systems.\n\n"
-            "Send a DM with WORKFLOW (or find my project options on Contra via my profile) if you want an honest second pair of eyes on your bottleneck."
+            "Send a DM with WORKFLOW if you want an honest second pair of eyes on your bottleneck."
         ),
     },
     {
@@ -480,7 +484,7 @@ EXECUTIVE_CONTENT_BANK: List[dict] = [
             ("OWNERSHIP", "Code, prompts, and keys live in the client's own repo and accounts."),
             ("HUMAN CONTROL", "Clear approval checkpoints wherever customer trust is on the line."),
         ],
-        "cta": "CONTRA PROFILE IN FEATURED",
+        "cta": "DM 'BUILD' TO GET STARTED",
         "post_text": (
             "A quick principle behind how I work with clients on AI automation:\n\n"
             "You should never become dependent on your consultant just to understand how your own workflow runs.\n\n"
@@ -489,7 +493,7 @@ EXECUTIVE_CONTENT_BANK: List[dict] = [
             "2. Full client ownership: Repositories, credentials, and prompt templates stay strictly inside your own accounts — zero vendor lock-in.\n"
             "3. Human control: Automated drafts and internal routing run freely; high-stakes customer or financial actions keep a human approval step.\n\n"
             "Good consulting should leave a team more capable and independent than before the engagement started.\n\n"
-            "Planning a custom AI workflow build or team audit? Happy to trade notes — DM me BUILD or view my scoped offers on Contra from my profile."
+            "Planning a custom AI workflow build or team audit? Happy to trade notes — DM me BUILD to talk through your workflow."
         ),
     },
 

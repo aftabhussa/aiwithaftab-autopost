@@ -47,8 +47,8 @@ PILLAR_GUIDANCE = {
     "CONSULTING_POSITIONING": (
         "Position Aftab Hussain calmly as a trusted AI Consultant & Entrepreneur whom founders "
         "hire for AI audits, custom workflows, and automation builds. Include a natural, non-spammy "
-        "soft CTA referencing either a DM keyword (e.g. AUDIT or WORKFLOW) or his Contra profile "
-        "in his Featured section. Never sound salesy or desperate."
+        "soft CTA referencing a direct LinkedIn DM keyword (e.g. AUDIT, WORKFLOW, or BUILD). "
+        "Do NOT mention Contra or external freelance marketplaces. Never sound salesy or desperate."
     ),
     "PERSONAL_BRAND": (
         "Write a grounded founder POV on personal branding, career leverage, leadership, "
@@ -144,7 +144,7 @@ Return ONLY a valid raw JSON object (no markdown fences, no commentary) with the
     * 1-2 very short lines explaining why this matters in everyday business words (emails, leads, invoices, team time, mistakes, costs).
     * Numbered list (1., 2., 3.) matching the EXACT count of "items" — keep each point 1 simple, concrete sentence.
     * 1 short plain takeaway line.
-    * Final line: 1 easy question to answer OR (for CONSULTING_POSITIONING) a calm soft CTA mentioning DM keyword (AUDIT / WORKFLOW) or Contra profile in Featured.
+    * Final line: 1 easy question to answer OR (for CONSULTING_POSITIONING) a calm soft CTA mentioning a direct LinkedIn DM keyword (AUDIT / WORKFLOW / BUILD). Do NOT mention Contra.
 
 PLAIN-ENGLISH CLARITY RULES (MANDATORY):
 1. Write at an 8th-grade reading level — short sentences (max 12-16 words). Clear beats clever.

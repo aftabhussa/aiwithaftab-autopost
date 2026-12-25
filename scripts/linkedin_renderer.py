@@ -317,13 +317,14 @@ def render_portrait_brief(
         body_w = WIDTH - 68 - 28 - body_x
         body_txt = f"{desc} {extra}".strip() if extra else desc
         if label:
+            clean_lbl = label.split("|", 1)[-1].strip() if "|" in label else label
             f_lbl = _font("Poppins-Black.ttf", 24 if n <= 3 else 22)
             f_desc = _font("Poppins-Bold.ttf", 28 if n <= 3 else 24)
             lines = _wrap(d, body_txt, f_desc, body_w)[:2]
             lh = 35 if n <= 3 else 30
             block_h = 33 + len(lines) * lh
             ty = cy + (card_h - block_h) // 2
-            d.text((body_x, ty), label.upper()[:24], font=f_lbl, fill=gold)
+            d.text((body_x, ty), clean_lbl.upper()[:24], font=f_lbl, fill=gold)
             ty += 34
             for ln in lines:
                 d.text((body_x, ty), ln, font=f_desc, fill=ivory)
@@ -345,7 +346,7 @@ def render_portrait_brief(
         name_rgb=ivory,
         meta_rgb=slate,
         accent_rgb=gold,
-        cta_text=post.get("cta", "DM OR VISIT CONTRA"),
+        cta_text=post.get("cta", "DM 'AUDIT' TO DISCUSS"),
         handle=handle,
         dark=True,
         show_avatar=False,
