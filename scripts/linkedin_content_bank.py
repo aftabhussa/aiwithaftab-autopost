@@ -84,6 +84,8 @@ SUSPICIOUS_CLAIM_PATTERNS: Tuple[re.Pattern[str], ...] = (
     re.compile(r"\bour client\s+(grew|increased|boosted|made|saved)\s+\d+", re.IGNORECASE),
     re.compile(r"\bsaved\s+\d{3,}\s+hours?\s*(a|per|/)\s*week\b", re.IGNORECASE),
     re.compile(r"\b(10x|50x|100x)\s+(your\s+)?(revenue|sales|income|roi)\b", re.IGNORECASE),
+    re.compile(r"\b(dozens|hundreds|thousands)\s+of\s+(growing\s+)?(clients|companies|businesses|brands|agencies|founders|startups)\b", re.IGNORECASE),
+    re.compile(r"\b\d{2,}\+\s+(clients|companies|businesses|brands|audits)\b", re.IGNORECASE),
     re.compile(r"\btestimonial\b|\bcase study proved\b", re.IGNORECASE),
 )
 

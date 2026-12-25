@@ -30,11 +30,11 @@ Every post is mapped to one of five authority pillars designed to attract founde
 
 LinkedIn penalizes high-frequency posting with audience fatigue and feed cannibalization. This system defaults to **3 posts/day** (configurable to `2` via `LINKEDIN_POSTS_PER_DAY`) at prime Asia/Karachi (`PKT`, UTC+5) executive windows, with a **120-minute minimum spacing guard** in code to prevent accidental double-posts:
 
-| Slot | Time (PKT) | UTC Cron Offset | Typical Audience Window | Format Mix |
+| Slot | Time (PKT) | UTC Cron Offset | Typical Audience Window | Format (Every Day = 2 Images + 1 Text) |
 | --- | --- | --- | --- | --- |
-| **01** | `~09:27 AM` | `27 4 * * *` | Morning planning (PKT / GCC start / early EU) | `saas_framework` or `portrait_brief` (`1080×1350`) |
-| **02** | `~02:27 PM` | `27 9 * * *` | Midday break (PKT / UK morning / EU midday) | Alternates `model_comparison` card & native `text_only` |
-| **03** | `~07:27 PM` | `27 14 * * *` | Evening reflection (PKT / US East Coast morning) | Alternates `portrait_brief` card & native `text_only` |
+| **01** | `~09:27 AM` | `27 4 * * *` | Morning planning (PKT / GCC start / early EU) | **Image #1:** alternates `saas_framework` & `model_comparison` (`1080×1350`, bold mobile-first fonts) |
+| **02** | `~02:27 PM` | `27 9 * * *` | Midday break (PKT / UK morning / EU midday) | **Text Post:** native `text_only` (plain English, short lines, easy to understand) |
+| **03** | `~07:27 PM` | `27 14 * * *` | Evening reflection (PKT / US East Coast morning) | **Image #2:** `portrait_brief` (`1080×1350`, Aftab's real headshot + bold cards) |
 
 *Why offset cron at `:27`?* GitHub Actions queues drop or delay heavily at `:00` and `:30`. To lock exact clock times for $0/month, you can also trigger `.github/workflows/linkedin_autopost.yml` via `workflow_dispatch` from `cron-job.org` at `09:30`, `14:30`, and `19:30` `Asia/Karachi` (just like the FB/IG pipeline).
 

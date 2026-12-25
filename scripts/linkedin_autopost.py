@@ -45,18 +45,18 @@ HISTORY_FILE = STATE_DIR / "linkedin_history.json"
 LINKEDIN_DOCS_DIR = ROOT / "docs" / "linkedin"
 INDEX_HTML = LINKEDIN_DOCS_DIR / "index.html"
 
-# Prime executive schedule rotation (2-3 posts/day — mixes cards & native text-first posts)
+# Prime executive daily schedule: EVERY DAY = EXACTLY 2 IMAGE POSTS + 1 TEXT POST
 # Tuple: (pillar, live_card_style, allow_rss_news)
 EVEN_DAY_SCHEDULE: List[Tuple[str, str, bool]] = [
-    ("BUILD_FOR_BUSINESS", "saas_framework", False),        # 09:30 PKT
-    ("MODEL_GUIDANCE", "model_comparison", True),           # 14:30 PKT
-    ("CONSULTING_POSITIONING", "portrait_brief", False),    # 19:30 PKT
+    ("BUILD_FOR_BUSINESS", "saas_framework", False),        # Slot 1 (~09:27 AM PKT) — IMAGE #1
+    ("AUTOMATION_GUIDE", "text_only", False),               # Slot 2 (~02:27 PM PKT) — TEXT POST
+    ("CONSULTING_POSITIONING", "portrait_brief", False),    # Slot 3 (~07:27 PM PKT) — IMAGE #2
 ]
 
 ODD_DAY_SCHEDULE: List[Tuple[str, str, bool]] = [
-    ("AUTOMATION_GUIDE", "saas_framework", False),          # 09:30 PKT
-    ("PERSONAL_BRAND", "text_only", False),                 # 14:30 PKT (native text-first!)
-    ("BUILD_FOR_BUSINESS", "portrait_brief", True),         # 19:30 PKT
+    ("MODEL_GUIDANCE", "model_comparison", True),           # Slot 1 (~09:27 AM PKT) — IMAGE #1 (3-col table)
+    ("PERSONAL_BRAND", "text_only", False),                 # Slot 2 (~02:27 PM PKT) — TEXT POST
+    ("BUILD_FOR_BUSINESS", "portrait_brief", False),        # Slot 3 (~07:27 PM PKT) — IMAGE #2
 ]
 
 MIN_SPACING_MINUTES = 120
@@ -132,6 +132,26 @@ def _pick_slot_spec(date_str: str, slot_index: int) -> Tuple[str, str, bool]:
 def _pick_post_from_bank(history: dict, pillar: str, preferred_style: str) -> dict:
     bank = get_pillar_balanced_bank()
     cursor = int(history.get("bank_cursor", 0))
+    # For model_comparison cards, prefer bank entries with true 3-column comparison rows
+    if preferred_style == "model_comparison":
+        for offset in range(len(bank)):
+            cand = bank[(cursor + offset) % len(bank)]
+            has_triples = all(isinstance(x, (list, tuple)) and len(x) >= 3 for x in cand.get("items", []))
+            if cand["pillar"] == pillar and has_triples:
+                chosen = cand.copy()
+                chosen["card_style"] = preferred_style
+                chosen["source"] = "content_bank"
+                history["bank_cursor"] = (cursor + offset + 1) % len(bank)
+                return chosen
+        for offset in range(len(bank)):
+            cand = bank[(cursor + offset) % len(bank)]
+            has_triples = all(isinstance(x, (list, tuple)) and len(x) >= 3 for x in cand.get("items", []))
+            if has_triples:
+                chosen = cand.copy()
+                chosen["card_style"] = preferred_style
+                chosen["source"] = "content_bank"
+                history["bank_cursor"] = (cursor + offset + 1) % len(bank)
+                return chosen
     # First try matching pillar starting from cursor so topics stay balanced and fresh
     for offset in range(len(bank)):
         cand = bank[(cursor + offset) % len(bank)]
@@ -279,15 +299,18 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
     day_dir = LINKEDIN_DOCS_DIR / date_str
     day_dir.mkdir(parents=True, exist_ok=True)
 
-    # Guarantee dry-run showcases all 3 visual card archetypes clearly
-    dry_run_styles = ("saas_framework", "model_comparison", "portrait_brief")
-    dry_run_pillars = ("BUILD_FOR_BUSINESS", "MODEL_GUIDANCE", "CONSULTING_POSITIONING", "AUTOMATION_GUIDE", "PERSONAL_BRAND")
+    # Mirror the real daily mix in dry-run: 2 image cards + 1 text-only post (plus 4th slot shows comparison table)
+    dry_run_plan = (
+        ("BUILD_FOR_BUSINESS", "saas_framework"),
+        ("AUTOMATION_GUIDE", "text_only"),
+        ("CONSULTING_POSITIONING", "portrait_brief"),
+        ("MODEL_GUIDANCE", "model_comparison"),
+    )
     items_out: List[dict] = []
 
     for i in range(count):
         slot = i + 1
-        pillar = dry_run_pillars[i % len(dry_run_pillars)]
-        card_style = dry_run_styles[i % len(dry_run_styles)]
+        pillar, card_style = dry_run_plan[i % len(dry_run_plan)]
 
         post = None
         if allow_ai:
@@ -305,9 +328,12 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
         if errs:
             raise RuntimeError(f"Dry-run post {post.get('id')} failed validation: {' | '.join(errs)}")
 
-        filename = f"li_slot_{slot:02d}_{card_style}.jpg"
-        out_img = day_dir / filename
-        render_linkedin_card(post, out_img, slot_num=slot, total_slots=count, handle=handle)
+        rel_image = ""
+        if card_style != "text_only":
+            filename = f"li_slot_{slot:02d}_{card_style}.jpg"
+            out_img = day_dir / filename
+            render_linkedin_card(post, out_img, slot_num=slot, total_slots=count, handle=handle)
+            rel_image = f"{date_str}/{filename}"
 
         hashtags = LINKEDIN_PILLARS[post["pillar"]]["hashtags"]
         full_text = f"{post['post_text'].strip()}\n\n{hashtags}"
@@ -318,13 +344,14 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
             "card_style": card_style,
             "title": post["title"],
             "highlight": post["highlight"],
-            "rel_image": f"{date_str}/{filename}",
+            "rel_image": rel_image,
             "full_text": full_text,
             "source": post.get("source", "content_bank"),
             "status": "DRY-RUN",
             "validated": True,
         })
-        print(f"[linkedin-dry-run] {slot:02d}/{count:02d} -> {out_img.name} | {post['pillar']} | {post['source']} | VALID")
+        label_out = pathlib.Path(rel_image).name if rel_image else "TEXT_ONLY"
+        print(f"[linkedin-dry-run] {slot:02d}/{count:02d} -> {label_out} | {post['pillar']} | {post['source']} | VALID")
 
     manifest_path = day_dir / "manifest.json"
     manifest_path.write_text(json.dumps(items_out, indent=2, ensure_ascii=False), encoding="utf-8")

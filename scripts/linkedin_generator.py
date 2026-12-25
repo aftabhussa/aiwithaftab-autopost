@@ -90,18 +90,23 @@ def _build_prompt(
 
     if card_style == "model_comparison":
         items_spec = (
-            '"items": [["OPTION", "BEST WORKLOAD (<= 48 chars)", "WATCHOUT (<= 48 chars)"], ...] '
+            '"items": [["OPTION (<= 14 chars)", "BEST FOR (<= 34 chars)", "WATCHOUT (<= 34 chars)"], ...] '
             '(EXACTLY 3, 4, or 5 triples), '
             '"table_headers": ["COL1", "COL2", "COL3"]'
         )
     elif card_style == "saas_framework":
         items_spec = (
-            '"items": [["STEP LABEL (<= 16 chars)", "concise execution point (<= 78 chars)"], ...] '
+            '"items": [["STEP LABEL (<= 14 chars)", "short plain-English line (<= 58 chars)"], ...] '
+            '(EXACTLY 3 or 4 pairs)'
+        )
+    elif card_style == "text_only":
+        items_spec = (
+            '"items": [["POINT (<= 14 chars)", "short plain-English summary (<= 58 chars)"], ...] '
             '(EXACTLY 3 or 4 pairs)'
         )
     else:
         items_spec = (
-            '"items": [["KEY LABEL (<= 16 chars)", "concise executive takeaway (<= 82 chars)"], ...] '
+            '"items": [["KEY LABEL (<= 14 chars)", "short plain-English point (<= 60 chars)"], ...] '
             '(EXACTLY 3 or 4 pairs)'
         )
 
@@ -115,31 +120,39 @@ def _build_prompt(
             f"- URL: {news_article.get('link', '')}\n"
         )
 
-    return f"""You are Aftab Hussain (@aiwithaftab), a credible AI Expert, AI Consultant, and Entrepreneur writing an executive LinkedIn post aimed at founders, SME operators, agency owners, and product leaders.
+    format_note = (
+        "This is a NATIVE TEXT-ONLY LinkedIn post (no image attached). Focus heavily on crystal-clear formatting: short lines, blank line between ideas, zero jargon, effortless phone reading."
+        if card_style == "text_only"
+        else "This post pairs a bold, mobile-first executive image card with concise plain-English post text. Keep card items VERY SHORT (<= 58 chars) so large bold fonts stay clean and readable!"
+    )
+
+    return f"""You are Aftab Hussain (@aiwithaftab), a practical AI Expert, Consultant, and Entrepreneur writing a clear, easy-to-read LinkedIn post for busy founders and small business owners.
 
 Date: {date_str}, Daily Slot: {slot_index + 1}
 Pillar: {meta['label']} — {guide}
-Visual Card Archetype: {card_style}{news_block}
+Format: {card_style} — {format_note}{news_block}
 
 Return ONLY a valid raw JSON object (no markdown fences, no commentary) with these exact keys:
-- "badge": short uppercase pill label (<= 20 chars, ASCII only, e.g. "EXECUTIVE BRIEF", "SME PLAYBOOK", "AI CONSULTING")
-- "title": sharp uppercase card headline (<= 22 chars, ASCII only, NO emojis)
-- "highlight": punchy uppercase second line (<= 24 chars, ASCII only, NO emojis)
-- "subtitle": 1 crisp authoritative sentence (<= 96 chars, ASCII only, NO emojis)
+- "badge": short uppercase pill label (<= 18 chars, ASCII only, e.g. "AI GUIDE", "SIMPLE SYSTEM", "AI CONSULTING")
+- "title": bold uppercase headline (<= 20 chars, ASCII only, NO emojis)
+- "highlight": bold uppercase second line (<= 22 chars, ASCII only, NO emojis)
+- "subtitle": 1 simple, clear sentence (<= 78 chars, ASCII only, NO emojis)
 - {items_spec}
-- "cta": uppercase subtle footer CTA (<= 34 chars, ASCII only, e.g. "DM 'AUDIT' OR VISIT CONTRA" or "SAVE THIS BRIEF | @AIWITHAFTAB")
-- "post_text": executive LinkedIn post body (750-1500 chars, plain text, NO markdown '**' bold, NO hashtags — appended automatically):
-    * Opening line: crisp, specific insight or contrarian practitioner hook (<= 120 chars).
-    * Short 1-2 line paragraphs with blank lines between them (easy executive scanning).
-    * Numbered list matching the EXACT item count of "items" (e.g., 1., 2., 3.).
-    * Calm, authoritative consultant voice — practical tradeoffs, zero hype.
-    * Final line: either 1 sharp founder question OR (for CONSULTING_POSITIONING) a non-spammy soft CTA mentioning DM keyword or Contra profile.
+- "cta": uppercase short footer CTA (<= 30 chars, ASCII only, e.g. "DM 'AUDIT' FOR HELP" or "SAVE THIS | @AIWITHAFTAB")
+- "post_text": super clear, easy-to-understand LinkedIn post body (600-1200 chars, plain text, NO markdown '**' bold, NO hashtags — appended automatically):
+    * Line 1: ONE simple, direct opening sentence everyone immediately gets (<= 95 chars).
+    * 1-2 very short lines explaining why this matters in everyday business words (emails, leads, invoices, team time, mistakes, costs).
+    * Numbered list (1., 2., 3.) matching the EXACT count of "items" — keep each point 1 simple, concrete sentence.
+    * 1 short plain takeaway line.
+    * Final line: 1 easy question to answer OR (for CONSULTING_POSITIONING) a calm soft CTA mentioning DM keyword (AUDIT / WORKFLOW) or Contra profile in Featured.
 
-HARD RULES:
-1. BANNED clichés (zero tolerance): {banned_list}.
-2. ZERO fabricated proof: never invent client names, revenue numbers, unverified ROI percentages, or testimonials.
-3. STRICT COUNT MATCH: any count word in title, highlight, subtitle, or opening hook (e.g. "3-step", "4 rules", "5 options") MUST EXACTLY equal len(items).
-4. Keep ALL card fields (badge, title, highlight, subtitle, items, cta) strictly ASCII English punctuation.
+PLAIN-ENGLISH CLARITY RULES (MANDATORY):
+1. Write at an 8th-grade reading level — short sentences (max 12-16 words). Clear beats clever.
+2. AVOID heavy jargon & stiff corporate phrases: NEVER use "probabilistic engines", "deterministic execution", "high-latency bottlenecks", "operational leverage", "synthesis fatigue", "fundamental operational hazard", "rigorous sequencing", "enterprise deployment stack", or "cross-department handoffs".
+3. BANNED clichés (zero tolerance): {banned_list}.
+4. ZERO fake proof: NEVER claim you audited "dozens of companies", "hundreds of clients", or invent revenue numbers, percentages, or testimonials. Share frameworks and lessons honestly.
+5. STRICT COUNT MATCH: any number word in title, highlight, subtitle, or opening lines (e.g. "3 steps", "4 rules") MUST EXACTLY equal len(items).
+6. Keep ALL card fields (badge, title, highlight, subtitle, items, cta) strictly ASCII English punctuation.
 """
 
 
@@ -151,7 +164,7 @@ def _call_gemini(prompt: str) -> Optional[str]:
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.72, "responseMimeType": "application/json"},
+        "generationConfig": {"temperature": 0.62, "responseMimeType": "application/json"},
     }
     try:
         resp = requests.post(url, params={"key": api_key}, json=payload, timeout=30)
