@@ -38,6 +38,25 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-25T05:22:26.018438+05:00"
+    },
+    {
+      "date": "2026-12-25",
+      "slot": 3,
+      "id": "ai_2026-12-25_03_ai_business",
+      "pillar": "AI_BUSINESS",
+      "layout": "myth_fact",
+      "title": "AI MYTH BUSTED",
+      "highlight": "STOP CODING FROM SCRATCH",
+      "rel_image": "posts/2026-12-25/slot_03_ai_2026-12-25_03_ai_business.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-25/slot_03_ai_2026-12-25_03_ai_business.jpg",
+      "full_caption": "Many small business owners waste weeks trying to learn Python just to automate a simple email reply system.\n\nThe truth is that modern AI platforms use visual drag-and-drop interfaces.\n\nYou connect your CRM, your email, and an AI model like Lego blocks.\n\nNo complex math required.\n\nJust clear logic and the willingness to test.\n\nWhat repetitive task are you hoping to automate first? 👇🤖✨\n\n#AIForBusiness #BusinessGrowth #AIwithAftab #SmallBusinessAI #StartupTips #Entrepreneurship #WorkSmarter #BusinessAutomation",
+      "results": {
+        "facebook": "558140044038859_122203454990694385",
+        "instagram": "18143080297662122"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-25T05:33:48.965356+05:00"
     }
   ],
   "bank_cursor": 2
