@@ -19,7 +19,26 @@
       ],
       "status": "PARTIAL",
       "published_at": "2026-12-25T05:19:17.466401+05:00"
+    },
+    {
+      "date": "2026-12-25",
+      "slot": 2,
+      "id": "learn_01",
+      "pillar": "AI_LEARNING",
+      "layout": "checklist",
+      "title": "30-DAY AI",
+      "highlight": "LEARNING PLAN",
+      "rel_image": "posts/2026-12-25/slot_02_learn_01.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-25/slot_02_learn_01.jpg",
+      "full_caption": "Overwhelmed by AI news every single day? Here's the calm 30-day roadmap that actually builds skill: 🗺️\n\n• Week 1: Prompting fundamentals\n• Week 2: Practical productivity workflows\n• Week 3: APIs, JSON & automation basics\n• Week 4: Ship 1 real project and share it\n\nStop collecting tutorials. Build 1 thing this month! Save this roadmap. 🚀\n\n#AILearning #LearnAI #AIwithAftab #PromptEngineering #FutureSkills #ArtificialIntelligence #TechEducation #AIForBeginners",
+      "results": {
+        "facebook": "558140044038859_122203454120694385",
+        "instagram": "18199169485404796"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-25T05:22:26.018438+05:00"
     }
   ],
-  "bank_cursor": 1
+  "bank_cursor": 2
 }
