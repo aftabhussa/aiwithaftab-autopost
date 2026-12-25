@@ -142,10 +142,34 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-25T21:51:05.106898+05:00"
+    },
+    {
+      "date": "2026-12-25",
+      "slot": 8,
+      "id": "news_2026-12-25_08",
+      "pillar": "AI_AUTOMATION",
+      "layout": "stat_tip",
+      "style": "breaking_news_text",
+      "fb_mode": "text",
+      "news_url": "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
+      "title": "AI FEELS MORE INSANE",
+      "highlight": "REAL WORLD AI FATIGUE",
+      "rel_image": "posts/2026-12-25/slot_08_news_2026-12-25_08.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-25/slot_08_news_2026-12-25_08.jpg",
+      "full_caption": "Is tech making you feel a bit overwhelmed lately? 🤯\n\nThis year, the quirks and eccentricities of the tech industry are getting a lot less amusing. As artificial intelligence becomes more ubiquitous in our offline daily lives, people are starting to notice and feel the fatigue.\n\nWhy it matters:\n• AI is now reaching deep into our everyday routines\n• Constant tech hype is wearing down public patience\n• Offline spaces are no longer immune to disruption\n\nHow has the rapid shift toward AI affected your daily routine or business this year? Drop your thoughts below!\n\nSource: TechCrunch AI\n\nRead more: https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/\n\n#AIAutomation #NoCode #AIwithAftab #WorkflowAutomation #AIAgents #AutomationSkills #BuildWithAI #TechCareers",
+      "results": {
+        "facebook": "558140044038859_122203540232694385"
+      },
+      "errors": [
+        "Instagram publish failed: Meta API error 9007/2207027: Media ID is not available"
+      ],
+      "status": "PARTIAL",
+      "published_at": "2026-12-25T22:02:10.151232+05:00"
     }
   ],
   "bank_cursor": 2,
   "news_urls": [
-    "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/"
+    "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
+    "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/"
   ]
 }
