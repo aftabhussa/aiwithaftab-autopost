@@ -21,10 +21,30 @@ from content_bank import PILLAR_META
 
 VALID_LAYOUTS = ("checklist", "tool_card", "myth_fact", "prompt_box", "stat_tip")
 
+# Rotating growth angles so every post earns a specific algorithm signal (Saves, Shares, Comments, Follows)
+GROWTH_ANGLES = [
+    ("SAVE_MAGNET", "Give a concrete, step-by-step blueprint people immediately bookmark to use later. End caption with a Save reminder + 1 specific question."),
+    ("AUTHORITY_TAKE", "Share a sharp, grounded consultant opinion on a common mistake businesses or learners make with AI. No hype — clear practical judgment. End with a real debate question."),
+    ("COST_REALITY", "Break down what is genuinely FREE vs worth paying for so founders avoid wasted subscriptions. End asking what AI tool eats their budget or time."),
+    ("CLIENT_BLUEPRINT", "Show a practical workflow an AI Consultant builds for small businesses (leads, support, SOPs, content, reporting). Do NOT invent fake client names or fake revenue numbers. End inviting viewers to comment their #1 bottleneck."),
+    ("SHARE_WORTHY_INSIGHT", "Explain a complex AI concept (agents, RAG, webhooks, evals, models) in plain, crisp founder language so readers share it with a teammate or student friend."),
+    ("DEBATE_HOOK", "Compare two approaches honestly (free vs paid, simple workflow vs overbuilt agent, manual vs automated) and take a clear stance. End with a sharp A-vs-B comment prompt."),
+]
+
+
+def _pick_growth_angle(slot_index: int, date_str: str) -> tuple[str, str]:
+    import datetime as _dt
+    try:
+        day_num = _dt.date.fromisoformat(date_str).toordinal()
+    except ValueError:
+        day_num = 1
+    return GROWTH_ANGLES[(day_num + slot_index) % len(GROWTH_ANGLES)]
+
 
 def _build_prompt(pillar: str, slot_index: int, date_str: str) -> str:
     meta = PILLAR_META[pillar]
     layout = VALID_LAYOUTS[slot_index % len(VALID_LAYOUTS)]
+    angle_name, angle_rule = _pick_growth_angle(slot_index, date_str)
     layout_spec = {
         "checklist": '"items": ["short line 1", "short line 2", "short line 3", "short line 4"] (4 strings, <= 65 chars each)',
         "tool_card": '"items": [["LABEL 1", "short desc"], ["LABEL 2", "short desc"], ["LABEL 3", "short desc"]] (3 pairs, desc <= 80 chars)',
@@ -33,22 +53,29 @@ def _build_prompt(pillar: str, slot_index: int, date_str: str) -> str:
         "stat_tip": '"items": ["point 1 <= 75 chars", "point 2 <= 75 chars", "point 3 <= 75 chars"] (3 strings)',
     }[layout]
 
-    return f"""Create ONE crisp, high-value educational social media post for the Facebook & Instagram page @aiwithaftab.
+    return f"""You are Aftab Hussain (@aiwithaftab), a credible AI Expert, Consultant, and Entrepreneur.
+Write ONE high-authority, high-engagement educational social media post designed to grow real followers, saves, comments, and shares.
 Date: {date_str}, Slot: {slot_index + 1}
-Pillar: {meta['label']} (educate beginners, students, creators, and small business owners about AI tools, AI learning, AI for businesses, and AI automation skills).
+Pillar: {meta['label']} (AI tools, AI learning, AI for businesses, AI automation skills).
+Strategic Growth Angle: {angle_name} — {angle_rule}
 Layout: {layout}
 
 Return ONLY a valid raw JSON object (NO markdown fences, NO commentary) with these exact keys:
-- "title": uppercase headline (<= 18 chars, punchy, NO emojis)
-- "highlight": uppercase highlighter line (<= 22 chars, punchy, NO emojis)
-- "badge": short uppercase pill label (<= 18 chars, NO emojis)
-- "subtitle": 1 concise sentence (<= 85 chars, NO emojis)
+- "title": sharp uppercase headline (<= 22 chars, authority/benefit-driven, NO emojis)
+- "highlight": punchy uppercase second line (<= 24 chars, NO emojis)
+- "badge": short uppercase pill label (<= 18 chars, NO emojis, e.g. "CONSULTANT NOTE", "AI PLAYBOOK", "COST REALITY", "FOUNDER BRIEF")
+- "subtitle": 1 concise sharp sentence (<= 88 chars, NO emojis)
 - {layout_spec}
-- "cta": uppercase bottom CTA (<= 34 chars, NO emojis)
-- "caption": engaging Facebook/Instagram caption (350-650 chars, short lines, 2-4 tasteful emojis, ends with a question for comments). Do NOT include hashtags (they are appended automatically).
+- "cta": uppercase bottom CTA (<= 36 chars, NO emojis — e.g. "SAVE THIS & FOLLOW @AIWITHAFTAB")
+- "caption": scroll-stopping Facebook/Instagram caption (450-750 chars, natural English with occasional subtle Roman Urdu connector ONLY where it feels authentic):
+    * Line 1: bold, specific thumb-stopping hook (no fluff!)
+    * Short 1-2 line paragraphs (easy mobile reading)
+    * Clear consultant-level takeaway (show real judgment, NOT generic textbook definitions)
+    * Final line: 1 specific question or A-vs-B prompt to spark real comments (NO hashtags — appended automatically).
 
-Rules:
-- Avoid hype, clickbait, or fake stats. Teach something genuinely useful and specific.
+STRICT ANTI-GENERIC RULES:
+- BANNED cliché words/phrases: "In today's fast-paced world", "game-changer", "revolutionize", "unlock the power", "unleash", "delve", "let's dive in", "skyrocket", "secret hack".
+- Do NOT invent fake revenue figures, fake client counts, fake testimonials, or unverified prices.
 - EXACT COUNT RULE: If "title", "highlight", or "subtitle" mentions ANY count (e.g. "3-part", "4 tips", "5 steps"), it MUST EXACTLY match the exact number of items in "items". Never write "4-part" when returning 3 items!
 - ASCII punctuation only on image fields (title, highlight, badge, subtitle, items, cta) so fonts render cleanly.
 """
@@ -203,7 +230,7 @@ def generate_news_post(article: dict, slot_index: int, date_str: str) -> dict:
     summary = str(article.get("summary", "")).strip()
     link = str(article.get("link", "")).strip()
 
-    prompt = f"""You are @aiwithaftab summarizing a REAL latest AI news story for beginners, creators, and small business owners.
+    prompt = f"""You are Aftab Hussain (@aiwithaftab), a credible Pakistani AI Expert, Consultant, and Entrepreneur summarizing a REAL latest AI news story.
 Source: {source}
 Headline: {headline}
 Summary: {summary}
@@ -211,14 +238,16 @@ Summary: {summary}
 Return ONLY a valid raw JSON object (NO markdown fences) with these exact keys:
 - "title": short uppercase card headline (<= 28 chars, punchy, NO emojis, ASCII only)
 - "highlight": short uppercase takeaway line (<= 26 chars, NO emojis, ASCII only)
-- "subtitle": 1 crisp sentence explaining what happened (<= 95 chars, NO emojis, ASCII only)
+- "subtitle": 1 crisp English sentence explaining what happened (<= 95 chars, NO emojis, ASCII only)
 - "bullets": list of 3 very short plain-English takeaway strings (<= 72 chars each, NO emojis, ASCII only)
-- "text_post": a strong, natural Facebook native TEXT post (550-850 chars) written in first-person educator voice:
-    * Line 1: crisp hook about the news (1-2 tasteful emojis)
-    * Short explanation of what actually happened (stick strictly to the headline & summary — NEVER invent fake numbers!)
-    * "Why it matters:" with 3 short bullet lines
-    * Ends with an engaging question + "Source: {source}"
+- "text_post": a strong, high-engagement Facebook native TEXT post (550-850 chars) written in NATURAL ROMAN URDU + clean English tech terms (like a smart Pakistani AI Consultant speaking directly to founders, freelancers, and students!):
+    * Line 1: bold, clear news hook (no fake hype, 1-2 tasteful emojis)
+    * 2 short lines: exact facts of what happened (NEVER invent fake numbers or claims!)
+    * "Iska aap ke kaam / business par asar:" with 3 crisp short bullet lines
+    * Ends with a sharp opinion/debate question + "Source: {source}"
     Do NOT include hashtags (appended automatically).
+
+BANNED clichés: "game-changer", "revolutionize", "unlock the power", "In today's fast-paced world".
 """
 
     for caller in (_call_gemini, _call_groq):
