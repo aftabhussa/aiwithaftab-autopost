@@ -166,7 +166,7 @@ def _draw_footer_author(
     show_avatar: bool = True,
 ) -> None:
     d = ImageDraw.Draw(canvas)
-    d.line([(68, y_line), (WIDTH - 68, y_line)], fill=line_rgb, width=3)
+    d.line([(68, y_line), (WIDTH - 68, y_line)], fill=line_rgb, width=2)
 
     ay = y_line + 24
     text_x = 68
@@ -182,17 +182,17 @@ def _draw_footer_author(
         text_x = 156
 
     d.text((text_x, ay + 8), "Aftab Hussain", font=_font("Poppins-Black.ttf", 29), fill=name_rgb)
-    d.text((text_x, ay + 46), f"AI Consultant  |  {handle}", font=_font("Poppins-Bold.ttf", 21), fill=meta_rgb)
+    d.text((text_x, ay + 46), "AI Consultant & Entrepreneur", font=_font("Poppins-Bold.ttf", 21), fill=meta_rgb)
 
-    cta_clean = to_ascii_clean(cta_text).upper()[:38]
-    f_cta = _fit(d, cta_clean, "Poppins-Black.ttf", 19, 13, 415)
-    cw, ch = _text_size(d, cta_clean, f_cta)
-    pill_w = cw + 30
-    px = WIDTH - 68 - pill_w
-    py = ay + 16
-    fill_bg = (22, 33, 56) if dark else (239, 246, 255)
-    d.rounded_rectangle((px, py, px + pill_w, py + 50), radius=8, fill=fill_bg, outline=accent_rgb, width=3)
-    d.text((px + 15, py + (50 - ch) // 2 - 2), cta_clean, font=f_cta, fill=accent_rgb if dark else (15, 23, 42))
+    # Minimal right-side label: only show short DM keyword if present, otherwise clean handle
+    raw_cta = to_ascii_clean(cta_text).upper()
+    if raw_cta.startswith("DM "):
+        right_txt = raw_cta.split("|", 1)[0].strip()[:24]
+    else:
+        right_txt = handle
+    f_right = _font("Poppins-Bold.ttf", 22)
+    rw, rh = _text_size(d, right_txt, f_right)
+    d.text((WIDTH - 68 - rw, ay + 28), right_txt, font=f_right, fill=accent_rgb if raw_cta.startswith("DM ") else meta_rgb)
 
 
 # ==============================================================================
@@ -243,36 +243,32 @@ def render_portrait_brief(
     panel_bg = (19, 30, 50)
     panel_border = (48, 66, 98)
 
-    # Thin brass top rule
+    # Thin brass top rule — zero noisy eyebrow badges or slot counters
     d.rectangle((0, 0, WIDTH, 8), fill=gold)
 
-    badge = to_ascii_clean(post.get("badge", "EXECUTIVE BRIEF")).upper()[:24]
-    right_lbl = f"BRIEF {slot_num:02d}/{total_slots:02d}  |  LINKEDIN"
-    _draw_top_eyebrow(d, badge, right_lbl, (20, 32, 54), gold, gold, slate, y=54)
-
-    # Asymmetric Executive Header: Bold Headline on left, Aftab's real portrait framed on right
-    port = _circular_portrait(218, border_rgb=gold, border_w=7)
-    canvas.alpha_composite(port, (WIDTH - 68 - port.width, 134))
+    # Clean Asymmetric Header: Bold Headline on left, Aftab's real portrait framed on right
+    port = _circular_portrait(224, border_rgb=gold, border_w=7)
+    canvas.alpha_composite(port, (WIDTH - 68 - port.width, 82))
     d = ImageDraw.Draw(canvas)
 
-    # Bold caption under portrait
+    # Minimal name caption under portrait
     cap_txt = "AFTAB HUSSAIN"
     f_cap = _font("Poppins-Black.ttf", 19)
     cw, _ = _text_size(d, cap_txt, f_cap)
     cx_center = WIDTH - 68 - port.width // 2
-    d.text((cx_center - cw // 2, 134 + port.height + 12), cap_txt, font=f_cap, fill=gold)
+    d.text((cx_center - cw // 2, 82 + port.height + 12), cap_txt, font=f_cap, fill=gold)
     sub_cap = "AI CONSULTANT"
     f_sc = _font("Poppins-Bold.ttf", 16)
     scw, _ = _text_size(d, sub_cap, f_sc)
-    d.text((cx_center - scw // 2, 134 + port.height + 38), sub_cap, font=f_sc, fill=(215, 226, 242))
+    d.text((cx_center - scw // 2, 82 + port.height + 38), sub_cap, font=f_sc, fill=(215, 226, 242))
 
-    left_max_w = WIDTH - 68 - port.width - 102
+    left_max_w = WIDTH - 68 - port.width - 96
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
-    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 66, 40, left_max_w)
-    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 54, 34, left_max_w)
+    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 68, 42, left_max_w)
+    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 56, 36, left_max_w)
 
-    hy = 146
+    hy = 98
     for ln in _wrap(d, t1, f_t1, left_max_w)[:2]:
         d.text((68, hy), ln, font=f_t1, fill=ivory)
         hy += f_t1.size + 6
@@ -281,18 +277,18 @@ def render_portrait_brief(
         d.text((68, hy), ln, font=f_t2, fill=gold)
         hy += f_t2.size + 6
 
-    hy = max(hy + 22, 412)
+    hy = max(hy + 26, 376)
     d.rectangle((68, hy, 200, hy + 6), fill=gold)
-    hy += 22
+    hy += 24
     sub = to_ascii_clean(post.get("subtitle", ""))
-    f_sub = _font("Poppins-Bold.ttf", 29)
+    f_sub = _font("Poppins-Bold.ttf", 30)
     for ln in _wrap(d, sub, f_sub, WIDTH - 136)[:2]:
         d.text((68, hy), ln, font=f_sub, fill=(222, 232, 246))
-        hy += 40
+        hy += 42
 
-    # Stacked Bold Executive Cards (bigger mobile-first fonts!)
+    # Stacked Bold Cards (clean, direct, easy to scan)
     items = _normalize_items(post)[:4]
-    area_top = max(hy + 26, 520)
+    area_top = max(hy + 32, 492)
     area_bot = 1176
     gap = 18
     n = max(len(items), 1)
@@ -386,35 +382,31 @@ def render_saas_framework(
 
     d.rectangle((0, 0, WIDTH, 10), fill=accent)
 
-    badge = to_ascii_clean(post.get("badge", "SYSTEM FRAMEWORK")).upper()[:24]
-    right_lbl = f"PLAYBOOK  |  {slot_num:02d}/{total_slots:02d}"
-    _draw_top_eyebrow(d, badge, right_lbl, tint, accent, accent, slate, y=54)
-
-    # Clean authoritative bold headline
+    # Clean direct headline — zero template eyebrow labels or slot counters
     max_w = WIDTH - 136
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
-    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 78, 44, max_w)
-    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 64, 38, max_w)
+    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 80, 46, max_w)
+    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 66, 40, max_w)
 
-    y = 128
+    y = 84
     d.text((68, y), t1, font=f_t1, fill=ink)
     y = d.textbbox((68, y), t1, font=f_t1)[3] + 10
     d.text((68, y), t2, font=f_t2, fill=accent)
-    y = d.textbbox((68, y), t2, font=f_t2)[3] + 22
+    y = d.textbbox((68, y), t2, font=f_t2)[3] + 24
 
     d.rectangle((68, y, 220, y + 7), fill=accent)
-    y += 24
+    y += 26
     sub = to_ascii_clean(post.get("subtitle", ""))
-    f_sub = _font("Poppins-Bold.ttf", 29)
+    f_sub = _font("Poppins-Bold.ttf", 30)
     for ln in _wrap(d, sub, f_sub, max_w)[:2]:
         d.text((68, y), ln, font=f_sub, fill=(51, 65, 85))
-        y += 40
+        y += 42
 
     # Vertical connector rail + bold SaaS step cards (mobile-first readability!)
     items = _normalize_items(post)[:5]
     n = max(len(items), 1)
-    area_top = max(y + 26, 430)
+    area_top = max(y + 30, 390)
     area_bot = 1176
     gap = 20 if n <= 4 else 14
     card_h = min(186 if n <= 3 else 154, (area_bot - area_top - gap * (n - 1)) // n)
@@ -507,32 +499,28 @@ def render_model_comparison(
     white = (255, 255, 255)
     border = (203, 213, 225)
 
-    # Dark charcoal executive header band
-    header_h = 382
+    # Clean dark charcoal header band — zero eyebrow badges or slot counters
+    header_h = 332
     d.rectangle((0, 0, WIDTH, header_h), fill=charcoal)
     d.rectangle((0, 0, WIDTH, 10), fill=gold_bright)
-
-    badge = to_ascii_clean(post.get("badge", "EXECUTIVE BRIEF")).upper()[:24]
-    right_lbl = f"COMPARISON  |  {slot_num:02d}/{total_slots:02d}"
-    _draw_top_eyebrow(d, badge, right_lbl, (30, 41, 59), gold_bright, gold_bright, (186, 199, 218), y=48)
 
     max_w = WIDTH - 136
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
-    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 74, 42, max_w)
-    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 56, 36, max_w)
+    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 76, 44, max_w)
+    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 58, 36, max_w)
 
-    y = 118
+    y = 66
     d.text((68, y), t1, font=f_t1, fill=white)
     y = d.textbbox((68, y), t1, font=f_t1)[3] + 8
     d.text((68, y), t2, font=f_t2, fill=gold_bright)
-    y = d.textbbox((68, y), t2, font=f_t2)[3] + 16
+    y = d.textbbox((68, y), t2, font=f_t2)[3] + 18
 
     sub = to_ascii_clean(post.get("subtitle", ""))
-    f_sub = _font("Poppins-Bold.ttf", 27)
+    f_sub = _font("Poppins-Bold.ttf", 28)
     for ln in _wrap(d, sub, f_sub, max_w)[:2]:
         d.text((68, y), ln, font=f_sub, fill=(226, 232, 240))
-        y += 36
+        y += 38
 
     # Structured comparison table container
     items = _normalize_items(post)[:5]
@@ -542,7 +530,7 @@ def render_model_comparison(
     h3 = to_ascii_clean(headers_raw[2]).upper()[:20] if len(headers_raw) >= 3 else "WATCHOUT"
 
     tbl_x1, tbl_x2 = 58, WIDTH - 58
-    tbl_y1 = 414
+    tbl_y1 = 372
     tbl_y2 = 1172
 
     d.rounded_rectangle((tbl_x1, tbl_y1 + 6, tbl_x2, tbl_y2 + 6), radius=16, fill=(210, 218, 230))
