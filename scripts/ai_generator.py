@@ -49,6 +49,7 @@ Return ONLY a valid raw JSON object (NO markdown fences, NO commentary) with the
 
 Rules:
 - Avoid hype, clickbait, or fake stats. Teach something genuinely useful and specific.
+- EXACT COUNT RULE: If "title", "highlight", or "subtitle" mentions ANY count (e.g. "3-part", "4 tips", "5 steps"), it MUST EXACTLY match the exact number of items in "items". Never write "4-part" when returning 3 items!
 - ASCII punctuation only on image fields (title, highlight, badge, subtitle, items, cta) so fonts render cleanly.
 """
 
@@ -73,6 +74,25 @@ def _extract_json(raw_text: str) -> Optional[dict]:
     return None
 
 
+def _fix_mismatched_counts(text: str, actual_count: int) -> str:
+    """Replace mismatched item-count claims like '4-part framework' or '5 free AI tools' with len(items)."""
+    if actual_count <= 0:
+        return text
+    pattern = re.compile(
+        r"\b([2-9]|1[0-5])(\s*[-]?\s*(?:[a-z]+\s+){0,2})(part|step|tip|tool|rule|way|habit|point|secret|hack|pillar|mistake|reason|lesson|prompt|item|thing|strategy|strategies|method|key|win|card|idea|trick|check|sign|skill)s?\b",
+        flags=re.IGNORECASE,
+    )
+
+    def _repl(match: re.Match) -> str:
+        claimed = int(match.group(1))
+        if claimed == actual_count:
+            return match.group(0)
+        suffix = match.group(0)[len(match.group(1)):]
+        return f"{actual_count}{suffix}"
+
+    return pattern.sub(_repl, text)
+
+
 def _normalize_post(data: dict, pillar: str, slot_index: int, date_str: str) -> Optional[dict]:
     layout = VALID_LAYOUTS[slot_index % len(VALID_LAYOUTS)]
     required = ("title", "highlight", "badge", "subtitle", "items", "cta", "caption")
@@ -94,20 +114,21 @@ def _normalize_post(data: dict, pillar: str, slot_index: int, date_str: str) -> 
                 normalized_items.append((k, v))
         if len(normalized_items) < 2:
             return None
-        items = normalized_items[:3 if layout == "tool_card" else 2]
+        items = normalized_items[:4 if layout == "tool_card" else 2]
     else:
         items = [str(x)[:90] for x in items[:4]]
 
+    count = len(items)
     return {
         "id": f"ai_{date_str}_{slot_index + 1:02d}_{pillar.lower()}",
         "pillar": pillar,
         "layout": layout,
         "badge": str(data["badge"]).upper()[:22],
-        "title": str(data["title"]).upper()[:24],
-        "highlight": str(data["highlight"]).upper()[:26],
-        "subtitle": str(data["subtitle"])[:110],
+        "title": _fix_mismatched_counts(str(data["title"]).upper()[:24], count),
+        "highlight": _fix_mismatched_counts(str(data["highlight"]).upper()[:26], count),
+        "subtitle": _fix_mismatched_counts(str(data["subtitle"])[:110], count),
         "items": items,
-        "cta": str(data["cta"]).upper()[:42],
+        "cta": _fix_mismatched_counts(str(data["cta"]).upper()[:42], count),
         "caption": str(data["caption"]).strip(),
         "source": "live_ai",
     }
