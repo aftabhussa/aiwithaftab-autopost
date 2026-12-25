@@ -120,6 +120,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-25T20:25:42.016639+05:00"
+    },
+    {
+      "date": "2026-12-25",
+      "slot": 7,
+      "id": "ai_2026-12-25_07_ai_learning",
+      "pillar": "AI_LEARNING",
+      "layout": "tool_card",
+      "style": "split_editorial",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "SMART AI PROMPTS",
+      "highlight": "MASTER CONTEXT",
+      "rel_image": "posts/2026-12-25/slot_07_ai_2026-12-25_07_ai_learning.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-25/slot_07_ai_2026-12-25_07_ai_learning.jpg",
+      "full_caption": "Getting vague answers from ChatGPT? The problem usually isn't the AI. It is your prompt structure.\n\nMost people just type a random question and hope for the best. But treating AI like a blank canvas leads to generic results.\n\nInstead, use a repeatable framework. Define the role, specify the exact task, and provide context about your audience.\n\nWhen you give the AI clear boundaries, the output quality jumps instantly. You stop editing for hours and start getting usable drafts on the first try.\n\nWhat is the hardest part of writing prompts for you?\n\n#AILearning #LearnAI #AIwithAftab #PromptEngineering #FutureSkills #ArtificialIntelligence #TechEducation #AIForBeginners",
+      "results": {
+        "facebook": "558140044038859_122203538840694385",
+        "instagram": "17868952023693207"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-25T21:51:05.106898+05:00"
     }
   ],
   "bank_cursor": 2,
