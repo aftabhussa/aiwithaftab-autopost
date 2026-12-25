@@ -78,6 +78,9 @@ def main() -> None:
     me = requests.get(f"{base}/me", params={"fields": "id,name", "access_token": token}, timeout=20).json()
     print("Token owner:", me)
 
+    perms = requests.get(f"{base}/me/permissions", params={"access_token": token}, timeout=20).json()
+    print("Permissions:", perms.get("data", perms))
+
     pages = requests.get(
         f"{base}/me/accounts",
         params={"fields": "id,name,access_token,instagram_business_account{id,username}", "access_token": token},
@@ -86,7 +89,31 @@ def main() -> None:
 
     data = pages.get("data", [])
     if not data:
-        print("\nNo Facebook Pages returned.")
+        print("\nNo Facebook Pages returned from /me/accounts.")
+        biz = requests.get(f"{base}/me/businesses", params={"fields": "id,name", "access_token": token}, timeout=20).json()
+        if biz.get("data"):
+            print("Businesses found:", biz.get("data"))
+            for b in biz["data"]:
+                bid = b["id"]
+                for edge in ("owned_pages", "client_pages"):
+                    r = requests.get(
+                        f"{base}/{bid}/{edge}",
+                        params={"fields": "id,name,instagram_business_account{id,username}", "access_token": token},
+                        timeout=20,
+                    ).json()
+                    if r.get("data"):
+                        print(f"  {b['name']} -> {edge}:", r["data"])
+                    elif "error" in r:
+                        print(f"  {b['name']} -> {edge} error:", r["error"].get("message"))
+                ig_r = requests.get(
+                    f"{base}/{bid}/instagram_accounts",
+                    params={"fields": "id,username", "access_token": token},
+                    timeout=20,
+                ).json()
+                if ig_r.get("data"):
+                    print(f"  {b['name']} -> instagram_accounts:", ig_r["data"])
+        elif "error" in biz:
+            print("Businesses check:", biz["error"].get("message"))
         print("If you are using a Page Access Token directly, checking configured FB_PAGE_ID / IG_USER_ID...")
         fb_id = os.getenv("FB_PAGE_ID", "").strip()
         ig_id = os.getenv("IG_USER_ID", "").strip()
