@@ -44,14 +44,14 @@ Set environment variable `LINKEDIN_POSTS_PER_DAY: "2"` inside `.github/workflows
 
 ---
 
-## 3. Visual & Editorial Aesthetic (Zero Cartoon Mascots)
+## 3. Locked Visual & Editorial Style (Zero Mascots — Approved for All Future Posts)
 
-LinkedIn receives a strictly **executive, minimal, consulting-grade** visual system reusing existing brand assets (`assets/aftab_portrait.jpg`, `assets/ai_with_aftab_logo.png`, and `assets/fonts/`):
+All LinkedIn visual posts follow the exact `STYLE_GUIDE.md` obsidian system (`#050507` + 3 ambient radial glows + `64×64` blueprint grid, `#0D141D` cards with `2px` cyan / `#E5B82A` featured borders, `Archivo Black` + `Inter` + `JetBrains Mono`) and prominently feature Aftab's real transparent-edge cutout portrait (`assets/aftab_portrait_cutout.png`) on **every image post** with smooth **shoulder-side (`22%`) + lower-edge fade**, **cyan (`#38BDF8`) + warm gold (`#FACC15`) rim glow**, zero hard frames, zero eyebrow pills/slot counters, zero Contra references, and unified **`AI Agent, Automation & Consultant`** branding:
 
-1. **`portrait_brief` (`1080×1350` sRGB JPEG)** — Official `#050507` obsidian blueprint canvas featuring Aftab's real transparent-edge cutout portrait (`assets/aftab_portrait_cutout.png`) as a large upper-middle hero subject (**~38–45% of canvas height**, no hard frame/box border). The lower edge fades smoothly into the canvas via a soft radial/vertical mask with subtle **cyan (`#38BDF8`) + warm gold (`#FACC15`) rim glow**. A compact name/role pill (`"AFTAB HUSSAIN"` / `"AI AGENT | AUTOMATION | CONSULTANT"`) sits over the lower chest/collar area without covering the face, above the bold `Archivo Black` headline, cyan glow accent, and `#0D141D` numbered cards.
-2. **`saas_framework` (`1080×1350` sRGB JPEG)** — Clean light architectural slate (`#F8FAFC`), cobalt steel accent (`#1D4ED8`), vertical connector rail (`01 → 02 → 03 → 04`) showing real workflow architecture or SOP playbooks, bottom founder strip.
-3. **`model_comparison` (`1080×1350` sRGB JPEG)** — Executive comparison brief with dark charcoal masthead, structured table rows (`MODEL / OPTION`, `BEST FOR`, `WATCHOUT`), crisp hierarchy built for saves and team sharing.
-4. **`text_only` (Native LinkedIn Post)** — Pure text-first thought leadership posts (short 1–2 line paragraphs, sharp opening hook, concrete practitioner judgment, thoughtful closing question or soft consulting invite).
+1. **`portrait_brief` (`1080×1350` sRGB JPEG)** — Upper-middle centered hero cutout (`555 px` tall, `~41%` of canvas height) with smooth shoulder-side & bottom fade and cyan/gold rim glow. Compact dark pill (`"AFTAB HUSSAIN"` / `"AI AGENT | AUTOMATION | CONSULTANT"`) over the lower chest/collar area without covering the face, above the bold `Archivo Black` headline, cyan glow accent, `#0D141D` numbered cards, and exact `1:1` `AI With Aftab` logo footer.
+2. **`saas_framework` (`1080×1350` sRGB JPEG)** — Asymmetric obsidian hero with bold `Archivo Black` headline/subtitle on the left and prominent shoulder-faded portrait cutout (`396 px` tall) on the right, above a blue→cyan vertical connector rail (`01 → 04`) into `#0D141D` cards (gold featured border on card #1) and `AI With Aftab` logo footer.
+3. **`model_comparison` (`1080×1350` sRGB JPEG)** — Asymmetric obsidian hero with bold `Archivo Black` headline/subtitle on the left (`#F9DF50` glowing accent) and prominent shoulder-faded portrait cutout (`382 px` tall) on the right, above a `#0D141D` 3-column comparison matrix (`#06090E` header, yellow/cyan pills, bold `Inter` text) and `AI With Aftab` logo footer.
+4. **`text_only` (Native LinkedIn Post)** — Pure plain-English thought leadership posts (short 1–2 line paragraphs, sharp opening hook, practical judgment, zero jargon, easy to read on mobile).
 
 ### Why `1080×1350` (4:5)?
 Portrait 4:5 cards occupy the maximum vertical feed space on LinkedIn mobile without clipping, while remaining crisp and balanced on desktop.
