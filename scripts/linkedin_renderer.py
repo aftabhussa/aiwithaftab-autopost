@@ -33,6 +33,7 @@ ASSETS_DIR = ROOT / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
 LOGO_PATH = ASSETS_DIR / "ai_with_aftab_logo.png"
 PORTRAIT_PATH = ASSETS_DIR / "aftab_portrait.jpg"
+PORTRAIT_CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
 
 WIDTH, HEIGHT = 1080, 1350
 
@@ -58,6 +59,8 @@ TEXT_WHITE = (255, 255, 255)     # #FFFFFF
 TEXT_BODY = (203, 213, 225)      # #CBD5E1
 TEXT_BRIGHT = (226, 232, 240)    # #E2E8F0
 TEXT_MUTED = (148, 163, 184)     # #94A3B8
+RIM_CYAN = (56, 189, 248)        # #38BDF8
+RIM_GOLD = (250, 204, 21)        # #FACC15
 BORDER_CYAN = (41, 197, 230, 87) # rgba(41,197,230,0.34)
 BORDER_GOLD = (229, 184, 42, 255)# #E5B82A
 DIVIDER_SUBTLE = (255, 255, 255, 26)  # rgba(255,255,255,0.10)
@@ -327,8 +330,60 @@ def _draw_footer_bar(
     d.text((WIDTH - PAD_RIGHT - rw, ay + (av.height - rh) // 2 - 1), right_txt, font=f_r, fill=right_col)
 
 
+def _load_hero_cutout(target_h: int = 540) -> Image.Image:
+    """
+    Load the pre-cut transparent-edge portrait (`assets/aftab_portrait_cutout.png`)
+    and apply a pure-Pillow soft radial + lower-edge fade so the blazer melts
+    smoothly into #050507 obsidian with ZERO hard frame/border and ZERO numpy dep.
+    """
+    if PORTRAIT_CUTOUT_PATH.exists():
+        src = Image.open(PORTRAIT_CUTOUT_PATH).convert("RGBA")
+    else:
+        # Safe fallback if cutout asset is ever missing: soft oval feather from portrait
+        base = Image.open(PORTRAIT_PATH).convert("RGB")
+        w0, h0 = base.size
+        oval = Image.new("L", (w0, h0), 0)
+        ImageDraw.Draw(oval).ellipse((int(w0 * 0.06), int(h0 * 0.02), int(w0 * 0.94), int(h0 * 1.12)), fill=255)
+        oval = oval.filter(ImageFilter.GaussianBlur(radius=38))
+        src = base.convert("RGBA")
+        src.putalpha(oval)
+
+    scale = target_h / max(src.height, 1)
+    tw = int(src.width * scale)
+    resized = src.resize((tw, target_h), Image.Resampling.LANCZOS)
+
+    # Pure-Pillow soft radial + lower-edge fade mask (keeps face/hair/chest sharp!)
+    fade = Image.new("L", (tw, target_h), 255)
+    fd = ImageDraw.Draw(fade)
+    # Soft outer-side feather (hides sleeve edges cleanly)
+    side_fade = int(tw * 0.14)
+    for x in range(side_fade):
+        t = (x / max(side_fade, 1)) ** 1.6
+        val = int(255 * t)
+        fd.line([(x, 0), (x, target_h)], fill=val)
+        fd.line([(tw - 1 - x, 0), (tw - 1 - x, target_h)], fill=val)
+
+    # Smooth bottom fade from 68% height down to 100% (transparent at bottom edge)
+    bottom_start = int(target_h * 0.68)
+    span = max(target_h - bottom_start, 1)
+    bottom_ramp = Image.new("L", (tw, target_h), 255)
+    bd = ImageDraw.Draw(bottom_ramp)
+    for y in range(bottom_start, target_h):
+        t = (y - bottom_start) / span
+        val = int(255 * (1.0 - (t ** 1.35)))
+        bd.line([(0, y), (tw, y)], fill=val)
+
+    # Combine existing cutout alpha * side fade * bottom fade via pure Pillow math
+    from PIL import ImageChops
+    alpha = resized.getchannel("A")
+    combined_mask = ImageChops.multiply(alpha, ImageChops.multiply(fade, bottom_ramp))
+    out = resized.copy()
+    out.putalpha(combined_mask)
+    return out
+
+
 # ==============================================================================
-# ARCHETYPE 1: PORTRAIT BRIEF (Obsidian + Cyan/Gold + Aftab's Real Headshot)
+# ARCHETYPE 1: PORTRAIT BRIEF (Large Cutout Hero + Rim Glow + Chest Name Pill)
 # ==============================================================================
 def render_portrait_brief(
     post: dict,
@@ -339,103 +394,128 @@ def render_portrait_brief(
 ) -> pathlib.Path:
     canvas = _build_obsidian_canvas()
 
-    # Subtle top accent bar (blue -> cyan -> gold feel)
+    # Subtle top accent bar
+    ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
+
+    # Large cutout/transparent-edge hero portrait: ~40% of 1350px height (540px), upper-middle
+    hero = _load_hero_cutout(target_h=540)
+    hero_x = (WIDTH - hero.width) // 2
+    hero_y = 24
+    cx = hero_x + hero.width // 2
+
+    # Subtle cyan (#38BDF8) + warm gold (#FACC15) rim glow behind hero shoulders/head
+    rim_cyan = _radial_glow_layer(cx - 115, hero_y + 235, 250, (*RIM_CYAN, 74))
+    rim_gold = _radial_glow_layer(cx + 125, hero_y + 250, 240, (*RIM_GOLD, 62))
+    rim_soft = _radial_glow_layer(cx, hero_y + 165, 280, (*RIM_CYAN, 36))
+    canvas = Image.alpha_composite(canvas, rim_cyan)
+    canvas = Image.alpha_composite(canvas, rim_gold)
+    canvas = Image.alpha_composite(canvas, rim_soft)
+
+    # Composite transparent-edge hero directly (ZERO hard frame/box border!)
+    canvas.alpha_composite(hero, (hero_x, hero_y))
+
+    # Compact name/role pill over lower chest/collar area (far below chin — never covers face!)
+    d_measure = ImageDraw.Draw(canvas)
+    p_name = "AFTAB HUSSAIN"
+    p_role = "AI AUTOMATION ARCHITECT"
+    f_pname = _archivo(19)
+    f_prole = _mono(12, bold=True)
+    nw, nh = _text_size(d_measure, p_name, f_pname)
+    rw, rh = _text_size(d_measure, p_role, f_prole)
+    pill_w = max(nw, rw) + 56
+    pill_h = 62
+    pill_x1 = (WIDTH - pill_w) // 2
+    pill_y1 = 426
+    pill_x2 = pill_x1 + pill_w
+    pill_y2 = pill_y1 + pill_h
+
+    pill_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pill_layer)
+    # Soft drop shadow under pill
+    pd.rounded_rectangle((pill_x1, pill_y1 + 5, pill_x2, pill_y2 + 5), radius=31, fill=(0, 0, 0, 140))
+    pd.rounded_rectangle(
+        (pill_x1, pill_y1, pill_x2, pill_y2),
+        radius=31,
+        fill=(6, 9, 14, 234),
+        outline=(56, 189, 248, 165),
+        width=2,
+    )
+    canvas.alpha_composite(pill_layer)
     d = ImageDraw.Draw(canvas)
-    d.rectangle((0, 0, WIDTH, 6), fill=ACCENT_GOLD)
+    d.text(((WIDTH - nw) // 2, pill_y1 + 11), p_name, font=f_pname, fill=TEXT_WHITE)
+    d.text(((WIDTH - rw) // 2, pill_y1 + 36), p_role, font=f_prole, fill=RIM_GOLD)
 
-    # Asymmetric clean header: Bold Archivo Black headline (left) + Aftab's real portrait (right)
-    port = _circular_portrait(218, border_rgb=ACCENT_GOLD, border_w=5)
-    port_x = WIDTH - PAD_RIGHT - port.width
-    port_y = PAD_TOP + 12
-    # Faint halo behind portrait
-    halo = _radial_glow_layer(port_x + port.width // 2, port_y + port.height // 2, 165, (229, 184, 42, 48))
-    canvas = Image.alpha_composite(canvas, halo)
-    canvas.alpha_composite(port, (port_x, port_y))
-
-    d = ImageDraw.Draw(canvas)
-    cap_txt = "AFTAB HUSSAIN"
-    f_cap = _archivo(17)
-    cw, _ = _text_size(d, cap_txt, f_cap)
-    cx_center = port_x + port.width // 2
-    d.text((cx_center - cw // 2, port_y + port.height + 14), cap_txt, font=f_cap, fill=ACCENT_YELLOW)
-    sc_txt = "AI CONSULTANT"
-    f_sc = _mono(13, bold=True)
-    scw, _ = _text_size(d, sc_txt, f_sc)
-    d.text((cx_center - scw // 2, port_y + port.height + 36), sc_txt, font=f_sc, fill=TEXT_MUTED)
-
-    left_max_w = port_x - PAD_LEFT - 32
+    # Bold centered headline directly below the smoothly faded lower blazer edge
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
-    f_t1 = _fit(d, t1, _archivo, 62, 38, left_max_w)
-    f_t2 = _fit(d, t2, _archivo, 54, 34, left_max_w)
+    f_t1 = _fit(d, t1, _archivo, 62, 38, CONTENT_W)
+    f_t2 = _fit(d, t2, _archivo, 52, 32, CONTENT_W)
 
-    hy = PAD_TOP + 28
-    for ln in _wrap(d, t1, f_t1, left_max_w)[:2]:
-        d.text((PAD_LEFT, hy), ln, font=f_t1, fill=TEXT_WHITE)
-        hy += f_t1.size + 6
-    hy += 6
-    for ln in _wrap(d, t2, f_t2, left_max_w)[:2]:
-        _draw_glow_text(canvas, (PAD_LEFT, hy), ln, f_t2, ACCENT_CYAN, (41, 197, 230, 74))
-        hy += f_t2.size + 6
+    hy = 514
+    tw1, _ = _text_size(d, t1, f_t1)
+    d.text(((WIDTH - tw1) // 2, hy), t1, font=f_t1, fill=TEXT_WHITE)
+    hy = d.textbbox(((WIDTH - tw1) // 2, hy), t1, font=f_t1)[3] + 8
+
+    tw2, _ = _text_size(d, t2, f_t2)
+    _draw_glow_text(canvas, ((WIDTH - tw2) // 2, hy), t2, f_t2, ACCENT_CYAN, (41, 197, 230, 74))
+    hy = ImageDraw.Draw(canvas).textbbox(((WIDTH - tw2) // 2, hy), t2, font=f_t2)[3] + 18
 
     d = ImageDraw.Draw(canvas)
-    hy = max(hy + 26, port_y + port.height + 72)
-    d.rectangle((PAD_LEFT, hy, PAD_LEFT + 130, hy + 5), fill=ACCENT_YELLOW)
-    hy += 24
-
     sub = to_ascii_clean(post.get("subtitle", ""))
-    f_sub = _inter(28, weight="SemiBold")
-    for ln in _wrap(d, sub, f_sub, CONTENT_W)[:2]:
-        d.text((PAD_LEFT, hy), ln, font=f_sub, fill=TEXT_BODY)
-        hy += 38
+    f_sub = _inter(24, weight="Medium")
+    for ln in _wrap(d, sub, f_sub, CONTENT_W - 40)[:2]:
+        lw, _ = _text_size(d, ln, f_sub)
+        d.text(((WIDTH - lw) // 2, hy), ln, font=f_sub, fill=TEXT_BODY)
+        hy += 32
 
-    # Stacked STYLE_GUIDE.md dark cards (radius 22px, featured gold border on card #1)
+    # Balanced STYLE_GUIDE.md dark cards below
     items = _normalize_items(post)[:4]
-    area_top = max(hy + 28, 520)
-    area_bot = HEIGHT - PAD_BOTTOM - 108
-    gap = 18
+    area_top = max(hy + 22, 712)
+    area_bot = HEIGHT - PAD_BOTTOM - 104
+    gap = 15 if len(items) <= 3 else 12
     n = max(len(items), 1)
-    card_h = min(186 if n <= 3 else 150, (area_bot - area_top - gap * (n - 1)) // n)
+    card_h = min(144 if n <= 3 else 112, (area_bot - area_top - gap * (n - 1)) // n)
     total_h = n * card_h + (n - 1) * gap
     cy = area_top + max(0, (area_bot - area_top - total_h) // 2)
 
     for idx, (label, desc, extra) in enumerate(items, start=1):
         is_featured = idx == 1
         b_col = BORDER_GOLD if is_featured else BORDER_CYAN
-        _make_card_with_shadow(canvas, (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + card_h), radius=22, fill_rgb=SURFACE_CARD, border_rgba=b_col, border_w=2)
+        _make_card_with_shadow(canvas, (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + card_h), radius=20, fill_rgb=SURFACE_CARD, border_rgba=b_col, border_w=2)
 
-        chip = _make_gradient_chip(50, radius=12, yellow=is_featured)
-        chip_x = PAD_LEFT + 28
-        chip_y = cy + (card_h - 50) // 2
+        chip_sz = 44 if n <= 3 else 40
+        chip = _make_gradient_chip(chip_sz, radius=11, yellow=is_featured)
+        chip_x = PAD_LEFT + 24
+        chip_y = cy + (card_h - chip_sz) // 2
         canvas.alpha_composite(chip, (chip_x, chip_y))
 
         d = ImageDraw.Draw(canvas)
         nt = f"0{idx}"
-        f_nt = _mono(21, bold=True)
-        nw, nh = _text_size(d, nt, f_nt)
-        d.text((chip_x + (50 - nw) // 2, chip_y + (50 - nh) // 2 - 2), nt, font=f_nt, fill=BG_OBSIDIAN if is_featured else TEXT_WHITE)
+        f_nt = _mono(19 if n <= 3 else 17, bold=True)
+        nw_c, nh_c = _text_size(d, nt, f_nt)
+        d.text((chip_x + (chip_sz - nw_c) // 2, chip_y + (chip_sz - nh_c) // 2 - 2), nt, font=f_nt, fill=BG_OBSIDIAN if is_featured else TEXT_WHITE)
 
-        body_x = chip_x + 50 + 24
-        body_w = (WIDTH - PAD_RIGHT - 28) - body_x
+        body_x = chip_x + chip_sz + 20
+        body_w = (WIDTH - PAD_RIGHT - 24) - body_x
         body_txt = f"{desc} {extra}".strip() if extra else desc
 
         if label:
             clean_lbl = label.split("|", 1)[-1].strip() if "|" in label else label
-            f_lbl = _archivo(24 if n <= 3 else 22)
-            f_desc = _inter(25 if n <= 3 else 22, weight="Medium")
+            f_lbl = _archivo(22 if n <= 3 else 19)
+            f_desc = _inter(22 if n <= 3 else 19, weight="Medium")
             lines = _wrap(d, body_txt, f_desc, body_w)[:2]
-            lh = 33 if n <= 3 else 29
-            block_h = 34 + len(lines) * lh
+            lh = 28 if n <= 3 else 24
+            block_h = 28 + len(lines) * lh
             ty = cy + (card_h - block_h) // 2
             d.text((body_x, ty), clean_lbl.upper()[:26], font=f_lbl, fill=ACCENT_YELLOW if is_featured else ACCENT_CYAN)
-            ty += 34
+            ty += 29 if n <= 3 else 24
             for ln in lines:
                 d.text((body_x, ty), ln, font=f_desc, fill=TEXT_BRIGHT)
                 ty += lh
         else:
-            f_desc = _inter(26 if n <= 3 else 23, weight="SemiBold")
-            lines = _wrap(d, body_txt, f_desc, body_w)[:3]
-            lh = 35 if n <= 3 else 30
+            f_desc = _inter(23 if n <= 3 else 20, weight="SemiBold")
+            lines = _wrap(d, body_txt, f_desc, body_w)[:2]
+            lh = 30 if n <= 3 else 26
             ty = cy + (card_h - len(lines) * lh) // 2
             for ln in lines:
                 d.text((body_x, ty), ln, font=f_desc, fill=TEXT_WHITE)
