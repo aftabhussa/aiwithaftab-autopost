@@ -689,11 +689,14 @@ def _build_base_backgrounds() -> Tuple[Image.Image, Image.Image]:
     gd.ellipse((620, 1080, 1260, 1740), fill=(*GOLD, 24))
     glow = glow.filter(ImageFilter.GaussianBlur(radius=120))
     dark = Image.alpha_composite(dark, glow)
-    dd = ImageDraw.Draw(dark)
+    # True alpha-composited subtle 15% opacity blueprint grid (NEVER overwrites background alpha!)
+    grid_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(grid_layer)
     for x in range(0, WIDTH, 64):
-        dd.line([(x, 0), (x, HEIGHT)], fill=(255, 255, 255, 11), width=1)
+        dd.line([(x, 0), (x, HEIGHT)], fill=(255, 255, 255, 38), width=1)
     for y in range(0, HEIGHT, 64):
-        dd.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 11), width=1)
+        dd.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 38), width=1)
+    dark = Image.alpha_composite(dark, grid_layer)
 
     light = Image.new("RGBA", (WIDTH, HEIGHT), (*BG_LIGHT, 255))
     lg = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
@@ -702,10 +705,12 @@ def _build_base_backgrounds() -> Tuple[Image.Image, Image.Image]:
     lgd.ellipse((-200, 1340, 500, 1980), fill=(186, 230, 253, 84))
     lg = lg.filter(ImageFilter.GaussianBlur(radius=110))
     light = Image.alpha_composite(light, lg)
-    ld = ImageDraw.Draw(light)
+    dot_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(dot_layer)
     for x in range(54, WIDTH, 54):
         for y in range(54, HEIGHT, 54):
-            ld.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(203, 213, 225, 195))
+            ld.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(100, 116, 139, 38))
+    light = Image.alpha_composite(light, dot_layer)
     return dark, light
 
 
@@ -836,18 +841,18 @@ def _draw_top_hud(frame: Image.Image, topic: str, handle: str, prog: float, is_d
     if bw > 10:
         d.ellipse((bw - 11, -4, bw + 11, 18), fill=CYAN if is_dark else ROYAL)
 
-    f_tag = _mono(20, bold=True)
+    f_tag = _mono(24, bold=True)
     tb = d.textbbox((0, 0), topic, font=f_tag)
-    pill_w = (tb[2] - tb[0]) + 42
+    pill_w = (tb[2] - tb[0]) + 46
     if is_dark:
-        d.rounded_rectangle((64, 78, 64 + pill_w, 128), radius=25, fill=(13, 21, 35), outline=(*CYAN, 160), width=2)
-        d.text((85, 92), topic, font=f_tag, fill=CYAN)
+        d.rounded_rectangle((64, 74, 64 + pill_w, 130), radius=28, fill=(13, 21, 35), outline=(*CYAN, 180), width=2)
+        d.text((87, 90), topic, font=f_tag, fill=CYAN)
     else:
-        d.rounded_rectangle((64, 78, 64 + pill_w, 128), radius=25, fill=(219, 234, 254), outline=ROYAL, width=2)
-        d.text((85, 92), topic, font=f_tag, fill=ROYAL)
+        d.rounded_rectangle((64, 74, 64 + pill_w, 130), radius=28, fill=(219, 234, 254), outline=ROYAL, width=2)
+        d.text((87, 90), topic, font=f_tag, fill=ROYAL)
 
     hb = d.textbbox((0, 0), handle, font=f_tag)
-    d.text((WIDTH - 64 - (hb[2] - hb[0]), 92), handle, font=f_tag, fill=(203, 213, 225) if is_dark else SLATE)
+    d.text((WIDTH - 64 - (hb[2] - hb[0]), 90), handle, font=f_tag, fill=(226, 232, 240) if is_dark else SLATE)
 
 
 def _draw_bottom_eq_and_dots(
@@ -941,7 +946,7 @@ def _draw_kinetic_heading(
 ) -> int:
     """Draw bold headline with kinetic highlight word tint + animated underline sweep."""
     d = ImageDraw.Draw(frame)
-    f_h = _fit(d, heading, "ArchivoBlack-Regular.ttf", 64, 38, max_w)
+    f_h = _fit(d, heading, "ArchivoBlack-Regular.ttf", 72, 44, max_w)
     lines = _wrap(d, heading, f_h, max_w)[:3]
     hw_norm = highlight_word.strip().lower().strip(".,!?")
     ease = _ease_out_cubic(local_t / 0.34)
@@ -1048,55 +1053,55 @@ def _render_intro(frame: Image.Image, scene: dict, local_t: float, portrait_img:
     frame.alpha_composite(p_draw, (px, py))
 
     # Compact dark chest pill
-    fn = _archivo(22)
-    fr = _mono(14, bold=True)
+    fn = _archivo(26)
+    fr = _mono(16, bold=True)
     nt = "AFTAB HUSSAIN"
     dm = ImageDraw.Draw(frame)
     nb = dm.textbbox((0, 0), nt, font=fn)
     rb = dm.textbbox((0, 0), ROLE_PILL_TEXT, font=fr)
-    nw = max(nb[2] - nb[0], rb[2] - rb[0]) + 60
-    nh = 70
-    nx, ny = (WIDTH - nw) // 2, 175 + portrait_img.height - 96 + rise_y // 3
+    nw = max(nb[2] - nb[0], rb[2] - rb[0]) + 64
+    nh = 78
+    nx, ny = (WIDTH - nw) // 2, 175 + portrait_img.height - 102 + rise_y // 3
     _paste_rounded_box(
-        frame, (nx, ny, nx + nw, ny + nh), radius=34,
-        fill=(6, 9, 14, 240), outline=(*RIM_CYAN, 180), width=2, shadow_alpha=140,
+        frame, (nx, ny, nx + nw, ny + nh), radius=39,
+        fill=(6, 9, 14, 245), outline=(*RIM_CYAN, 195), width=2, shadow_alpha=150,
     )
     d = ImageDraw.Draw(frame)
     d.text((WIDTH // 2 - (nb[2] - nb[0]) // 2, ny + 10), nt, font=fn, fill=WHITE)
-    d.text((WIDTH // 2 - (rb[2] - rb[0]) // 2, ny + 40), ROLE_PILL_TEXT, font=fr, fill=RIM_GOLD)
+    d.text((WIDTH // 2 - (rb[2] - rb[0]) // 2, ny + 44), ROLE_PILL_TEXT, font=fr, fill=RIM_GOLD)
 
     heading = str(scene.get("heading", "AI Guide")).strip()
     hy = _draw_kinetic_heading(
-        frame, 90, ny + 108, heading, str(scene.get("highlight_word", "")),
-        WIDTH - 180, local_t, is_dark=True, centered=True,
+        frame, 80, ny + 114, heading, str(scene.get("highlight_word", "")),
+        WIDTH - 160, local_t, is_dark=True, centered=True,
     )
 
     bullets = [str(b).strip() for b in scene.get("bullets", []) if str(b).strip()][:2]
-    f_b = _inter(30, weight="SemiBold")
+    f_b = _inter(35, weight="Bold")
     for i, btxt in enumerate(bullets):
         be = _ease_out_back((local_t - (0.24 + i * 0.18)) / 0.36, overshoot=1.15)
         if be <= 0.02:
             continue
         bx_off = int((1.0 - min(1.0, be)) * 60)
         d = ImageDraw.Draw(frame)
-        bw = min(WIDTH - 140, _text_size(d, btxt, f_b)[0] + 74)
+        bw = min(WIDTH - 120, _text_size(d, btxt, f_b)[0] + 78)
         bx0 = (WIDTH - bw) // 2 + bx_off
-        by0 = hy + 10 + i * 96
+        by0 = hy + 12 + i * 108
         _paste_rounded_box(
-            frame, (bx0, by0, bx0 + bw, by0 + 76), radius=18,
-            fill=(16, 26, 44, 238), outline=(*CYAN, 155), width=2,
+            frame, (bx0, by0, bx0 + bw, by0 + 88), radius=20,
+            fill=(16, 26, 44, 244), outline=(*CYAN, 175), width=2,
         )
         d = ImageDraw.Draw(frame)
         tw, th = _text_size(d, btxt, f_b)
-        d.text((bx0 + (bw - tw) // 2, by0 + (76 - th) // 2 - 2), btxt, font=f_b, fill=(226, 232, 240))
+        d.text((bx0 + (bw - tw) // 2, by0 + (88 - th) // 2 - 2), btxt, font=f_b, fill=WHITE)
 
 
 def _render_flow_diagram(frame: Image.Image, scene: dict, local_t: float, is_dark: bool) -> None:
     label = str(scene.get("label", "WORKFLOW")).upper()[:22]
     heading = str(scene.get("heading", "Automated Flow")).strip()
     d = ImageDraw.Draw(frame)
-    d.text((70, 186), f"// {label}", font=_mono(22, bold=True), fill=CYAN if is_dark else ROYAL)
-    content_y = _draw_kinetic_heading(frame, 70, 226, heading, str(scene.get("highlight_word", "")), WIDTH - 150, local_t, is_dark)
+    d.text((70, 178), f"// {label}", font=_mono(26, bold=True), fill=CYAN if is_dark else ROYAL)
+    content_y = _draw_kinetic_heading(frame, 70, 224, heading, str(scene.get("highlight_word", "")), WIDTH - 140, local_t, is_dark)
 
     # Extract 3-4 clean flow steps from chart_data or bullets
     raw_cd = scene.get("chart_data")
@@ -1147,22 +1152,22 @@ def _render_flow_diagram(frame: Image.Image, scene: dict, local_t: float, is_dar
             )
 
             d = ImageDraw.Draw(frame)
-            chip_sz = 62
-            chx = x1 + 44
+            chip_sz = 68
+            chx = x1 + 40
             chy = cy + (node_h - chip_sz) // 2
             d.rounded_rectangle((chx, chy, chx + chip_sz, chy + chip_sz), radius=16, fill=col)
-            f_num = _mono(26, bold=True)
+            f_num = _mono(30, bold=True)
             nw, nh = _text_size(d, f"0{i+1}", f_num)
             d.text((chx + (chip_sz - nw) // 2, chy + (chip_sz - nh) // 2 - 2), f"0{i+1}", font=f_num, fill=NAVY if col in (YELLOW, GOLD, CYAN) else WHITE)
 
             tx = chx + chip_sz + 26
-            d.text((tx, cy + (node_h - 86) // 2), title, font=_archivo(30), fill=col if is_dark else NAVY)
-            f_det = _inter(27, weight="Medium")
+            d.text((tx, cy + (node_h - 96) // 2), title, font=_archivo(36), fill=col if is_dark else NAVY)
+            f_det = _inter(32, weight="SemiBold")
             dlines = _wrap(d, detail, f_det, x2 - tx - 28)[:2]
-            dy = cy + (node_h - 86) // 2 + 42
+            dy = cy + (node_h - 96) // 2 + 48
             for ln in dlines:
-                d.text((tx, dy), ln, font=f_det, fill=(226, 232, 240) if is_dark else SLATE)
-                dy += 33
+                d.text((tx, dy), ln, font=f_det, fill=WHITE if is_dark else SLATE)
+                dy += 38
         centers.append((WIDTH // 2 - 8, cy + node_h + 6, cy + node_h + gap - 6))
         cy += node_h + gap
 
@@ -1178,8 +1183,8 @@ def _render_bar_chart(frame: Image.Image, scene: dict, local_t: float, is_dark: 
     label = str(scene.get("label", "COMPARISON")).upper()[:22]
     heading = str(scene.get("heading", "Performance Breakdown")).strip()
     d = ImageDraw.Draw(frame)
-    d.text((70, 186), f"// {label}", font=_mono(22, bold=True), fill=CYAN if is_dark else ROYAL)
-    content_y = _draw_kinetic_heading(frame, 70, 226, heading, str(scene.get("highlight_word", "")), WIDTH - 150, local_t, is_dark)
+    d.text((70, 178), f"// {label}", font=_mono(26, bold=True), fill=CYAN if is_dark else ROYAL)
+    content_y = _draw_kinetic_heading(frame, 70, 224, heading, str(scene.get("highlight_word", "")), WIDTH - 140, local_t, is_dark)
 
     # Extract bars from chart_data or build clean illustrative bars from bullets
     raw_cd = scene.get("chart_data")
@@ -1214,14 +1219,20 @@ def _render_bar_chart(frame: Image.Image, scene: dict, local_t: float, is_dark: 
     )
     d = ImageDraw.Draw(frame)
 
-    # Subtle vertical chart gridlines
+    # True alpha-composited subtle vertical chart gridlines
     bx0 = cx1 + 42
     bx_max = cx2 - 140
     bw_max = bx_max - bx0
+    cg_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    cgd = ImageDraw.Draw(cg_layer)
     for pct in (0.25, 0.5, 0.75, 1.0):
         gx = bx0 + int(bw_max * pct)
-        d.line([(gx, cy1 + 46), (gx, cy2 - 80)], fill=(255, 255, 255, 18) if is_dark else (203, 213, 225, 175), width=2)
-        d.text((gx - 20, cy2 - 64), f"{int(pct * 100)}", font=_mono(16, bold=False), fill=MUTED if is_dark else SLATE)
+        cgd.line([(gx, cy1 + 46), (gx, cy2 - 80)], fill=(255, 255, 255, 32) if is_dark else (100, 116, 139, 48), width=2)
+    frame.alpha_composite(cg_layer)
+    d = ImageDraw.Draw(frame)
+    for pct in (0.25, 0.5, 0.75, 1.0):
+        gx = bx0 + int(bw_max * pct)
+        d.text((gx - 22, cy2 - 64), f"{int(pct * 100)}", font=_mono(20, bold=True), fill=MUTED if is_dark else SLATE)
 
     bar_colors = [YELLOW if is_dark else ROYAL, CYAN if is_dark else EMERALD, BLUE, GOLD]
     best_idx = max(range(len(bars)), key=lambda i: bars[i][1])
@@ -1233,17 +1244,17 @@ def _render_bar_chart(frame: Image.Image, scene: dict, local_t: float, is_dark: 
         p = _ease_out_cubic((local_t - (0.20 + i * 0.22)) / 0.65)
         is_best = i == best_idx
         col = bar_colors[i % len(bar_colors)]
-        f_bar_lbl = _archivo(26)
+        f_bar_lbl = _archivo(32)
         lbl_up = lbl.upper()
         d.text((bx0, ry), lbl_up, font=f_bar_lbl, fill=(YELLOW if is_best and is_dark else (WHITE if is_dark else NAVY)))
         if note:
             lbl_w = _text_size(d, lbl_up, f_bar_lbl)[0]
-            note_x = max(bx0 + 260, bx0 + lbl_w + 26)
+            note_x = max(bx0 + 280, bx0 + lbl_w + 26)
             if note_x < cx2 - 120:
-                d.text((note_x, ry + 4), note[:28], font=_inter(22, "Medium"), fill=MUTED if is_dark else SLATE)
+                d.text((note_x, ry + 6), note[:24], font=_inter(26, "SemiBold"), fill=(203, 213, 225) if is_dark else SLATE)
 
-        bar_y = ry + 48
-        bar_h = 56
+        bar_y = ry + 52
+        bar_h = 58
         # Background bar track
         d.rounded_rectangle((bx0, bar_y, bx_max, bar_y + bar_h), radius=14, fill=(30, 41, 59) if is_dark else (226, 232, 240))
         fill_w = max(14, int(bw_max * (val / 100.0) * p))
@@ -1251,17 +1262,17 @@ def _render_bar_chart(frame: Image.Image, scene: dict, local_t: float, is_dark: 
             d.rounded_rectangle((bx0, bar_y, bx0 + fill_w, bar_y + bar_h), radius=14, fill=col)
             # Bold count-up number
             shown = int(round(val * p))
-            f_val = _archivo(32)
+            f_val = _archivo(38)
             vt = f"{shown}"
-            d.text((bx0 + fill_w + 18, bar_y + 8), vt, font=f_val, fill=col if is_dark else NAVY)
+            d.text((bx0 + fill_w + 18, bar_y + 6), vt, font=f_val, fill=col if is_dark else NAVY)
         ry += row_h
 
     # Callout arrow pointing cleanly to #1 top bar (never crossing the count-up number!)
     arrow_p = (local_t - 0.92) / 0.35
     if arrow_p > 0.02:
-        best_y = cy1 + 52 + best_idx * row_h + 76
-        badge_x, badge_y = cx2 - 220, cy2 - 140
-        target_x = bx0 + int(bw_max * (bars[best_idx][1] / 100.0)) + 90
+        best_y = cy1 + 52 + best_idx * row_h + 80
+        badge_x, badge_y = cx2 - 230, cy2 - 144
+        target_x = bx0 + int(bw_max * (bars[best_idx][1] / 100.0)) + 100
         target_x = min(target_x, cx2 - 28)
         _draw_curved_arrow(
             d,
@@ -1273,23 +1284,23 @@ def _render_bar_chart(frame: Image.Image, scene: dict, local_t: float, is_dark: 
             width=5,
             head_len=16,
         )
-        d.rounded_rectangle((badge_x - 30, badge_y, cx2 - 36, badge_y + 46), radius=23, fill=YELLOW if is_dark else ROYAL)
+        d.rounded_rectangle((badge_x - 30, badge_y, cx2 - 36, badge_y + 50), radius=25, fill=YELLOW if is_dark else ROYAL)
         bt = "TOP PICK"
-        fb = _mono(18, bold=True)
+        fb = _mono(21, bold=True)
         bw, bh = _text_size(d, bt, fb)
-        d.text((badge_x - 30 + ((cx2 - 36) - (badge_x - 30) - bw) // 2, badge_y + 12), bt, font=fb, fill=NAVY if is_dark else WHITE)
+        d.text((badge_x - 30 + ((cx2 - 36) - (badge_x - 30) - bw) // 2, badge_y + 13), bt, font=fb, fill=NAVY if is_dark else WHITE)
 
     # Honest caption footnote (zero fake stats!)
     foot = str(scene.get("chart_note", "ILLUSTRATIVE COMPARISON INDEX")).upper()[:40]
-    d.text((cx1 + 24, cy2 + 22), foot, font=_mono(18, bold=False), fill=MUTED if is_dark else SLATE)
+    d.text((cx1 + 24, cy2 + 22), foot, font=_mono(21, bold=False), fill=MUTED if is_dark else SLATE)
 
 
 def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark: bool) -> None:
     label = str(scene.get("label", "GROWTH CURVE")).upper()[:22]
     heading = str(scene.get("heading", "Compounding Impact")).strip()
     d = ImageDraw.Draw(frame)
-    d.text((70, 186), f"// {label}", font=_mono(22, bold=True), fill=CYAN if is_dark else ROYAL)
-    content_y = _draw_kinetic_heading(frame, 70, 226, heading, str(scene.get("highlight_word", "")), WIDTH - 150, local_t, is_dark)
+    d.text((70, 178), f"// {label}", font=_mono(26, bold=True), fill=CYAN if is_dark else ROYAL)
+    content_y = _draw_kinetic_heading(frame, 70, 224, heading, str(scene.get("highlight_word", "")), WIDTH - 140, local_t, is_dark)
 
     raw_cd = scene.get("chart_data")
     if isinstance(raw_cd, dict) and raw_cd.get("values"):
@@ -1313,9 +1324,13 @@ def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark:
 
     gx1, gx2 = cx1 + 66, cx2 - 64
     gy1, gy2 = cy1 + 78, cy2 - 96
+    lg_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    lgd = ImageDraw.Draw(lg_layer)
     for pct in (0.0, 0.33, 0.66, 1.0):
         yy = int(gy2 - pct * (gy2 - gy1))
-        d.line([(gx1, yy), (gx2, yy)], fill=(255, 255, 255, 20) if is_dark else (203, 213, 225, 180), width=2)
+        lgd.line([(gx1, yy), (gx2, yy)], fill=(255, 255, 255, 32) if is_dark else (100, 116, 139, 48), width=2)
+    frame.alpha_composite(lg_layer)
+    d = ImageDraw.Draw(frame)
 
     pts: List[Tuple[float, float]] = []
     for i, v in enumerate(vals):
@@ -1354,7 +1369,7 @@ def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark:
 
     for i, lbl in enumerate(x_labels):
         lx = int(pts[i][0])
-        d.text((lx - 28, gy2 + 24), lbl, font=_mono(18, bold=True), fill=MUTED if is_dark else SLATE)
+        d.text((lx - 34, gy2 + 24), lbl, font=_mono(22, bold=True), fill=MUTED if is_dark else SLATE)
 
     # Callout arrow & pill badge when curve reaches near end (clean backing over gridline!)
     if local_t > 0.85:
@@ -1370,40 +1385,40 @@ def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark:
             head_len=16,
         )
         hl_lbl = "HIGHER LEVERAGE"
-        f_hl = _mono(18, bold=True)
+        f_hl = _mono(21, bold=True)
         hw, hh = _text_size(d, hl_lbl, f_hl)
-        px0 = int(ex - 175 - hw - 32)
-        py0 = int(ey - 82)
-        d.rounded_rectangle((px0, py0, px0 + hw + 32, py0 + 44), radius=22, fill=YELLOW if is_dark else EMERALD)
-        d.text((px0 + 16, py0 + 12), hl_lbl, font=f_hl, fill=NAVY if is_dark else WHITE)
+        px0 = int(ex - 175 - hw - 36)
+        py0 = int(ey - 84)
+        d.rounded_rectangle((px0, py0, px0 + hw + 36, py0 + 48), radius=24, fill=YELLOW if is_dark else EMERALD)
+        d.text((px0 + 18, py0 + 12), hl_lbl, font=f_hl, fill=NAVY if is_dark else WHITE)
 
-    d.text((cx1 + 24, cy2 + 20), note.upper()[:34], font=_mono(18, bold=False), fill=MUTED if is_dark else SLATE)
+    d.text((cx1 + 24, cy2 + 20), note.upper()[:34], font=_mono(21, bold=False), fill=MUTED if is_dark else SLATE)
 
     # Concise supporting bullets below graph
     bullets = [str(b).strip() for b in scene.get("bullets", []) if str(b).strip()][:2]
-    by = cy2 + 74
+    by = cy2 + 76
     for i, btxt in enumerate(bullets):
         e = _ease_out_cubic((local_t - (0.35 + i * 0.2)) / 0.32)
         if e <= 0.02:
             continue
         _paste_rounded_box(
-            frame, (66, by, WIDTH - 86, by + 98), radius=18,
-            fill=(*(SURFACE_CARD_DARK if is_dark else SURFACE_CARD_LIGHT), 240),
-            outline=(*(CYAN if is_dark else ROYAL), 120), width=2,
+            frame, (66, by, WIDTH - 86, by + 108), radius=18,
+            fill=(*(SURFACE_CARD_DARK if is_dark else SURFACE_CARD_LIGHT), 244),
+            outline=(*(CYAN if is_dark else ROYAL), 140), width=2,
         )
         d = ImageDraw.Draw(frame)
-        f_bt = _inter(26, "SemiBold")
+        f_bt = _inter(31, "Bold")
         for li, ln in enumerate(_wrap(d, btxt, f_bt, WIDTH - 230)[:2]):
-            d.text((98, by + 22 + li * 31), ln, font=f_bt, fill=(226, 232, 240) if is_dark else NAVY)
-        by += 116
+            d.text((98, by + 22 + li * 37), ln, font=f_bt, fill=WHITE if is_dark else NAVY)
+        by += 126
 
 
 def _render_comparison(frame: Image.Image, scene: dict, local_t: float, is_dark: bool) -> None:
     label = str(scene.get("label", "BEFORE VS AFTER")).upper()[:22]
     heading = str(scene.get("heading", "Stop Doing This Manually")).strip()
     d = ImageDraw.Draw(frame)
-    d.text((70, 186), f"// {label}", font=_mono(22, bold=True), fill=CYAN if is_dark else ROYAL)
-    content_y = _draw_kinetic_heading(frame, 70, 226, heading, str(scene.get("highlight_word", "")), WIDTH - 150, local_t, is_dark)
+    d.text((70, 178), f"// {label}", font=_mono(26, bold=True), fill=CYAN if is_dark else ROYAL)
+    content_y = _draw_kinetic_heading(frame, 70, 224, heading, str(scene.get("highlight_word", "")), WIDTH - 140, local_t, is_dark)
 
     raw_cd = scene.get("chart_data")
     bullets = [str(b).strip() for b in scene.get("bullets", []) if str(b).strip()]
@@ -1437,12 +1452,12 @@ def _render_comparison(frame: Image.Image, scene: dict, local_t: float, is_dark:
         d.ellipse((cx1 + ox + 36, top_y + 34, cx1 + ox + 92, top_y + 90), fill=CRIMSON)
         d.line([(cx1 + ox + 52, top_y + 50), (cx1 + ox + 76, top_y + 74)], fill=WHITE, width=6)
         d.line([(cx1 + ox + 76, top_y + 50), (cx1 + ox + 52, top_y + 74)], fill=WHITE, width=6)
-        d.text((cx1 + ox + 114, top_y + 44), l_title, font=_archivo(32), fill=CRIMSON if not is_dark else (254, 202, 202))
-        py = top_y + 124
+        d.text((cx1 + ox + 114, top_y + 42), l_title, font=_archivo(36), fill=CRIMSON if not is_dark else (254, 202, 202))
+        py = top_y + 118
         for pt in l_pts:
-            for ln in _wrap(d, pt, _inter(30, "SemiBold"), (cx2 - cx1) - 86)[:2]:
-                d.text((cx1 + ox + 42, py), ln, font=_inter(30, "SemiBold"), fill=(226, 232, 240) if is_dark else NAVY)
-                py += 40
+            for ln in _wrap(d, pt, _inter(35, "Bold"), (cx2 - cx1) - 86)[:2]:
+                d.text((cx1 + ox + 42, py), ln, font=_inter(35, "Bold"), fill=WHITE if is_dark else NAVY)
+                py += 46
             py += 16
 
     # Animated downward transition arrow + VS pill
@@ -1458,10 +1473,10 @@ def _render_comparison(frame: Image.Image, scene: dict, local_t: float, is_dark:
     )
     if local_t > 0.40:
         d = ImageDraw.Draw(frame)
-        d.rounded_rectangle((WIDTH // 2 - 58, top_y + card_h + 46, WIDTH // 2 + 38, top_y + card_h + 98), radius=26, fill=YELLOW if is_dark else ROYAL)
+        d.rounded_rectangle((WIDTH // 2 - 64, top_y + card_h + 44, WIDTH // 2 + 44, top_y + card_h + 100), radius=28, fill=YELLOW if is_dark else ROYAL)
         vt = "VS"
-        vw, vh = _text_size(d, vt, _archivo(26))
-        d.text((WIDTH // 2 - 10 - vw // 2, top_y + card_h + 56), vt, font=_archivo(26), fill=NAVY if is_dark else WHITE)
+        vw, vh = _text_size(d, vt, _archivo(30))
+        d.text((WIDTH // 2 - 10 - vw // 2, top_y + card_h + 55), vt, font=_archivo(30), fill=NAVY if is_dark else WHITE)
 
     # Card 2: SMART / AI (emerald/cyan glow)
     e2 = _ease_out_back((local_t - 0.48) / 0.38, overshoot=1.15)
@@ -1475,12 +1490,12 @@ def _render_comparison(frame: Image.Image, scene: dict, local_t: float, is_dark:
         d = ImageDraw.Draw(frame)
         d.ellipse((cx1 + ox + 36, bot_y + 34, cx1 + ox + 92, bot_y + 90), fill=EMERALD)
         d.line([(cx1 + ox + 50, bot_y + 62), (cx1 + ox + 60, bot_y + 74), (cx1 + ox + 78, bot_y + 50)], fill=WHITE, width=6)
-        d.text((cx1 + ox + 114, bot_y + 44), r_title, font=_archivo(32), fill=EMERALD if not is_dark else (167, 243, 208))
-        py = bot_y + 124
+        d.text((cx1 + ox + 114, bot_y + 42), r_title, font=_archivo(36), fill=EMERALD if not is_dark else (167, 243, 208))
+        py = bot_y + 118
         for pt in r_pts:
-            for ln in _wrap(d, pt, _inter(30, "SemiBold"), (cx2 - cx1) - 86)[:2]:
-                d.text((cx1 + ox + 42, py), ln, font=_inter(30, "SemiBold"), fill=WHITE if is_dark else NAVY)
-                py += 40
+            for ln in _wrap(d, pt, _inter(35, "Bold"), (cx2 - cx1) - 86)[:2]:
+                d.text((cx1 + ox + 42, py), ln, font=_inter(35, "Bold"), fill=WHITE if is_dark else NAVY)
+                py += 46
             py += 16
 
 
@@ -1488,8 +1503,8 @@ def _render_checklist(frame: Image.Image, scene: dict, local_t: float, is_dark: 
     label = str(scene.get("label", "KEY POINTS")).upper()[:22]
     heading = str(scene.get("heading", "Action Steps")).strip()
     d = ImageDraw.Draw(frame)
-    d.text((70, 186), f"// {label}", font=_mono(22, bold=True), fill=CYAN if is_dark else ROYAL)
-    content_y = _draw_kinetic_heading(frame, 70, 226, heading, str(scene.get("highlight_word", "")), WIDTH - 150, local_t, is_dark)
+    d.text((70, 178), f"// {label}", font=_mono(26, bold=True), fill=CYAN if is_dark else ROYAL)
+    content_y = _draw_kinetic_heading(frame, 70, 224, heading, str(scene.get("highlight_word", "")), WIDTH - 140, local_t, is_dark)
 
     bullets = [str(b).strip() for b in scene.get("bullets", []) if str(b).strip()][:3]
     if not bullets:
@@ -1532,9 +1547,9 @@ def _render_checklist(frame: Image.Image, scene: dict, local_t: float, is_dark: 
         # Draw-on checkmark
         d.line([(rail_x - 12, cy + card_h // 2), (rail_x - 3, cy + card_h // 2 + 10), (rail_x + 14, cy + card_h // 2 - 10)], fill=NAVY if chip_col in (YELLOW, CYAN) else WHITE, width=6)
 
-        f_b = _inter(32, weight="Bold")
+        f_b = _inter(38, weight="Bold")
         blines = _wrap(d, btxt, f_b, (x2 - x1) - 66)[:3]
-        blh = 42
+        blh = 48
         by = cy + (card_h - len(blines) * blh) // 2 - 2
         for ln in blines:
             d.text((x1 + 34, by), ln, font=f_b, fill=WHITE if is_dark else NAVY)
@@ -1558,26 +1573,26 @@ def _render_outro(frame: Image.Image, scene: dict, local_t: float, logo_img: Ima
     )
     d = ImageDraw.Draw(frame)
     sub = ROLE_PILL_TEXT
-    sw, _ = _text_size(d, sub, _mono(21, bold=True))
-    d.text((WIDTH // 2 - sw // 2, hy + 18), sub, font=_mono(21, bold=True), fill=RIM_GOLD)
+    sw, _ = _text_size(d, sub, _mono(25, bold=True))
+    d.text((WIDTH // 2 - sw // 2, hy + 18), sub, font=_mono(25, bold=True), fill=RIM_GOLD)
 
     # Pulsing follow CTA pill
     pulse = 1.0 + 0.028 * math.sin(local_t * 6.0)
-    bw, bh = int(660 * pulse), int(112 * pulse)
-    bx0, by0 = (WIDTH - bw) // 2, 1020 - (bh - 112) // 2
+    bw, bh = int(700 * pulse), int(120 * pulse)
+    bx0, by0 = (WIDTH - bw) // 2, 1020 - (bh - 120) // 2
     d.rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), radius=bh // 2, fill=ROYAL, outline=YELLOW, width=5)
     bt = f"FOLLOW {handle.upper()}"
-    fb = _archivo(40)
+    fb = _archivo(44)
     tw, th = _text_size(d, bt, fb)
     d.text((WIDTH // 2 - tw // 2, by0 + (bh - th) // 2 - 3), bt, font=fb, fill=WHITE)
 
     # Animated bouncing arrow pointing to comment CTA
     bob = int(10 * math.sin(local_t * 6.2))
-    _draw_arrow_segment(d, (WIDTH // 2, 1185), (WIDTH // 2, 1280 + bob), (local_t - 0.35) / 0.32, YELLOW, width=8, head_len=24)
+    _draw_arrow_segment(d, (WIDTH // 2, 1190), (WIDTH // 2, 1285 + bob), (local_t - 0.35) / 0.32, YELLOW, width=8, head_len=24)
     cm = "COMMENT THE NEXT AI TOPIC"
-    fc = _mono(25, bold=True)
+    fc = _mono(29, bold=True)
     cw, _ = _text_size(d, cm, fc)
-    d.text((WIDTH // 2 - cw // 2, 1320), cm, font=fc, fill=YELLOW)
+    d.text((WIDTH // 2 - cw // 2, 1326), cm, font=fc, fill=YELLOW)
 
 
 def _render_scene_frame(
