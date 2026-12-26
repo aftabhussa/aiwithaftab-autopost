@@ -2,7 +2,8 @@
 Ultra-Compact Content-Snug Executive Renderer for LinkedIn (@aiwithaftab).
 
 Locked official visual style (STYLE_GUIDE.md obsidian tokens + Aftab's personal brand rules):
-  - Width:      1080 px; HEIGHT auto-fits content tightly (zero dead space above, inside, or below!)
+  - Width:      1080 px; HEIGHT min 1080 px (auto-expands if content needs more!) with minimal
+                balanced spacing between lines and boxes — zero cramped edges, zero big voids.
   - Padding:    top 24px, sides 46px, bottom 20px
   - Background: #050507 obsidian + 64x64px blueprint grid (1px rgba(255,255,255,0.04))
                 + 3 ambient radial glows (blue 0.18, cyan 0.14, gold 0.08)
@@ -33,12 +34,13 @@ PORTRAIT_PATH = ASSETS_DIR / "aftab_portrait.jpg"
 PORTRAIT_CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
 
 WIDTH = 1080
-PAD_TOP = 24
-PAD_RIGHT = 46
-PAD_BOTTOM = 20
-PAD_LEFT = 46
+MIN_HEIGHT = 1080
+PAD_TOP = 30
+PAD_RIGHT = 48
+PAD_BOTTOM = 24
+PAD_LEFT = 48
 CONTENT_W = WIDTH - PAD_LEFT - PAD_RIGHT
-FOOTER_H = 62
+FOOTER_H = 66
 
 # Official STYLE_GUIDE.md color tokens
 BG_OBSIDIAN = (5, 5, 7)              # #050507
@@ -369,29 +371,35 @@ def render_portrait_brief(
     sub = to_ascii_clean(post.get("subtitle", ""))
     items = _normalize_items(post)[:4]
 
-    hero_h = 336
-    hero_y = 8
-    pill_y1, pill_h = 248, 48
+    # Hero cutout: 420px (38.9% of min 1080px canvas height — satisfies 38-45% rule!)
+    hero_h = 420
+    hero_y = 12
+    pill_y1, pill_h = 316, 52
 
-    f_t1 = _fit(dm, t1, _archivo, 52, 34, CONTENT_W)
-    f_t2 = _fit(dm, t2, _archivo, 44, 28, CONTENT_W)
-    f_sub = _inter(22, weight="Medium")
+    f_t1 = _fit(dm, t1, _archivo, 58, 36, CONTENT_W)
+    f_t2 = _fit(dm, t2, _archivo, 48, 30, CONTENT_W)
+    f_sub = _inter(23, weight="Medium")
     sub_lines = _wrap(dm, sub, f_sub, CONTENT_W - 16)[:2]
 
-    hy_start = pill_y1 + pill_h + 12
-    hy_end = hy_start + _text_size(dm, t1, f_t1)[1] + 10 + _text_size(dm, t2, f_t2)[1] + 14 + len(sub_lines) * 28
+    hy_start = pill_y1 + pill_h + 14
+    hy_end = hy_start + _text_size(dm, t1, f_t1)[1] + 10 + _text_size(dm, t2, f_t2)[1] + 14 + len(sub_lines) * 30
 
-    chip_sz = 44
-    body_w = (WIDTH - PAD_RIGHT - 22) - (PAD_LEFT + 22 + chip_sz + 18)
-    f_lbl = _archivo(23)
-    f_desc = _inter(24, weight="Medium")
-    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=30, lbl_gap=28, pad_y=18, min_h=82)
+    chip_sz = 46
+    body_w = (WIDTH - PAD_RIGHT - 24) - (PAD_LEFT + 24 + chip_sz + 18)
+    f_lbl = _archivo(24)
+    f_desc = _inter(25, weight="Medium")
+    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=32, lbl_gap=30, pad_y=20, min_h=96)
 
-    gap = 10
-    area_top = hy_end + 14
+    gap = 14
+    area_top = hy_end + 18
     stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
-    div_y = area_top + stack_h + 14
-    canvas_h = div_y + FOOTER_H + PAD_BOTTOM
+    natural_h = area_top + stack_h + 18 + FOOTER_H + PAD_BOTTOM
+    canvas_h = max(MIN_HEIGHT, natural_h)
+    extra_per_card = (canvas_h - natural_h) // max(len(measured), 1)
+    if extra_per_card > 0:
+        measured = [(lbl, lns, ch + extra_per_card) for lbl, lns, ch in measured]
+        stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
@@ -458,14 +466,14 @@ def render_portrait_brief(
         d.text((chip_x + (chip_sz - nwc) // 2, chip_y + (chip_sz - nhc) // 2 - 2), nt, font=f_nt, fill=BG_OBSIDIAN if is_featured else TEXT_WHITE)
 
         body_x = chip_x + chip_sz + 18
-        block_h = (28 if clean_lbl else 0) + len(lines) * 30
+        block_h = (30 if clean_lbl else 0) + len(lines) * 32
         ty = cy + (ch - block_h) // 2 - 1
         if clean_lbl:
             d.text((body_x, ty), clean_lbl, font=f_lbl, fill=ACCENT_YELLOW if is_featured else ACCENT_CYAN)
-            ty += 28
+            ty += 30
         for ln in lines:
             d.text((body_x, ty), ln, font=f_desc, fill=TEXT_BRIGHT)
-            ty += 30
+            ty += 32
         cy += ch + gap
 
     _draw_footer_bar(canvas, div_y=div_y, cta_text=post.get("cta", "DM 'AUDIT' TO DISCUSS"), handle=handle)
@@ -496,22 +504,27 @@ def render_saas_framework(
     t2_lines = _wrap(dm, t2, f_t2, left_max_w)[:2]
     sub_lines = _wrap(dm, sub, f_sub, left_max_w)[:2]
 
-    hy = PAD_TOP + 6 + len(t1_lines) * (f_t1.size + 4) + 2 + len(t2_lines) * (f_t2.size + 4) + 12 + 12 + len(sub_lines) * 28
-    portrait_h = 228
-    area_top = max(hy + 14, portrait_h + 4)
+    hy = PAD_TOP + 8 + len(t1_lines) * (f_t1.size + 6) + 4 + len(t2_lines) * (f_t2.size + 6) + 14 + 14 + len(sub_lines) * 30
+    portrait_h = 264
+    area_top = max(hy + 18, portrait_h + 8)
 
-    chip_sz = 46
-    cx1 = PAD_LEFT + 62
+    chip_sz = 48
+    cx1 = PAD_LEFT + 66
     cx2 = WIDTH - PAD_RIGHT
-    body_w = (cx2 - 22) - (cx1 + 24)
-    f_lbl = _archivo(24)
-    f_desc = _inter(25, weight="Medium")
-    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=31, lbl_gap=30, pad_y=18, min_h=86)
+    body_w = (cx2 - 24) - (cx1 + 26)
+    f_lbl = _archivo(26)
+    f_desc = _inter(26, weight="Medium")
+    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=34, lbl_gap=32, pad_y=24, min_h=106)
 
-    gap = 10
+    gap = 14
     stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
-    div_y = area_top + stack_h + 14
-    canvas_h = div_y + FOOTER_H + PAD_BOTTOM
+    natural_h = area_top + stack_h + 18 + FOOTER_H + PAD_BOTTOM
+    canvas_h = max(MIN_HEIGHT, natural_h)
+    extra_per_card = (canvas_h - natural_h) // max(len(measured), 1)
+    if extra_per_card > 0:
+        measured = [(lbl, lns, ch + extra_per_card) for lbl, lns, ch in measured]
+        stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
@@ -562,14 +575,14 @@ def render_saas_framework(
 
         d = ImageDraw.Draw(canvas)
         body_x = cx1 + 24
-        block_h = (30 if clean_lbl else 0) + len(lines) * 31
+        block_h = (32 if clean_lbl else 0) + len(lines) * 34
         ty = cy + (ch - block_h) // 2 - 1
         if clean_lbl:
             d.text((body_x, ty), clean_lbl, font=f_lbl, fill=ACCENT_YELLOW if is_featured else TEXT_WHITE)
-            ty += 30
+            ty += 32
         for ln in lines:
             d.text((body_x, ty), ln, font=f_desc, fill=TEXT_BODY)
-            ty += 31
+            ty += 34
         cy += ch + gap
 
     _draw_footer_bar(canvas, div_y=div_y, cta_text=post.get("cta", ""), handle=handle)
@@ -605,11 +618,11 @@ def render_model_comparison(
     t2_lines = _wrap(dm, t2, f_t2, left_max_w)[:2]
     sub_lines = _wrap(dm, sub, f_sub, left_max_w)[:2]
 
-    hy = PAD_TOP + 6 + len(t1_lines) * (f_t1.size + 4) + 2 + len(t2_lines) * (f_t2.size + 4) + 12 + 12 + len(sub_lines) * 28
-    portrait_h = 228
-    tbl_y1 = max(hy + 14, portrait_h + 4)
+    hy = PAD_TOP + 8 + len(t1_lines) * (f_t1.size + 6) + 4 + len(t2_lines) * (f_t2.size + 6) + 14 + 14 + len(sub_lines) * 30
+    portrait_h = 264
+    tbl_y1 = max(hy + 18, portrait_h + 8)
     tbl_x1, tbl_x2 = PAD_LEFT, WIDTH - PAD_RIGHT
-    hdr_h = 50
+    hdr_h = 54
 
     col1_x = tbl_x1 + 22
     col1_w = 216
@@ -618,9 +631,9 @@ def render_model_comparison(
     col3_x = col2_x + col2_w + 18
     col3_w = tbl_x2 - col3_x - 20
 
-    f_c2 = _inter(21, weight="Bold")
-    f_c3 = _inter(20, weight="Medium")
-    lh2, lh3 = 26, 25
+    f_c2 = _inter(22, weight="Bold")
+    f_c3 = _inter(21, weight="Medium")
+    lh2, lh3 = 28, 27
 
     row_specs = []
     for c1, c2, c3 in items:
@@ -628,13 +641,18 @@ def render_model_comparison(
         c1_disp = (raw_c1 or "ITEM").upper()[:18]
         l2 = _wrap(dm, c2, f_c2, col2_w)[:2]
         l3 = _wrap(dm, c3 or "Test on real work", f_c3, col3_w)[:2]
-        rh_needed = max(44, len(l2) * lh2, len(l3) * lh3) + 32
+        rh_needed = max(46, len(l2) * lh2, len(l3) * lh3) + 38
         row_specs.append((c1_disp, l2, l3, rh_needed))
 
     tbl_h = hdr_h + sum(r[3] for r in row_specs)
+    natural_h = tbl_y1 + tbl_h + 18 + FOOTER_H + PAD_BOTTOM
+    canvas_h = max(MIN_HEIGHT, natural_h)
+    extra_per_row = (canvas_h - natural_h) // max(len(row_specs), 1)
+    if extra_per_row > 0:
+        row_specs = [(c1, l2, l3, rh + extra_per_row) for c1, l2, l3, rh in row_specs]
+        tbl_h = hdr_h + sum(r[3] for r in row_specs)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
     tbl_y2 = tbl_y1 + tbl_h
-    div_y = tbl_y2 + 14
-    canvas_h = div_y + FOOTER_H + PAD_BOTTOM
 
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_YELLOW)
