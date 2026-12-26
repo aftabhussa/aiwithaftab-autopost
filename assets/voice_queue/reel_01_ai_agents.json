@@ -1,0 +1,132 @@
+{
+  "id": "cloned_ai_agents_01",
+  "topic": "AI AGENTS",
+  "title": "HOW RELIABLE AI AGENTS WORK",
+  "highlight": "TRIGGER TO SAFE ACTION",
+  "caption": "Simple rules make AI agents reliable for small businesses. Save this 4-step workflow and comment what you want to automate first!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI AGENTS",
+      "heading": "How Reliable AI Agents Work",
+      "highlight_word": "Reliable",
+      "bullets": [
+        "Clear rules beat complicated prompts",
+        "Practical guide for small businesses"
+      ],
+      "urdu_voice": "اکثر لوگ سمجھتے ہیں کہ اے آئی ایجنٹ صرف ایک پرامپٹ ہوتا ہے، لیکن اصل کاروباری ایجنٹ چار سادہ حصوں پر چلتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "HOW IT WORKS",
+      "heading": "The 3-Step Safe Loop",
+      "highlight_word": "Safe",
+      "chart_data": [
+        {
+          "label": "TRIGGER",
+          "detail": "Email, form, or scheduled check"
+        },
+        {
+          "label": "AI MODEL",
+          "detail": "Strict JSON output only"
+        },
+        {
+          "label": "CHECK",
+          "detail": "Validate before taking action"
+        }
+      ],
+      "bullets": [
+        "Trigger starts the run",
+        "Validate JSON before acting"
+      ],
+      "urdu_voice": "پہلا حصہ ٹریگر ہوتا ہے، دوسرا اے آئی ماڈل جو صاف ڈیٹا بناتا ہے، اور تیسرا چیک جو غلطی روکتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "bar_chart",
+      "label": "IMPACT BY TASK",
+      "heading": "Where Agents Save Most Time",
+      "highlight_word": "Time",
+      "chart_data": [
+        {
+          "label": "Lead Triage",
+          "value": 92,
+          "note": "Fast qualification"
+        },
+        {
+          "label": "Support FAQ",
+          "value": 84,
+          "note": "Draft replies"
+        },
+        {
+          "label": "Reports",
+          "value": 76,
+          "note": "Weekly summary"
+        }
+      ],
+      "chart_note": "ILLUSTRATIVE COMPARISON INDEX",
+      "bullets": [
+        "Automate repeated tasks first"
+      ],
+      "urdu_voice": "چھوٹے کاروبار میں لیڈ فلٹرنگ، کسٹمر سپورٹ اور ہفتہ وار رپورٹس پر سب سے زیادہ وقت بچتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "OLD VS SMART WAY",
+      "heading": "Avoid Blind Automation",
+      "highlight_word": "Blind",
+      "chart_data": {
+        "left_title": "BLIND BOT",
+        "left_points": [
+          "Sends unverified replies & silently fails"
+        ],
+        "right_title": "SAFE AGENT",
+        "right_points": [
+          "Logs errors & flags humans on risky steps"
+        ]
+      },
+      "bullets": [
+        "Keep human review for risky actions"
+      ],
+      "urdu_voice": "ادائیگی اور اہم کسٹمر میسجز میں ہمیشہ انسانی چیک رکھیں تاکہ کوئی غلطی نہ ہو۔"
+    },
+    {
+      "role": "point",
+      "visual": "line_trend",
+      "label": "KEY TAKEAWAY",
+      "heading": "Start Small, Scale Cleanly",
+      "highlight_word": "Cleanly",
+      "chart_data": {
+        "x_labels": [
+          "DAY 1",
+          "WK 1",
+          "WK 2",
+          "MO 1"
+        ],
+        "values": [
+          20,
+          46,
+          72,
+          92
+        ],
+        "note": "CONCEPTUAL RELIABILITY TREND"
+      },
+      "bullets": [
+        "Start with 1 simple workflow",
+        "Add rules before adding tools"
+      ],
+      "urdu_voice": "پہلے ایک چھوٹا ورک فلو بنائیں، اسے ایک ہفتہ چیک کریں، اور پھر آگے بڑھائیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow for Daily AI Guides",
+      "bullets": [
+        "Tools · Models · Automation · Business"
+      ],
+      "urdu_voice": "اگر یہ معلومات مفید لگی تو پیج فالو کر لیں اور اگلا موضوع کمنٹ میں ضرور بتائیں۔"
+    }
+  ]
+}
