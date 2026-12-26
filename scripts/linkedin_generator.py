@@ -142,7 +142,8 @@ Return ONLY a valid raw JSON object (no markdown fences, no commentary) with the
 - "post_text": super clear, easy-to-understand LinkedIn post body (600-1200 chars, plain text, NO markdown '**' bold, NO hashtags — appended automatically):
     * Line 1: ONE simple, direct opening sentence everyone immediately gets (<= 95 chars).
     * 1-2 very short lines explaining why this matters in everyday business words (emails, leads, invoices, team time, mistakes, costs).
-    * Numbered list (1., 2., 3.) matching the EXACT count of "items" — keep each point 1 simple, concrete sentence.
+    * Numbered list (1., 2., 3.) matching the EXACT count of "items" — keep each point 1 simple, concrete sentence on consecutive lines (single newline ONLY, NO blank lines between 1., 2., 3.!).
+    * Compact spacing: group related thoughts cleanly without spamming blank lines after every short sentence.
     * 1 short plain takeaway line.
     * Final line: 1 easy question to answer OR (for CONSULTING_POSITIONING) a calm soft CTA mentioning a direct LinkedIn DM keyword (AUDIT / WORKFLOW / BUILD). Do NOT mention Contra.
 
@@ -200,6 +201,16 @@ def _call_groq(prompt: str) -> Optional[str]:
         return None
 
 
+def _compact_post_spacing(text: str) -> str:
+    """Remove excessive blank lines, especially between consecutive numbered list items."""
+    text = text.replace("\r\n", "\n").strip()
+    # Collapse 3+ newlines down to 2
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    # Remove blank lines between numbered list items (e.g. "1. ...\n\n2. ..." -> "1. ...\n2. ...")
+    text = re.sub(r"(?m)(^\s*\d+[.)]\s+[^\n]+)\n\n(?=\s*\d+[.)]\s+)", r"\1\n", text)
+    return text.strip()
+
+
 def _normalize(
     raw: dict,
     pillar: str,
@@ -246,7 +257,7 @@ def _normalize(
         return None
 
     count = len(normalized_items)
-    post_text = str(raw.get("post_text", "")).replace("**", "").strip()
+    post_text = _compact_post_spacing(str(raw.get("post_text", "")).replace("**", ""))
     if news_article and news_article.get("link") and news_article["link"] not in post_text:
         source_name = news_article.get("source", "Source")
         post_text = f"{post_text}\n\nSource ({source_name}): {news_article['link']}"
