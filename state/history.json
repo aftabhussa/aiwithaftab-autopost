@@ -297,12 +297,35 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T12:01:53.920137+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 6,
+      "id": "reel_2026-12-26_06_guide_fb",
+      "pillar": "AI_TOOLS",
+      "layout": "reel",
+      "style": "reel_urdu_news",
+      "fb_mode": "video",
+      "news_url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
+      "title": "WHICH AI MODEL TO USE",
+      "highlight": "AND WHEN TO SWITCH",
+      "rel_image": "posts/2026-12-26/slot_06_reel_2026-12-26_06_guide_fb.mp4",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_06_reel_2026-12-26_06_guide_fb.mp4",
+      "full_caption": "Har kaam ke liye ek hi AI model use karne se behtar hai sahi model pick karein. Save karein aur comment karein aapko kis topic par agla guide chahiye!\n\n#AITools #AIwithAftab #ArtificialIntelligence #Productivity #TechTips #AIEducation #FreeAITools #DigitalSkills #UrduAI #AIReels #TechUrdu",
+      "results": {
+        "facebook": "1763289405193806",
+        "instagram": "18363031867174060"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T13:08:28.386516+05:00"
     }
   ],
   "bank_cursor": 3,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
-    "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/"
+    "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
+    "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/"
   ]
 }
