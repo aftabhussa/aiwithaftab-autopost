@@ -314,7 +314,7 @@ def _draw_footer_bar(
     d = ImageDraw.Draw(canvas)
     tx = PAD_LEFT + av.width + 16
     d.text((tx, ay + 4), "Aftab Hussain", font=_archivo(24), fill=TEXT_WHITE)
-    d.text((tx, ay + 34), "AI Consultant & Entrepreneur", font=_mono(16, bold=False), fill=TEXT_MUTED)
+    d.text((tx, ay + 34), "AI Agent, Automation & Consultant", font=_mono(15, bold=False), fill=TEXT_MUTED)
 
     # Clean right side: only show direct DM keyword on consulting posts, else crisp cyan handle
     raw_cta = to_ascii_clean(cta_text).upper()
@@ -417,7 +417,7 @@ def render_portrait_brief(
     # Compact name/role pill over lower chest/collar area (far below chin — never covers face!)
     d_measure = ImageDraw.Draw(canvas)
     p_name = "AFTAB HUSSAIN"
-    p_role = "AI AUTOMATION ARCHITECT"
+    p_role = "AI AGENT | AUTOMATION | CONSULTANT"
     f_pname = _archivo(19)
     f_prole = _mono(12, bold=True)
     nw, nh = _text_size(d_measure, p_name, f_pname)

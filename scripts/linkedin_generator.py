@@ -45,7 +45,7 @@ PILLAR_GUIDANCE = {
         "free-vs-paid cost reality. Never invent unverified pricing numbers."
     ),
     "CONSULTING_POSITIONING": (
-        "Position Aftab Hussain calmly as a trusted AI Consultant & Entrepreneur whom founders "
+        "Position Aftab Hussain calmly as a trusted AI Agent, Automation & Consultant specialist whom founders "
         "hire for AI audits, custom workflows, and automation builds. Include a natural, non-spammy "
         "soft CTA referencing a direct LinkedIn DM keyword (e.g. AUDIT, WORKFLOW, or BUILD). "
         "Do NOT mention Contra or external freelance marketplaces. Never sound salesy or desperate."
@@ -126,7 +126,7 @@ def _build_prompt(
         else "This post pairs a bold, mobile-first executive image card with concise plain-English post text. Keep card items VERY SHORT (<= 58 chars) so large bold fonts stay clean and readable!"
     )
 
-    return f"""You are Aftab Hussain (@aiwithaftab), a practical AI Expert, Consultant, and Entrepreneur writing a clear, easy-to-read LinkedIn post for busy founders and small business owners.
+    return f"""You are Aftab Hussain (@aiwithaftab), specializing in AI Agents, Automation, and Consulting, writing a clear, easy-to-read LinkedIn post for busy founders and small business owners.
 
 Date: {date_str}, Daily Slot: {slot_index + 1}
 Pillar: {meta['label']} — {guide}
@@ -260,7 +260,7 @@ def _normalize(
         "highlight": fix_mismatched_counts(to_ascii_clean(raw.get("highlight", "")).upper()[:26], count),
         "subtitle": fix_mismatched_counts(to_ascii_clean(raw.get("subtitle", ""))[:110], count),
         "items": normalized_items,
-        "cta": fix_mismatched_counts(to_ascii_clean(raw.get("cta", "AI CONSULTANT | @AIWITHAFTAB")).upper()[:38], count),
+        "cta": fix_mismatched_counts(to_ascii_clean(raw.get("cta", "DM 'AUDIT' TO DISCUSS")).upper()[:38], count),
         "post_text": post_text,
         "source": "live_ai",
         "news_url": (news_article or {}).get("link", ""),
