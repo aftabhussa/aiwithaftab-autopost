@@ -495,6 +495,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T21:01:43.431243+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 15,
+      "id": "ai_2026-12-26_15_ai_business",
+      "pillar": "AI_BUSINESS",
+      "layout": "stat_tip",
+      "style": "split_editorial",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "3 RAG MISTAKES",
+      "highlight": "KILLING YOUR AGENT",
+      "rel_image": "posts/2026-12-26/slot_15_ai_2026-12-26_15_ai_business.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_15_ai_2026-12-26_15_ai_business.jpg",
+      "full_caption": "Most founders build Retrieval-Augmented Generation systems that fail because they treat vector search like a basic keyword lookup. Yeh approach sirf expensive API bills generate karti hai, accurate answers nahi.\n\n1. Chunking documents too large for precise vector similarity matches\n2. Skipping a re-ranker step to score retrieved context relevance\n3. Ignoring prompt guardrails against prompt injection and data leaks\n\nReal talk: raw embeddings without a hybrid search layer and a solid re-ranker will always miss the exact context your LLM needs. Garbage in, hallucinated output out.\n\nAap apne business workflows mein raw vector search use kar rahe hain ya proper re-ranking pipelines?\n\n#AIForBusiness #BusinessGrowth #AIwithAftab #SmallBusinessAI #StartupTips #Entrepreneurship #WorkSmarter #BusinessAutomation",
+      "results": {
+        "facebook": "558140044038859_122203647500694385",
+        "instagram": "17918010654560866"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T21:56:17.367068+05:00"
     }
   ],
   "bank_cursor": 6,
