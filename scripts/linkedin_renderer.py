@@ -31,13 +31,13 @@ LOGO_PATH = ASSETS_DIR / "ai_with_aftab_logo.png"
 PORTRAIT_PATH = ASSETS_DIR / "aftab_portrait.jpg"
 PORTRAIT_CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
 
-# Compact 1:1 canvas (eliminates tall vertical dead space on LinkedIn feed)
-WIDTH, HEIGHT = 1080, 1080
+# Tight zero-dead-space canvas (1080x960 — compact, bold, zero blank voids!)
+WIDTH, HEIGHT = 1080, 960
 
-PAD_TOP = 34
-PAD_RIGHT = 52
-PAD_BOTTOM = 28
-PAD_LEFT = 52
+PAD_TOP = 28
+PAD_RIGHT = 48
+PAD_BOTTOM = 22
+PAD_LEFT = 48
 CONTENT_W = WIDTH - PAD_LEFT - PAD_RIGHT
 
 # Official STYLE_GUIDE.md color tokens
@@ -60,7 +60,7 @@ BORDER_CYAN = (41, 197, 230, 87)     # rgba(41,197,230,0.34)
 BORDER_GOLD = (229, 184, 42, 255)    # #E5B82A
 DIVIDER_SUBTLE = (255, 255, 255, 26) # rgba(255,255,255,0.10)
 
-FOOTER_H = 68
+FOOTER_H = 64
 FOOTER_DIV_Y = HEIGHT - PAD_BOTTOM - FOOTER_H
 
 
@@ -307,14 +307,14 @@ def _draw_footer_bar(canvas: Image.Image, cta_text: str, handle: str = "@aiwitha
     ImageDraw.Draw(div_layer).line([(PAD_LEFT, FOOTER_DIV_Y), (WIDTH - PAD_RIGHT, FOOTER_DIV_Y)], fill=DIVIDER_SUBTLE, width=1)
     canvas.alpha_composite(div_layer)
 
-    av = _circular_logo_avatar(48, ring_rgb=ACCENT_BLUE, ring_w=2)
-    ay = FOOTER_DIV_Y + 14
+    av = _circular_logo_avatar(44, ring_rgb=ACCENT_BLUE, ring_w=2)
+    ay = FOOTER_DIV_Y + 12
     canvas.alpha_composite(av, (PAD_LEFT, ay))
 
     d = ImageDraw.Draw(canvas)
     tx = PAD_LEFT + av.width + 14
-    d.text((tx, ay + 2), "Aftab Hussain", font=_archivo(22), fill=TEXT_WHITE)
-    d.text((tx, ay + 28), "AI Agent, Automation & Consultant", font=_mono(14, bold=False), fill=TEXT_MUTED)
+    d.text((tx, ay + 1), "Aftab Hussain", font=_archivo(21), fill=TEXT_WHITE)
+    d.text((tx, ay + 25), "AI Agent, Automation & Consultant", font=_mono(14, bold=False), fill=TEXT_MUTED)
 
     raw_cta = to_ascii_clean(cta_text).upper()
     if raw_cta.startswith("DM "):
@@ -341,14 +341,14 @@ def render_portrait_brief(
     canvas = _build_obsidian_canvas()
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Large cutout/transparent-edge hero: 415px = 38.4% of 1080px height (fits 38-45% rule!)
-    hero = _load_hero_cutout(target_h=415, side_fade_ratio=0.22, bottom_start_ratio=0.65)
+    # Large cutout/transparent-edge hero: 376px = 39.2% of 960px height (fits 38-45% rule!)
+    hero = _load_hero_cutout(target_h=376, side_fade_ratio=0.22, bottom_start_ratio=0.66)
     hero_x = (WIDTH - hero.width) // 2
-    hero_y = 14
+    hero_y = 10
     cx = hero_x + hero.width // 2
 
-    rim_cyan = _radial_glow_layer(cx - 95, hero_y + 178, 200, (*RIM_CYAN, 74))
-    rim_gold = _radial_glow_layer(cx + 100, hero_y + 188, 192, (*RIM_GOLD, 62))
+    rim_cyan = _radial_glow_layer(cx - 88, hero_y + 162, 185, (*RIM_CYAN, 74))
+    rim_gold = _radial_glow_layer(cx + 92, hero_y + 170, 178, (*RIM_GOLD, 62))
     canvas = Image.alpha_composite(canvas, rim_cyan)
     canvas = Image.alpha_composite(canvas, rim_gold)
     canvas.alpha_composite(hero, (hero_x, hero_y))
@@ -357,39 +357,39 @@ def render_portrait_brief(
     d_m = ImageDraw.Draw(canvas)
     p_name = "AFTAB HUSSAIN"
     p_role = "AI AGENT | AUTOMATION | CONSULTANT"
-    f_pname = _archivo(17)
+    f_pname = _archivo(16)
     f_prole = _mono(11, bold=True)
     nw, _ = _text_size(d_m, p_name, f_pname)
     rw, _ = _text_size(d_m, p_role, f_prole)
-    pill_w = max(nw, rw) + 48
-    pill_h = 52
+    pill_w = max(nw, rw) + 46
+    pill_h = 48
     pill_x1 = (WIDTH - pill_w) // 2
-    pill_y1 = 314
+    pill_y1 = 278
 
     pill_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     pd = ImageDraw.Draw(pill_layer)
-    pd.rounded_rectangle((pill_x1, pill_y1 + 4, pill_x1 + pill_w, pill_y1 + pill_h + 4), radius=26, fill=(0, 0, 0, 140))
-    pd.rounded_rectangle((pill_x1, pill_y1, pill_x1 + pill_w, pill_y1 + pill_h), radius=26, fill=(6, 9, 14, 236), outline=(56, 189, 248, 165), width=2)
+    pd.rounded_rectangle((pill_x1, pill_y1 + 4, pill_x1 + pill_w, pill_y1 + pill_h + 4), radius=24, fill=(0, 0, 0, 140))
+    pd.rounded_rectangle((pill_x1, pill_y1, pill_x1 + pill_w, pill_y1 + pill_h), radius=24, fill=(6, 9, 14, 236), outline=(56, 189, 248, 165), width=2)
     canvas.alpha_composite(pill_layer)
 
     d = ImageDraw.Draw(canvas)
-    d.text(((WIDTH - nw) // 2, pill_y1 + 9), p_name, font=f_pname, fill=TEXT_WHITE)
-    d.text(((WIDTH - rw) // 2, pill_y1 + 31), p_role, font=f_prole, fill=RIM_GOLD)
+    d.text(((WIDTH - nw) // 2, pill_y1 + 8), p_name, font=f_pname, fill=TEXT_WHITE)
+    d.text(((WIDTH - rw) // 2, pill_y1 + 28), p_role, font=f_prole, fill=RIM_GOLD)
 
     # Tight centered headline & subtitle
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
-    f_t1 = _fit(d, t1, _archivo, 54, 34, CONTENT_W)
-    f_t2 = _fit(d, t2, _archivo, 44, 28, CONTENT_W)
+    f_t1 = _fit(d, t1, _archivo, 52, 34, CONTENT_W)
+    f_t2 = _fit(d, t2, _archivo, 42, 28, CONTENT_W)
 
-    hy = 382
+    hy = 340
     tw1, _ = _text_size(d, t1, f_t1)
     d.text(((WIDTH - tw1) // 2, hy), t1, font=f_t1, fill=TEXT_WHITE)
     hy = d.textbbox(((WIDTH - tw1) // 2, hy), t1, font=f_t1)[3] + 4
 
     tw2, _ = _text_size(d, t2, f_t2)
     _draw_glow_text(canvas, ((WIDTH - tw2) // 2, hy), t2, f_t2, ACCENT_CYAN, (41, 197, 230, 72))
-    hy = ImageDraw.Draw(canvas).textbbox(((WIDTH - tw2) // 2, hy), t2, font=f_t2)[3] + 10
+    hy = ImageDraw.Draw(canvas).textbbox(((WIDTH - tw2) // 2, hy), t2, font=f_t2)[3] + 8
 
     d = ImageDraw.Draw(canvas)
     sub = to_ascii_clean(post.get("subtitle", ""))
@@ -397,17 +397,16 @@ def render_portrait_brief(
     for ln in _wrap(d, sub, f_sub, CONTENT_W - 20)[:2]:
         lw, _ = _text_size(d, ln, f_sub)
         d.text(((WIDTH - lw) // 2, hy), ln, font=f_sub, fill=TEXT_BODY)
-        hy += 27
+        hy += 26
 
-    # Snug stacked cards (zero wasted empty padding!)
+    # Fill snugly right down to footer divider (zero blank space above or below!)
     items = _normalize_items(post)[:4]
     n = max(len(items), 1)
-    area_top = hy + 16
-    area_bot = FOOTER_DIV_Y - 16
-    gap = 12 if n <= 3 else 9
-    card_h = min(124 if n <= 3 else 96, (area_bot - area_top - gap * (n - 1)) // n)
-    total_h = n * card_h + (n - 1) * gap
-    cy = area_top + max(0, (area_bot - area_top - total_h) // 2)
+    area_top = hy + 14
+    area_bot = FOOTER_DIV_Y - 14
+    gap = 10 if n <= 3 else 8
+    card_h = (area_bot - area_top - gap * (n - 1)) // n
+    cy = area_top
 
     for idx, (label, desc, extra) in enumerate(items, start=1):
         is_featured = idx == 1
@@ -476,45 +475,44 @@ def render_saas_framework(
     canvas = _build_obsidian_canvas()
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Prominent portrait cutout on right with soft shoulder-side fade
-    canvas = _composite_header_portrait(canvas, target_h=316, right_margin=16, top_y=12)
+    # Prominent portrait cutout on right — lower edge meets top of first card flush (zero dead gap!)
+    canvas = _composite_header_portrait(canvas, target_h=258, right_margin=20, top_y=10)
 
     d = ImageDraw.Draw(canvas)
-    left_max_w = 602
+    left_max_w = 640
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
     f_t1 = _fit(d, t1, _archivo, 58, 34, left_max_w)
-    f_t2 = _fit(d, t2, _archivo, 50, 30, left_max_w)
+    f_t2 = _fit(d, t2, _archivo, 48, 30, left_max_w)
 
-    y = PAD_TOP + 12
+    y = PAD_TOP + 6
     for ln in _wrap(d, t1, f_t1, left_max_w)[:2]:
         d.text((PAD_LEFT, y), ln, font=f_t1, fill=TEXT_WHITE)
         y += f_t1.size + 4
-    y += 4
+    y += 2
     for ln in _wrap(d, t2, f_t2, left_max_w)[:2]:
         _draw_glow_text(canvas, (PAD_LEFT, y), ln, f_t2, ACCENT_CYAN, (41, 197, 230, 72))
         y += f_t2.size + 4
 
     d = ImageDraw.Draw(canvas)
-    y += 10
-    d.rectangle((PAD_LEFT, y, PAD_LEFT + 116, y + 5), fill=ACCENT_CYAN)
-    y += 16
+    y += 8
+    d.rectangle((PAD_LEFT, y, PAD_LEFT + 112, y + 5), fill=ACCENT_CYAN)
+    y += 14
 
     sub = to_ascii_clean(post.get("subtitle", ""))
     f_sub = _inter(22, weight="SemiBold")
-    for ln in _wrap(d, sub, f_sub, left_max_w)[:3]:
+    for ln in _wrap(d, sub, f_sub, left_max_w)[:2]:
         d.text((PAD_LEFT, y), ln, font=f_sub, fill=TEXT_BODY)
         y += 28
 
-    # Tight connector rail + snug #0D141D cards
+    # Snug cards filling directly from subtitle down to footer divider (zero blank space!)
     items = _normalize_items(post)[:5]
     n = max(len(items), 1)
-    area_top = max(y + 18, 324)
-    area_bot = FOOTER_DIV_Y - 16
-    gap = 12 if n <= 4 else 9
-    card_h = min(142 if n <= 3 else 128 if n == 4 else 108, (area_bot - area_top - gap * (n - 1)) // n)
-    total_h = n * card_h + (n - 1) * gap
-    start_y = area_top + max(0, (area_bot - area_top - total_h) // 2)
+    area_top = max(y + 14, 250)
+    area_bot = FOOTER_DIV_Y - 14
+    gap = 10 if n <= 4 else 8
+    card_h = (area_bot - area_top - gap * (n - 1)) // n
+    start_y = area_top
 
     rail_x = PAD_LEFT + 24
     first_cy = start_y + card_h // 2
@@ -594,37 +592,37 @@ def render_model_comparison(
     canvas = _build_obsidian_canvas()
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_YELLOW)
 
-    # Prominent portrait cutout on right with soft shoulder-side fade
-    canvas = _composite_header_portrait(canvas, target_h=308, right_margin=16, top_y=12)
+    # Prominent portrait cutout on right — shoulders blend flush into top of table (zero gap!)
+    canvas = _composite_header_portrait(canvas, target_h=256, right_margin=20, top_y=10)
 
     d = ImageDraw.Draw(canvas)
-    left_max_w = 608
+    left_max_w = 640
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
     f_t1 = _fit(d, t1, _archivo, 58, 34, left_max_w)
     f_t2 = _fit(d, t2, _archivo, 48, 30, left_max_w)
 
-    y = PAD_TOP + 16
+    y = PAD_TOP + 8
     for ln in _wrap(d, t1, f_t1, left_max_w)[:2]:
         d.text((PAD_LEFT, y), ln, font=f_t1, fill=TEXT_WHITE)
         y += f_t1.size + 4
-    y += 4
+    y += 2
     for ln in _wrap(d, t2, f_t2, left_max_w)[:2]:
         _draw_glow_text(canvas, (PAD_LEFT, y), ln, f_t2, ACCENT_YELLOW, (249, 223, 80, 62))
         y += f_t2.size + 4
 
     d = ImageDraw.Draw(canvas)
-    y += 10
-    d.rectangle((PAD_LEFT, y, PAD_LEFT + 116, y + 5), fill=ACCENT_YELLOW)
-    y += 16
+    y += 8
+    d.rectangle((PAD_LEFT, y, PAD_LEFT + 112, y + 5), fill=ACCENT_YELLOW)
+    y += 14
 
     sub = to_ascii_clean(post.get("subtitle", ""))
     f_sub = _inter(22, weight="SemiBold")
-    for ln in _wrap(d, sub, f_sub, left_max_w)[:3]:
+    for ln in _wrap(d, sub, f_sub, left_max_w)[:2]:
         d.text((PAD_LEFT, y), ln, font=f_sub, fill=TEXT_BODY)
         y += 28
 
-    # Snug dark matrix table (tight row height — zero dead black voids!)
+    # Full-fit dark matrix table: starts right beneath subtitle, ends flush above footer!
     items = _normalize_items(post)[:5]
     headers_raw = post.get("table_headers") or ("OPTION", "BEST FOR", "WATCHOUT")
     h1 = to_ascii_clean(headers_raw[0]).upper()[:16] if len(headers_raw) >= 1 else "OPTION"
@@ -632,15 +630,12 @@ def render_model_comparison(
     h3 = to_ascii_clean(headers_raw[2]).upper()[:20] if len(headers_raw) >= 3 else "WATCHOUT"
 
     n = max(len(items), 1)
-    hdr_h = 54
-    max_row_h = 132 if n <= 3 else 112 if n == 4 else 98
+    hdr_h = 52
     tbl_x1, tbl_x2 = PAD_LEFT, WIDTH - PAD_RIGHT
-    avail_top = max(y + 18, 316)
-    avail_bot = FOOTER_DIV_Y - 18
-    row_h = min(max_row_h, (avail_bot - avail_top - hdr_h) // n)
-    tbl_h = hdr_h + row_h * n
-    tbl_y1 = avail_top + max(0, (avail_bot - avail_top - tbl_h) // 2)
-    tbl_y2 = tbl_y1 + tbl_h
+    tbl_y1 = max(y + 14, 248)
+    tbl_y2 = FOOTER_DIV_Y - 14
+    row_h = (tbl_y2 - tbl_y1 - hdr_h) // n
+    tbl_y2 = tbl_y1 + hdr_h + row_h * n
 
     _make_card_with_shadow(canvas, (tbl_x1, tbl_y1, tbl_x2, tbl_y2), radius=18, fill_rgb=SURFACE_CARD, border_rgba=BORDER_CYAN, border_w=2)
 
