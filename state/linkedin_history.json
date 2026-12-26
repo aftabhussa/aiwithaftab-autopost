@@ -50,6 +50,23 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-26T16:07:42.454274+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 3,
+      "id": "li_ai_2026-12-26_03_consulting",
+      "pillar": "CONSULTING_POSITIONING",
+      "card_style": "portrait_brief",
+      "title": "3 WAYS TO FIX",
+      "highlight": "SLOW WORKFLOWS",
+      "rel_image": "2026-12-26/li_slot_03_li_ai_2026-12-26_03_consulting.jpg",
+      "full_text": "Most small business owners spend too many hours on repetitive tasks every single week.\n\nWhen your team gets stuck moving data between apps, growth slows down and mistakes happen.\n\nHere are 3 ways we fix this with custom automation:\n1. AI reads your inbox and drafts replies for your approval.\n2. Connect forms to your CRM so leads never sit waiting.\n3. Automate billing reminders so you get paid on time.\n\nGood systems save your team time without adding extra software clutter.\n\nWant to find out where automation can help your business? DM me the word WORKFLOW and let us talk.\n\n#AIConsulting #FounderAdvice #Automation #AIWithAftab",
+      "post_urn": "urn:li:share:7542597866343718912",
+      "image_urn": "urn:li:image:D4D10AQHDPU02-6Aokg",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-26T19:31:03.137320+05:00"
     }
   ],
   "bank_cursor": 1,
