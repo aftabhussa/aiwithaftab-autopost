@@ -31,6 +31,7 @@ ASSETS_DIR = ROOT / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
 LOGO_PATH = ASSETS_DIR / "ai_with_aftab_logo.png"
 PORTRAIT_PATH = ASSETS_DIR / "aftab_portrait.jpg"
+CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
 
 WIDTH, HEIGHT = 1080, 1920
 FPS = 25
@@ -286,19 +287,37 @@ def _build_backgrounds() -> Tuple[Image.Image, Image.Image]:
     return dark, light
 
 
-def _circle_portrait(size: int, border_col: Tuple[int, int, int], bw: int = 10) -> Image.Image:
-    out = Image.new("RGBA", (size + bw * 2, size + bw * 2), (0, 0, 0, 0))
-    ImageDraw.Draw(out).ellipse((0, 0, size + bw * 2 - 1, size + bw * 2 - 1), fill=(*border_col, 255))
-    if PORTRAIT_PATH.exists():
-        im = Image.open(PORTRAIT_PATH).convert("RGB")
-        w, h = im.size
-        side = min(w, h)
-        crop = im.crop(((w - side) // 2, max(0, (h - side) // 4), (w - side) // 2 + side, max(0, (h - side) // 4) + side))
-        crop = crop.resize((size, size), Image.Resampling.LANCZOS)
-        mask = Image.new("L", (size, size), 0)
-        ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
-        out.paste(crop.convert("RGBA"), (bw, bw), mask)
-    return out
+def _faded_cutout(target_h: int, fade_bottom_pct: float = 0.34, opacity: float = 1.0) -> Image.Image:
+    """Large transparent portrait cutout with smooth bottom alpha fade (zero circle!)."""
+    if CUTOUT_PATH.exists():
+        im = Image.open(CUTOUT_PATH).convert("RGBA")
+    elif PORTRAIT_PATH.exists():
+        im = Image.open(PORTRAIT_PATH).convert("RGBA")
+    else:
+        return Image.new("RGBA", (1, 1), (0, 0, 0, 0))
+    scale = target_h / max(1, im.height)
+    nw = max(1, int(round(im.width * scale)))
+    nh = max(1, int(round(target_h)))
+    im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+    r, g, b, a = im.split()
+    fade_start = int(nh * (1.0 - max(0.05, min(0.85, fade_bottom_pct))))
+    fade_len = max(1, nh - fade_start)
+    lut_y = [1.0 if y < fade_start else max(0.0, 1.0 - ((y - fade_start) / fade_len) ** 1.35) for y in range(nh)]
+    side_fade = max(1, int(nw * 0.08))
+    lut_x = [
+        min(1.0, x / side_fade, (nw - 1 - x) / side_fade)
+        for x in range(nw)
+    ]
+    apx = a.load()
+    for y in range(nh):
+        my = lut_y[y] * opacity
+        # Apply gentle side feather only on lower torso/sleeves so face stays 100% sharp
+        use_side = y > int(nh * 0.45)
+        for x in range(nw):
+            m = my * (lut_x[x] if use_side else 1.0)
+            if m < 0.999:
+                apx[x, y] = int(apx[x, y] * m)
+    return Image.merge("RGBA", (r, g, b, a))
 
 
 def _clean_logo_badge(size: int = 240) -> Image.Image:
@@ -370,25 +389,31 @@ def _render_frame(
     # INTRO (Clean authoritative opening — NO "WAIT! 3-SEC HOOK"!)
     # ==========================================================
     if role == "intro":
-        # Clean Aftab portrait centered
+        # Soft cyan-blue rim halo behind the LARGE faded portrait cutout
+        halo = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+        ImageDraw.Draw(halo).ellipse((190, 210, 890, 910), fill=(41, 197, 230, 62))
+        halo = halo.filter(ImageFilter.GaussianBlur(radius=95))
+        frame = Image.alpha_composite(frame, halo)
+
+        # Large transparent portrait cutout fading smoothly into the dark canvas (NO circle!)
         px = (WIDTH - portrait_img.width) // 2
-        py = 250 + slide_y // 2
+        py = 195 + slide_y // 2
         frame.alpha_composite(portrait_img, (px, py))
         d = ImageDraw.Draw(frame)
 
-        # Name pill
-        nw, nh = 340, 56
-        nx, ny = (WIDTH - nw) // 2, py + portrait_img.height - 28
-        d.rounded_rectangle((nx, ny, nx + nw, ny + nh), radius=28, fill=yellow)
-        fn = _font("Poppins-Black.ttf", 25)
+        # Name pill cleanly overlapping the faded lower suit
+        nw, nh = 360, 58
+        nx, ny = (WIDTH - nw) // 2, py + portrait_img.height - 92
+        d.rounded_rectangle((nx, ny, nx + nw, ny + nh), radius=29, fill=yellow)
+        fn = _font("ArchivoBlack-Regular.ttf", 25)
         nt = "AFTAB HUSSAIN"
         nb = d.textbbox((0, 0), nt, font=fn)
-        d.text((WIDTH // 2 - (nb[2] - nb[0]) // 2, ny + 12), nt, font=fn, fill=navy)
+        d.text((WIDTH // 2 - (nb[2] - nb[0]) // 2, ny + 14), nt, font=fn, fill=navy)
 
         # Direct informative headline
-        f_h = _fit(d, heading, "Poppins-Black.ttf", 80, 48, WIDTH - 150)
-        lines = _wrap(d, heading, f_h, WIDTH - 150)[:3]
-        hy = 670 + slide_y
+        f_h = _fit(d, heading, "ArchivoBlack-Regular.ttf", 78, 46, WIDTH - 140)
+        lines = _wrap(d, heading, f_h, WIDTH - 140)[:3]
+        hy = ny + 96
         for ln in lines:
             lb = d.textbbox((0, 0), ln, font=f_h)
             d.text((WIDTH // 2 - (lb[2] - lb[0]) // 2, hy), ln, font=f_h, fill=white)
@@ -403,7 +428,7 @@ def _render_frame(
             for btxt in bullets[:2]:
                 bb = d.textbbox((0, 0), btxt, font=f_bl)
                 bw = min(WIDTH - 160, bb[2] - bb[0] + 64)
-                d.rounded_rectangle(((WIDTH - bw) // 2, hy, (WIDTH + bw) // 2, hy + 78), radius=18, fill=(22, 32, 52), outline=(56, 189, 248), width=2)
+                d.rounded_rectangle(((WIDTH - bw) // 2, hy, (WIDTH + bw) // 2, hy + 78), radius=18, fill=(22, 32, 52), outline=(41, 197, 230), width=2)
                 for ln in _wrap(d, btxt, f_bl, bw - 40)[:1]:
                     lb = d.textbbox((0, 0), ln, font=f_bl)
                     d.text((WIDTH // 2 - (lb[2] - lb[0]) // 2, hy + 18), ln, font=f_bl, fill=(226, 232, 240))
@@ -524,7 +549,7 @@ def render_urdu_reel_mp4(
         total_frames = max(1, int(round(total_dur * FPS)))
 
         bg_dark, bg_light = _build_backgrounds()
-        portrait_img = _circle_portrait(276, (249, 223, 80), bw=10)
+        portrait_img = _faded_cutout(target_h=680, fade_bottom_pct=0.38, opacity=1.0)
         logo_img = _clean_logo_badge(240)
 
         output_mp4.parent.mkdir(parents=True, exist_ok=True)

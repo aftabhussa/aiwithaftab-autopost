@@ -19,6 +19,7 @@ ASSETS_DIR = ROOT / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
 LOGO_PATH = ASSETS_DIR / "ai_with_aftab_logo.png"
 PORTRAIT_PATH = ASSETS_DIR / "aftab_portrait.jpg"
+CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
 
 WIDTH, HEIGHT = 1080, 1350
 
@@ -96,111 +97,157 @@ def _save_jpg(canvas: Image.Image, output_path: pathlib.Path) -> pathlib.Path:
     return output_path
 
 
+def _faded_cutout(target_h: int, fade_bottom_pct: float = 0.28, opacity: float = 1.0) -> Image.Image:
+    """Load Aftab's transparent RGBA cutout and apply a silky smooth bottom edge fade (no circle!)."""
+    if CUTOUT_PATH.exists():
+        im = Image.open(CUTOUT_PATH).convert("RGBA")
+    elif PORTRAIT_PATH.exists():
+        im = Image.open(PORTRAIT_PATH).convert("RGBA")
+    else:
+        return Image.new("RGBA", (1, 1), (0, 0, 0, 0))
+    scale = target_h / max(1, im.height)
+    nw = max(1, int(round(im.width * scale)))
+    nh = max(1, int(round(target_h)))
+    im = im.resize((nw, nh), Image.Resampling.LANCZOS)
+
+    # Apply smooth bottom alpha fade + optional overall opacity
+    r, g, b, a = im.split()
+    fade_start = int(nh * (1.0 - max(0.05, min(0.85, fade_bottom_pct))))
+    fade_len = max(1, nh - fade_start)
+    lut_y = [1.0 if y < fade_start else max(0.0, 1.0 - ((y - fade_start) / fade_len) ** 1.4) for y in range(nh)]
+    alpha_px = a.load()
+    for y in range(nh):
+        mult = lut_y[y] * opacity
+        if mult >= 0.999:
+            continue
+        for x in range(nw):
+            alpha_px[x, y] = int(alpha_px[x, y] * mult)
+    return Image.merge("RGBA", (r, g, b, a))
+
+
 # ==============================================================================
-# STYLE 2: FOUNDER PORTRAIT (Aftab's REAL headshot — authority & personal brand)
+# STYLE 2: FOUNDER PORTRAIT (Large transparent faded cutout — authority poster!)
 # ==============================================================================
 def render_founder_portrait(post: dict, output_path: pathlib.Path, slot_num: int = 1, total_slots: int = 15, handle: str = "@aiwithaftab") -> pathlib.Path:
-    # Rich royal-blue to deep-navy vertical gradient
-    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (12, 52, 138, 255))
+    # Deep obsidian-navy blueprint gradient matching STYLE_GUIDE.md identity
+    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (8, 28, 72, 255))
     grad = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     gd = ImageDraw.Draw(grad)
     for y in range(HEIGHT):
         t = y / HEIGHT
-        r = int(18 * (1 - t) + 7 * t)
-        g = int(78 * (1 - t) + 22 * t)
-        b = int(184 * (1 - t) + 64 * t)
+        r = int(12 * (1 - t) + 5 * t)
+        g = int(52 * (1 - t) + 12 * t)
+        b = int(134 * (1 - t) + 28 * t)
         gd.line([(0, y), (WIDTH, y)], fill=(r, g, b, 255))
     canvas = Image.alpha_composite(canvas, grad)
 
-    # Subtle diagonal light sheen
+    # Soft cyan backlight glow right behind Aftab's shoulders
     sheen = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sheen)
-    sd.ellipse((540, -180, 1280, 560), fill=(96, 165, 250, 72))
+    sd.ellipse((460, 40, 1180, 740), fill=(41, 197, 230, 92))
+    sd.ellipse((-180, 620, 480, 1280), fill=(14, 158, 248, 52))
     sheen = sheen.filter(ImageFilter.GaussianBlur(radius=95))
     canvas = Image.alpha_composite(canvas, sheen)
 
-    d = ImageDraw.Draw(canvas)
+    # Subtle 64x64 architectural grid lines
+    gl = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    gld = ImageDraw.Draw(gl)
+    for x in range(0, WIDTH, 64):
+        gld.line([(x, 0), (x, HEIGHT)], fill=(255, 255, 255, 11), width=1)
+    for y in range(0, HEIGHT, 64):
+        gld.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 11), width=1)
+    canvas = Image.alpha_composite(canvas, gl)
+
     yellow = (249, 223, 80)
+    cyan = (41, 197, 230)
     white = (255, 255, 255)
     soft_blue = (191, 219, 254)
 
-    # Top accent bar + pill (solid dark-blue fill so yellow text stays crisp!)
-    d.rectangle((0, 0, WIDTH, 10), fill=(*yellow, 255))
-    f_badge = _font("Poppins-Bold.ttf", 20)
-    b_txt = str(post.get("badge", "AFTAB'S TAKE")).upper()[:22]
-    bb = d.textbbox((0, 0), b_txt, font=f_badge)
-    d.rounded_rectangle((68, 56, 68 + (bb[2] - bb[0]) + 48, 106), radius=25, fill=(10, 40, 116), outline=(*yellow, 255), width=3)
-    d.text((92, 68), b_txt, font=f_badge, fill=yellow)
+    # LARGE transparent bottom-faded cutout of Aftab bleeding cleanly off upper right (NO circle!)
+    cutout = _faded_cutout(target_h=575, fade_bottom_pct=0.34, opacity=0.98)
+    cx = WIDTH - cutout.width + 18
+    cy_port = 84
+    canvas.alpha_composite(cutout, (cx, cy_port))
 
-    f_slot = _font("JetBrainsMono-Bold.ttf", 20)
-    st = f"INSIGHT  {slot_num:02d}/{total_slots:02d}"
-    sb = d.textbbox((0, 0), st, font=f_slot)
-    d.text((WIDTH - 68 - (sb[2] - sb[0]), 69), st, font=f_slot, fill=soft_blue)
-
-    # Real circular portrait hero on top center
-    port = _circular_portrait(270, border_col=yellow, border_w=9)
-    canvas.alpha_composite(port, ((WIDTH - port.width) // 2, 148))
     d = ImageDraw.Draw(canvas)
+    # Top accent bar + kicker pill
+    d.rectangle((0, 0, WIDTH, 10), fill=(*yellow, 255))
+    f_badge = _font("JetBrainsMono-Bold.ttf", 18)
+    b_txt = str(post.get("badge", "FOUNDER NOTE")).upper()[:22]
+    bb = d.textbbox((0, 0), b_txt, font=f_badge)
+    d.rounded_rectangle((66, 56, 66 + (bb[2] - bb[0]) + 40, 100), radius=8, fill=yellow)
+    d.text((86, 68), b_txt, font=f_badge, fill=(5, 5, 7))
 
-    # Name badge directly overlapping bottom of portrait
-    nb_w, nb_h = 340, 54
-    nb_x, nb_y = (WIDTH - nb_w) // 2, 412
-    d.rounded_rectangle((nb_x, nb_y, nb_x + nb_w, nb_y + nb_h), radius=27, fill=yellow)
-    f_name = _font("Poppins-Black.ttf", 25)
-    nt = "AFTAB HUSSAIN"
-    ntb = d.textbbox((0, 0), nt, font=f_name)
-    d.text((WIDTH // 2 - (ntb[2] - ntb[0]) // 2, nb_y + 11), nt, font=f_name, fill=(10, 16, 30))
-
-    # Big stacked title + highlight
-    max_w = WIDTH - 140
+    # Left-column bold stacked title (clear of portrait!)
+    left_w = 505
     t1 = str(post["title"]).upper()
     t2 = str(post["highlight"]).upper()
-    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 78, 44, max_w)
-    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 70, 40, max_w)
-    b1 = d.textbbox((0, 0), t1, font=f_t1)
-    y = 500
-    d.text(((WIDTH - (b1[2] - b1[0])) // 2, y), t1, font=f_t1, fill=white)
-    y += (b1[3] - b1[1]) + 22
-    b2 = d.textbbox((0, 0), t2, font=f_t2)
-    d.text(((WIDTH - (b2[2] - b2[0])) // 2, y), t2, font=f_t2, fill=yellow)
-    y += (b2[3] - b2[1]) + 34
+    f_t1 = _fit(d, t1, "ArchivoBlack-Regular.ttf", 66, 40, left_w)
+    t1_lines = _wrap(d, t1, f_t1, left_w)[:2]
+    y = 148
+    for ln in t1_lines:
+        d.text((66, y), ln, font=f_t1, fill=white)
+        y += f_t1.size + 10
+    y += 10
+    f_t2 = _fit(d, t2, "ArchivoBlack-Regular.ttf", 58, 36, left_w)
+    t2_lines = _wrap(d, t2, f_t2, left_w)[:2]
+    for ln in t2_lines:
+        d.text((66, y), ln, font=f_t2, fill=yellow)
+        y += f_t2.size + 10
 
-    # Crisp white takeaway card
-    card_top = max(y, 700)
-    card_bot = 1196
-    d.rounded_rectangle((68, card_top, WIDTH - 68, card_bot), radius=30, fill=(255, 255, 255, 248))
+    # Founder signature line on left under headline
+    y += 18
+    d.rectangle((66, y, 162, y + 6), fill=cyan)
+    y += 20
+    d.text((66, y), "AFTAB HUSSAIN", font=_font("ArchivoBlack-Regular.ttf", 23), fill=white)
+    d.text((66, y + 32), f"AI Consultant  ·  {handle}", font=_font("JetBrainsMono-Bold.ttf", 17), fill=cyan)
 
-    # Subtitle quote at top of card
-    f_sub = _font("Poppins-Bold.ttf", 24)
+    # Slot counter pill top-right
+    f_slot = _font("JetBrainsMono-Bold.ttf", 17)
+    st = f"{slot_num:02d} / {total_slots:02d}"
+    sb = d.textbbox((0, 0), st, font=f_slot)
+    sp_w = (sb[2] - sb[0]) + 32
+    sl = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    ImageDraw.Draw(sl).rounded_rectangle((WIDTH - 66 - sp_w, 56, WIDTH - 66, 98), radius=21, fill=(5, 10, 22, 165), outline=(*yellow, 150), width=2)
+    canvas = Image.alpha_composite(canvas, sl)
+    d = ImageDraw.Draw(canvas)
+    d.text((WIDTH - 66 - sp_w + 16, 68), st, font=f_slot, fill=yellow)
+
+    # Crisp white takeaway card overlapping the smoothly faded lower torso
+    card_top = max(610, y + 84)
+    card_bot = 1205
+    d.rounded_rectangle((66, card_top, WIDTH - 66, card_bot), radius=26, fill=(255, 255, 255, 252), outline=(*cyan, 110), width=2)
+
+    f_sub = _inter(24, "Bold")
     sub_lines = _wrap(d, str(post["subtitle"]), f_sub, WIDTH - 208)[:2]
     cy = card_top + 38
     for ln in sub_lines:
-        d.text((108, cy), ln, font=f_sub, fill=(12, 42, 108))
+        d.text((104, cy), ln, font=f_sub, fill=(12, 42, 108))
         cy += 34
-    d.line([(108, cy + 12), (WIDTH - 108, cy + 12)], fill=(219, 234, 254), width=3)
-    cy += 34
+    d.line([(104, cy + 12), (WIDTH - 104, cy + 12)], fill=(219, 234, 254), width=3)
+    cy += 32
 
     items = _flatten_items(post)[:4]
-    f_item = _font("Poppins-Bold.ttf", 22)
-    row_gap = max(68, (card_bot - 30 - cy) // max(len(items), 1))
+    f_item = _inter(22, "SemiBold")
+    row_gap = max(66, (card_bot - 30 - cy) // max(len(items), 1))
     for i, txt in enumerate(items, start=1):
-        d.ellipse((108, cy + 2, 150, cy + 44), fill=(18, 78, 184))
-        f_idx = _font("Poppins-Black.ttf", 22)
-        d.text((122, cy + 8), str(i), font=f_idx, fill=white)
+        d.rounded_rectangle((104, cy + 2, 148, cy + 46), radius=12, fill=(14, 102, 214))
+        f_idx = _font("ArchivoBlack-Regular.ttf", 21)
+        d.text((119, cy + 11), str(i), font=f_idx, fill=white)
         lines = _wrap(d, txt, f_item, WIDTH - 280)[:2]
-        ly = cy + (0 if len(lines) == 2 else 8)
+        ly = cy + (0 if len(lines) == 2 else 9)
         for ln in lines:
-            d.text((170, ly), ln, font=f_item, fill=(17, 24, 39))
-            ly += 29
+            d.text((168, ly), ln, font=f_item, fill=(15, 23, 42))
+            ly += 30
         cy += row_gap
 
     # Bottom footer
-    f_foot = _font("Poppins-Bold.ttf", 24)
-    d.text((68, 1244), f"FOLLOW {handle}", font=f_foot, fill=yellow)
-    rt = "AI EDUCATION  ·  TOOLS  ·  AUTOMATION"
-    f_r = _font("JetBrainsMono-Regular.ttf", 19)
+    f_foot = _font("JetBrainsMono-Bold.ttf", 20)
+    d.text((66, 1254), f"FOLLOW {handle}", font=f_foot, fill=yellow)
+    rt = "AI TOOLS  ·  BUSINESS  ·  AUTOMATION"
+    f_r = _font("JetBrainsMono-Regular.ttf", 17)
     rb = d.textbbox((0, 0), rt, font=f_r)
-    d.text((WIDTH - 68 - (rb[2] - rb[0]), 1248), rt, font=f_r, fill=soft_blue)
+    d.text((WIDTH - 66 - (rb[2] - rb[0]), 1257), rt, font=f_r, fill=soft_blue)
     return _save_jpg(canvas, output_path)
 
 
@@ -277,16 +324,15 @@ def render_breaking_news_card(post: dict, output_path: pathlib.Path, slot_num: i
             by += 35
         by += max(26, step - 70)
 
-    # Bottom reporter strip with Aftab's real headshot!
+    # Bottom reporter strip with Aftab's transparent faded bust cutout (NO circle!)
     strip_y = 1140
     d.line([(68, strip_y), (WIDTH - 68, strip_y)], fill=ink, width=3)
-    avatar = _circular_portrait(96, border_col=blue, border_w=4)
-    canvas.alpha_composite(avatar, (68, strip_y + 34))
-    d = ImageDraw.Draw(canvas)
-    f_rep = _font("Poppins-Black.ttf", 28)
-    f_subrep = _font("Poppins-Bold.ttf", 21)
-    d.text((188, strip_y + 44), f"Curated by Aftab Hussain  ({handle})", font=f_rep, fill=ink)
-    d.text((188, strip_y + 84), "Daily AI News Brief  ·  Read the full story in caption", font=f_subrep, fill=slate)
+    f_rep = _font("ArchivoBlack-Regular.ttf", 27)
+    f_subrep = _inter(21, "Medium")
+    d.text((68, strip_y + 62), f"Curated by Aftab Hussain  ({handle})", font=f_rep, fill=ink)
+    d.text((68, strip_y + 104), "Daily AI News Brief  ·  Read the full story in caption", font=f_subrep, fill=slate)
+    cut = _faded_cutout(target_h=215, fade_bottom_pct=0.22, opacity=1.0)
+    canvas.alpha_composite(cut, (WIDTH - 60 - cut.width, HEIGHT - cut.height))
     return _save_jpg(canvas, output_path)
 
 
@@ -631,7 +677,8 @@ def render_split_editorial(post: dict, output_path: pathlib.Path, slot_num: int 
     b1 = d.textbbox((72, 128), t1, font=f_t1)
     y = b1[3] + 12
 
-    hl = str(post["highlight"]).title()
+    hl = str(post["highlight"])
+    hl = hl if any(len(w) <= 3 and w.isupper() for w in hl.split()) else hl.title()
     f_hl = _fit(d, hl, "Caveat-Bold.ttf", 92, 54, max_w)
     d.text((72, y), hl, font=f_hl, fill=coral)
     y += 108
@@ -661,12 +708,12 @@ def render_split_editorial(post: dict, output_path: pathlib.Path, slot_num: int 
             ly += lh
         cy += card_h + gap
 
-    # Bottom author bar with Aftab's real portrait!
-    avatar = _circular_portrait(76, border_col=coral, border_w=4)
-    canvas.alpha_composite(avatar, (72, 1188))
-    d = ImageDraw.Draw(canvas)
-    d.text((168, 1200), f"Aftab Hussain  ·  {handle}", font=_font("Poppins-Black.ttf", 25), fill=ink)
-    d.text((168, 1236), str(post.get("cta", "Save this framework for later")).title()[:44], font=_font("Poppins-Bold.ttf", 20), fill=coral)
+    # Bottom author bar with Aftab's transparent faded cutout (NO circle!)
+    d.line([(72, 1170), (WIDTH - 72, 1170)], fill=(214, 210, 200), width=2)
+    d.text((72, 1212), f"Aftab Hussain  ·  {handle}", font=_font("ArchivoBlack-Regular.ttf", 26), fill=ink)
+    d.text((72, 1252), str(post.get("cta", "Save this framework for later")).title()[:46], font=_inter(21, "Bold"), fill=coral)
+    cut = _faded_cutout(target_h=215, fade_bottom_pct=0.24, opacity=1.0)
+    canvas.alpha_composite(cut, (WIDTH - 64 - cut.width, HEIGHT - cut.height))
     return _save_jpg(canvas, output_path)
 
 
