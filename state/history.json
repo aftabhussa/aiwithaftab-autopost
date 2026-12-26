@@ -253,6 +253,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T10:02:03.526457+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 4,
+      "id": "ai_2026-12-26_04_ai_automation",
+      "pillar": "AI_AUTOMATION",
+      "layout": "prompt_box",
+      "style": "dark_grid_tech",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "SIMPLE VS OVERBUILT",
+      "highlight": "THE AUTOMATION TRAP",
+      "rel_image": "posts/2026-12-26/slot_04_ai_2026-12-26_04_ai_automation.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_04_ai_2026-12-26_04_ai_automation.jpg",
+      "full_caption": "Most founders ruin their AI automations because they overbuild. They try to chain ten different agents together when a simple two-step workflow would fix the actual bottleneck.\n\nAgar aap har cheez automate karne ki koshish karoge, toh aap system maintain karte reh jaoge, business nahi chalega. Main aksar dekhta hoon teams complex solutions par weeks waste karti hain jabki ek basic rule-based trigger saara kaam kar sakta hai.\n\nStart simple. Build the basic flow, test it for a week, and only add AI agents where human judgment is actually required. Complexity is the enemy of execution.\n\nType A for Simple Workflows or B for Complex Agents in the comments.\n\n#AIAutomation #NoCode #AIwithAftab #WorkflowAutomation #AIAgents #AutomationSkills #BuildWithAI #TechCareers",
+      "results": {
+        "facebook": "558140044038859_122203600508694385",
+        "instagram": "18104541950423035"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T11:02:21.475877+05:00"
     }
   ],
   "bank_cursor": 2,
