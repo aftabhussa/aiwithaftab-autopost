@@ -275,9 +275,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T11:02:21.475877+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 5,
+      "id": "biz_01",
+      "pillar": "AI_BUSINESS",
+      "layout": "checklist",
+      "style": "modern_guide",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "4 AI QUICK WINS",
+      "highlight": "FOR SMALL BUSINESS",
+      "rel_image": "posts/2026-12-26/slot_05_biz_01.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_05_biz_01.jpg",
+      "full_caption": "Small businesses don't need custom AI labs to see ROI. Start with these simple weekly time-savers: 📈\n\n• Draft faster FAQ replies\n• Generate follow-up proposals right after calls\n• Repurpose every product demo into social content\n• Pull weekly insights from messy spreadsheets\n\nWhich area eats the most time in your business? Comment below! 👇\n\n#AIForBusiness #BusinessGrowth #AIwithAftab #SmallBusinessAI #StartupTips #Entrepreneurship #WorkSmarter #BusinessAutomation",
+      "results": {
+        "facebook": "558140044038859_122203605284694385",
+        "instagram": "18135881791851140"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T12:01:53.920137+05:00"
     }
   ],
-  "bank_cursor": 2,
+  "bank_cursor": 3,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
