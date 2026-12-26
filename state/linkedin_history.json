@@ -33,6 +33,23 @@
       "source": "content_bank",
       "status": "LIVE",
       "published_at": "2026-12-26T12:33:28.828023+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 2,
+      "id": "li_ai_2026-12-26_02_automation",
+      "pillar": "AUTOMATION_GUIDE",
+      "card_style": "text_only",
+      "title": "3 SIMPLE STEPS",
+      "highlight": "TO START AUTOMATING",
+      "rel_image": "",
+      "full_text": "Most business owners waste hours each week on tasks a simple script can do.\n\nHere is a simple 3-step playbook to start saving time without risking your business data.\n\n1. Find tasks that involve copy and paste every single day.\n2. Check data rules to keep customer details safe.\n3. Add a human check before any message goes out.\n\nStart small with one simple process and build from there.\n\nWhat manual task is taking up most of your team time this week?\n\n#BusinessAutomation #Operations #AIPlaybook #SMEs",
+      "post_urn": "urn:li:share:7542546687463178240",
+      "image_urn": null,
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-26T16:07:42.454274+05:00"
     }
   ],
   "bank_cursor": 1,
