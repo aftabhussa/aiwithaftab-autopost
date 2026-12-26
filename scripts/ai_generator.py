@@ -372,16 +372,17 @@ Return ONLY a valid raw JSON object (NO markdown fences) with these exact keys:
 - "title": clear informative title (<= 26 chars, ASCII only, NO emojis, NO clickbait like "WAIT! 3-SEC HOOK")
 - "highlight": concise subtitle (<= 30 chars, ASCII only, NO emojis)
 - "caption": helpful FB/IG Reel caption (Roman Urdu + English mix, 350-600 chars, 2-3 tasteful emojis, ends with a practical question). No hashtags.
-- "scenes": EXACTLY 6 scene objects in this exact order:
-    1) {{"role": "intro", "label": "{topic_label}", "heading": "strong, direct 5-8 word opening statement (NO 'WAIT' or '3-SEC HOOK'!)", "bullets": ["concise context line <= 38 chars", "who this helps <= 38 chars"], "urdu_voice": "natural conversational Pakistani Urdu opening (14-18 words) that states the exact problem or update immediately"}}
-    2) {{"role": "point", "label": "STEP 01", "heading": "informative heading <= 28 chars", "bullets": ["concrete tip/tool <= 42 chars", "practical detail <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
-    3) {{"role": "point", "label": "STEP 02", "heading": "informative heading <= 28 chars", "bullets": ["concrete tip/tool <= 42 chars", "practical detail <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
-    4) {{"role": "point", "label": "STEP 03", "heading": "informative heading <= 28 chars", "bullets": ["concrete tip/tool <= 42 chars", "practical detail <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
-    5) {{"role": "point", "label": "KEY TAKEAWAY", "heading": "concise summary <= 28 chars", "bullets": ["exact action to try today <= 42 chars", "cost/time reality <= 42 chars"], "urdu_voice": "practical summary in natural Urdu (15-20 words)"}}
+- "scenes": EXACTLY 6 scene objects in this exact order (vary "visual" across scenes so the Reel looks professionally edited with charts, graphs, arrows, and comparisons — NEVER repeat the same visual twice in a row!):
+    1) {{"role": "intro", "label": "{topic_label}", "heading": "strong, direct 5-8 word opening statement (NO 'WAIT' or '3-SEC HOOK'!)", "highlight_word": "1 key word from heading", "bullets": ["concise context line <= 38 chars", "who this helps <= 38 chars"], "urdu_voice": "natural conversational Pakistani Urdu opening (14-18 words) that states the exact problem or update immediately"}}
+    2) {{"role": "point", "visual": "flow_diagram", "label": "HOW IT WORKS", "heading": "informative heading <= 28 chars", "highlight_word": "1 key word", "chart_data": [{{"label": "TRIGGER", "detail": "short step <= 34 chars"}}, {{"label": "AI MODEL", "detail": "short step <= 34 chars"}}, {{"label": "CHECK", "detail": "short step <= 34 chars"}}], "bullets": ["fallback tip <= 42 chars", "practical detail <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
+    3) {{"role": "point", "visual": "bar_chart", "label": "MODEL / TOOL FIT", "heading": "informative heading <= 28 chars", "highlight_word": "1 key word", "chart_data": [{{"label": "Option A", "value": 90, "note": "short reason <= 22 chars"}}, {{"label": "Option B", "value": 72, "note": "short reason <= 22 chars"}}, {{"label": "Option C", "value": 54, "note": "short reason <= 22 chars"}}], "chart_note": "ILLUSTRATIVE COMPARISON INDEX", "bullets": ["concrete tip/tool <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
+    4) {{"role": "point", "visual": "comparison", "label": "OLD VS SMART WAY", "heading": "informative heading <= 28 chars", "highlight_word": "1 key word", "chart_data": {{"left_title": "OLD / MANUAL", "left_points": ["specific pain <= 46 chars"], "right_title": "AI WORKFLOW", "right_points": ["specific fix <= 46 chars"]}}, "bullets": ["old way <= 42 chars", "smart way <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
+    5) {{"role": "point", "visual": "line_trend", "label": "KEY TAKEAWAY", "heading": "concise summary <= 28 chars", "highlight_word": "1 key word", "chart_data": {{"x_labels": ["DAY 1", "WK 1", "WK 2", "MO 1"], "values": [20, 45, 72, 90], "note": "CONCEPTUAL TREND"}}, "bullets": ["exact action to try today <= 42 chars", "cost/time reality <= 42 chars"], "urdu_voice": "practical summary in natural Urdu (15-20 words)"}}
     6) {{"role": "outro", "label": "AI WITH AFTAB", "heading": "FOLLOW FOR DAILY AI GUIDES", "bullets": ["Tools · Models · Automation · Business"], "urdu_voice": "اگر یہ معلومات مفید لگی تو پیج فالو کر لیں اور اگلا موضوع کمنٹ میں ضرور بتائیں۔"}}
 
 STRICT PRONUNCIATION & VISUAL RULES:
-- Every "label", "heading", and "bullets" entry MUST be plain ASCII English (NO Urdu script on screen, NO emojis, NO hype words like "WAIT!", "STOP!", "3-SEC HOOK", or "SECRET!").
+- Every "label", "heading", "highlight_word", "chart_data", and "bullets" entry MUST be plain ASCII English (NO Urdu script on screen, NO emojis, NO hype words like "WAIT!", "STOP!", "3-SEC HOOK", or "SECRET!").
+- Every bar_chart/line_trend MUST be clearly marked as "ILLUSTRATIVE COMPARISON INDEX" or "CONCEPTUAL TREND" — never invent fake revenue numbers or unverified stats!
 - Every "urdu_voice" MUST be written in CLEAN, NATURAL, EVERYDAY PAKISTANI URDU SCRIPT (اردو) — transliterate common tech words phonetically into Urdu script so the voice pronounces EVERY word accurately and smoothly with zero glitches (examples: اے آئی, چیٹ جی پی ٹی, جیمنی, کلاڈ, آٹومیشن, ای کامرس, ویڈیو ایڈیٹنگ, ایجنٹ, ویب سائٹ, اسٹوڈنٹس, فری, ٹولز, ماڈل, بزنس). Do NOT mix raw Latin words inside "urdu_voice"!
 - Avoid stiff literal translations or robotic filler. Write how a knowledgeable Pakistani teacher actually talks calmly and clearly.
 - Stick strictly to real facts for news stories — never invent fake prices or numbers.
@@ -436,34 +437,65 @@ STRICT PRONUNCIATION & VISUAL RULES:
                 "role": "intro",
                 "label": "MODEL GUIDE",
                 "heading": "Which AI Model Should You Use?",
-                "bullets": ["Save time & avoid wrong subscriptions", "Practical guide for students & founders"],
+                "highlight_word": "Model",
+                "bullets": ["Match the model to the exact task", "Save time & avoid wasted plans"],
                 "urdu_voice": "ہر کام کے لیے ایک ہی اے آئی ماڈل استعمال کرنا ضروری نہیں ہوتا۔ آئیے جانتے ہیں کون سا ماڈل کس کام کے لیے بہتر ہے۔",
             },
             {
                 "role": "point",
-                "label": "STEP 01",
-                "heading": "Writing & Coding Quality",
+                "visual": "bar_chart",
+                "label": "TASK FIT INDEX",
+                "heading": "Strengths by Core Task",
+                "highlight_word": "Strengths",
+                "chart_data": [
+                    {"label": "Claude", "value": 92, "note": "Writing & coding"},
+                    {"label": "Gemini", "value": 84, "note": "Docs & Workspace"},
+                    {"label": "Perplexity", "value": 78, "note": "Cited research"},
+                ],
+                "chart_note": "ILLUSTRATIVE COMPARISON INDEX",
                 "bullets": ["Claude: clean writing & code editing", "Test free tier before upgrading"],
                 "urdu_voice": "صاف ستھری تحریر اور کوڈنگ کے لیے کلاڈ بہترین سمجھا جاتا ہے، خاص طور پر لمبے اور پیچیدہ ڈرافٹس کے لیے۔",
             },
             {
                 "role": "point",
-                "label": "STEP 02",
-                "heading": "Research & Fast Answers",
+                "visual": "flow_diagram",
+                "label": "DECISION FLOW",
+                "heading": "Pick the Right Tool Fast",
+                "highlight_word": "Right",
+                "chart_data": [
+                    {"label": "RESEARCH", "detail": "Perplexity for cited live answers"},
+                    {"label": "LONG FILES", "detail": "Gemini for PDFs & Workspace"},
+                    {"label": "DRAFTING", "detail": "Claude or ChatGPT for clean polish"},
+                ],
                 "bullets": ["Perplexity: cited web sources", "Gemini: Google docs & long context"],
                 "urdu_voice": "مستند تحقیق اور تازہ معلومات کے لیے پرپلیکسٹی استعمال کریں، جبکہ لمبی فائلز اور گوگل ورک اسپیس کے لیے جیمنی بہت مددگار ہے۔",
             },
             {
                 "role": "point",
-                "label": "STEP 03",
-                "heading": "Everyday Brainstorming",
-                "bullets": ["ChatGPT: all-round daily assistant", "Great for planning & quick drafts"],
+                "visual": "comparison",
+                "label": "OLD VS SMART WAY",
+                "heading": "Stop Paying for Overlap",
+                "highlight_word": "Overlap",
+                "chart_data": {
+                    "left_title": "RANDOM SUBSCRIPTIONS",
+                    "left_points": ["Using one tool for everything & paying extra"],
+                    "right_title": "FOCUSED STACK",
+                    "right_points": ["Master 2 free tiers, upgrade only 1 bottleneck"],
+                },
+                "bullets": ["Random plans waste money", "Focused stack saves hours"],
                 "urdu_voice": "روزمرہ پلاننگ، آئیڈیاز اور عام سوالات کے لیے چیٹ جی پی ٹی ایک متوازن اور آسان آپشن رہتا ہے۔",
             },
             {
                 "role": "point",
+                "visual": "line_trend",
                 "label": "KEY TAKEAWAY",
-                "heading": "Start Free, Pay Only for ROI",
+                "heading": "Start Free, Scale With ROI",
+                "highlight_word": "ROI",
+                "chart_data": {
+                    "x_labels": ["DAY 1", "WK 1", "WK 2", "MO 1"],
+                    "values": [20, 44, 70, 90],
+                    "note": "CONCEPTUAL PRODUCTIVITY TREND",
+                },
                 "bullets": ["Master 2 free tools first", "Upgrade only your main bottleneck"],
                 "urdu_voice": "پہلے دو مفت ٹولز اچھی طرح سیکھیں۔ پیسے صرف اسی وقت خرچ کریں جب کوئی ٹول واقعی آپ کا وقت یا کاروبار بچا رہا ہو۔",
             },
