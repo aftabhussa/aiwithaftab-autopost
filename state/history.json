@@ -231,11 +231,34 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T09:02:13.407957+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 3,
+      "id": "news_2026-12-26_03",
+      "pillar": "AI_TOOLS",
+      "layout": "stat_tip",
+      "style": "breaking_news_text",
+      "fb_mode": "text",
+      "news_url": "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
+      "title": "AI SAFETY EXODUS",
+      "highlight": "RESEARCHERS PACE-QUIT",
+      "rel_image": "posts/2026-12-26/slot_03_news_2026-12-26_03.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_03_news_2026-12-26_03.jpg",
+      "full_caption": "AOA everyone! Aftab Hussain here (@aiwithaftab). 🚨 AI research field mein aik naya trend dekhne ko mil raha hai jise 'pace-quitting' ka naam diya gaya hai.\n\nKuch top AI researchers ne safety ko ignore kar ke aage barhne wali race se peechhe hatna shuru kar diya hai, kyunki unhein lagta hai ke development ki speed safety standards se bohat aage nikal chuki hai.\n\nIska aap ke kaam / business par asar:\n- AI tools aur models ki development mein mazeed ethical restrictions aa sakti hain\n- Future regulations ki wajah se compliance par zyada focus karna parega\n- Superintelligence ki race slow ya zyada controlled ho sakti hai\n\nAap ke khayal mein kya safety ko priority dena AI progress ko roq raha hai ya yeh aik zaroori qadam hai? Source: TechCrunch AI\n\nRead more: https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/\n\n#AITools #AIwithAftab #ArtificialIntelligence #Productivity #TechTips #AIEducation #FreeAITools #DigitalSkills",
+      "results": {
+        "facebook": "558140044038859_122203596626694385",
+        "instagram": "18037923995856977"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T10:02:03.526457+05:00"
     }
   ],
   "bank_cursor": 2,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
-    "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/"
+    "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
+    "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/"
   ]
 }
