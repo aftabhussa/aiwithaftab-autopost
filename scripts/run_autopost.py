@@ -45,30 +45,30 @@ from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from reel_builder import render_urdu_reel_mp4  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# Balanced 15-slot daily variety mix (NO mascot overload — only 2x/day!):
+# Balanced 15-slot daily variety mix weighted heavily toward AI GUARDRAILS (8/15 = ~53%!):
 #   3x modern_guide        (clean royal-blue/white SaaS editorial cards — zero mascot)
 #   2x founder_portrait    (Aftab's REAL headshot executive insight card)
 #   3x breaking_news_text  (REAL live RSS AI news — FB native TEXT post + IG news brief card!)
-#   2x dark_grid_tech      (obsidian #050507 + #F9DF50 highlighter terminal card)
-#   2x split_editorial     (warm #F7F6F2 paper-grid notebook card + Aftab avatar)
+#   2x dark_grid_tech      (obsidian #050507 + cyan/gold cards)
+#   2x split_editorial     (warm #F7F6F2 paper-grid notebook card — NO photo)
 #   1x pastel_mascot       (optional variety — bright pastel grid + mascot!)
-#   2x reel_urdu           (professional 30-50s Urdu voiceover Reels — NO mascot, NO cheesy hook banner!)
+#   2x reel_urdu           (locked motion-graphics Urdu voiceover Reels — mandatory voiceover!)
 SLOT_SCHEDULE = [
-    ("modern_guide",       "AI_TOOLS"),       # 01 · 09:23 PKT
-    ("founder_portrait",   "AI_LEARNING"),    # 02 · 10:23 PKT
-    ("breaking_news_text", "AI_TOOLS"),       # 03 · 11:23 PKT (Live AI News!)
-    ("dark_grid_tech",     "AI_AUTOMATION"),  # 04 · 12:23 PKT
-    ("modern_guide",       "AI_BUSINESS"),    # 05 · 13:23 PKT
-    ("reel_urdu_news",     "AI_TOOLS"),       # 06 · 14:23 PKT (Urdu Reel #1 — 30-50s News/Guide!)
-    ("split_editorial",    "AI_LEARNING"),    # 07 · 15:23 PKT
-    ("breaking_news_text", "AI_AUTOMATION"),  # 08 · 16:23 PKT (Live AI News!)
-    ("pastel_mascot",      "AI_AUTOMATION"),  # 09 · 17:23 PKT (1 playful mascot card/day)
-    ("founder_portrait",   "AI_BUSINESS"),    # 10 · 18:23 PKT
-    ("reel_urdu_tip",      "AI_AUTOMATION"),  # 11 · 19:23 PKT (Urdu Reel #2 — 30-50s Practical Guide!)
-    ("breaking_news_text", "AI_BUSINESS"),    # 12 · 20:23 PKT (Live AI News!)
-    ("modern_guide",       "AI_LEARNING"),    # 13 · 21:23 PKT
-    ("dark_grid_tech",     "AI_TOOLS"),       # 14 · 22:23 PKT
-    ("split_editorial",    "AI_BUSINESS"),    # 15 · 23:23 PKT
+    ("modern_guide",       "AI_GUARDRAILS"),  # 01 · 09:23 PKT (Primary topic!)
+    ("founder_portrait",   "AI_GUARDRAILS"),  # 02 · 10:23 PKT (Primary topic!)
+    ("breaking_news_text", "AI_GUARDRAILS"),  # 03 · 11:23 PKT (Live AI News -> Guardrails angle!)
+    ("dark_grid_tech",     "AI_AUTOMATION"),  # 04 · 12:23 PKT (Saved pillar)
+    ("modern_guide",       "AI_GUARDRAILS"),  # 05 · 13:23 PKT (Primary topic!)
+    ("reel_urdu_news",     "AI_GUARDRAILS"),  # 06 · 14:23 PKT (Urdu Reel #1 — Guardrails / Voice Queue!)
+    ("split_editorial",    "AI_TOOLS"),       # 07 · 15:23 PKT (Saved pillar)
+    ("breaking_news_text", "AI_BUSINESS"),    # 08 · 16:23 PKT (Live AI News — Business angle!)
+    ("pastel_mascot",      "AI_GUARDRAILS"),  # 09 · 17:23 PKT (Primary topic — 1 playful card/day)
+    ("founder_portrait",   "AI_LEARNING"),    # 10 · 18:23 PKT (Saved pillar)
+    ("reel_urdu_tip",      "AI_GUARDRAILS"),  # 11 · 19:23 PKT (Urdu Reel #2 — Guardrails / Automation!)
+    ("breaking_news_text", "AI_GUARDRAILS"),  # 12 · 20:23 PKT (Live AI News -> Guardrails angle!)
+    ("modern_guide",       "AI_TOOLS"),       # 13 · 21:23 PKT (Saved pillar)
+    ("dark_grid_tech",     "AI_BUSINESS"),    # 14 · 22:23 PKT (Saved pillar)
+    ("split_editorial",    "AI_AUTOMATION"),  # 15 · 23:23 PKT (Saved pillar)
 ]
 
 DOCS_DIR = ROOT / "docs"
@@ -175,7 +175,7 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
         used_urls = set(history.get("news_urls", []))
         article = fetch_latest_ai_news(used_urls)
         if article:
-            news_post = generate_news_post(article, slot_index, date_str)
+            news_post = generate_news_post(article, slot_index, date_str, pillar=pillar)
             news_post["pillar"] = pillar
             history.setdefault("news_urls", []).append(article["link"])
             history["news_urls"] = history["news_urls"][-120:]

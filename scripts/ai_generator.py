@@ -53,10 +53,15 @@ def _build_prompt(pillar: str, slot_index: int, date_str: str) -> str:
         "stat_tip": '"items": ["point 1 <= 75 chars", "point 2 <= 75 chars", "point 3 <= 75 chars"] (3 strings)',
     }[layout]
 
+    guardrail_hint = (
+        "\nPRIMARY TOPIC LENS (AI GUARDRAILS): Focus deeply on practical AI safety, reliability, hallucinations/RAG citations, prompt injection defense, data privacy/PII redaction, human-in-the-loop approvals, strict JSON/output validation, cost/step caps, shadow AI policies, audit logs, or eval loops."
+        if pillar == "AI_GUARDRAILS"
+        else ""
+    )
     return f"""You are Aftab Hussain (@aiwithaftab), an AI Agent, Automation & Consultant educator and entrepreneur.
 Write ONE high-authority, high-engagement educational social media post designed to grow real followers, saves, comments, and shares.
 Date: {date_str}, Slot: {slot_index + 1}
-Pillar: {meta['label']} (AI tools, AI learning, AI for businesses, AI automation skills).
+Pillar: {meta['label']} (primary focus: AI Guardrails; plus AI tools, AI learning, AI for businesses, AI automation skills).{guardrail_hint}
 Strategic Growth Angle: {angle_name} — {angle_rule}
 Layout: {layout}
 
@@ -224,17 +229,23 @@ def generate_live_post(pillar: str, slot_index: int, date_str: str) -> Optional[
     return None
 
 
-def generate_news_post(article: dict, slot_index: int, date_str: str) -> dict:
+def generate_news_post(article: dict, slot_index: int, date_str: str, pillar: str = "AI_GUARDRAILS") -> dict:
     """Turn a real RSS AI news article into a crisp text-post + Instagram news card."""
     source = str(article.get("source", "AI News"))
     headline = str(article.get("title", "")).strip()
     summary = str(article.get("summary", "")).strip()
     link = str(article.get("link", "")).strip()
+    lens = (
+        "Highlight the practical AI GUARDRAILS angle (privacy, safety, hallucinations, governance, human oversight, reliability, or risk controls) honestly tied to this story."
+        if pillar == "AI_GUARDRAILS"
+        else f"Connect the practical takeaway clearly to {PILLAR_META.get(pillar, PILLAR_META['AI_TOOLS'])['label']}."
+    )
 
     prompt = f"""You are Aftab Hussain (@aiwithaftab), a credible Pakistani AI Agent, Automation & Consultant educator summarizing a REAL latest AI news story.
 Source: {source}
 Headline: {headline}
 Summary: {summary}
+Editorial Lens: {lens}
 
 Return ONLY a valid raw JSON object (NO markdown fences) with these exact keys:
 - "title": short uppercase card headline (<= 28 chars, punchy, NO emojis, ASCII only)
@@ -268,7 +279,7 @@ BANNED clichés: "game-changer", "revolutionize", "unlock the power", "In today'
             text_post = f"{text_post}\n\nRead more: {link}"
         return {
             "id": f"news_{date_str}_{slot_index + 1:02d}",
-            "pillar": "AI_TOOLS",
+            "pillar": pillar,
             "layout": "stat_tip",
             "style": "breaking_news_text",
             "fb_mode": "text",
@@ -317,16 +328,20 @@ BANNED clichés: "game-changer", "revolutionize", "unlock the power", "In today'
 
 
 REEL_TOPICS = [
+    ("AI GUARDRAILS", "The 4 practical AI guardrails every business needs: input privacy checks, grounded citations, output validation, and human approval gates."),
+    ("PROMPT INJECTION", "How prompt injection attacks trick naive AI bots and 3 simple code-level defenses to protect workflows."),
+    ("STOP HALLUCINATIONS", "How to cut AI hallucinations in business docs using RAG citations, similarity thresholds, and honest 'I don't know' fallbacks."),
+    ("DATA PRIVACY & AI", "Protecting client data and secrets from accidental leaks: PII redaction, retention settings, and safe shadow-AI policies."),
+    ("SAFE AI AGENTS", "Why AI agents need human-in-the-loop gates, max step caps, audit logs, and shadow-mode rollouts before going live."),
+    ("AI EVALS & TESTING", "How to red-team and test AI workflows weekly so model updates never break your customer replies or JSON outputs."),
     ("VIDEO EDITING", "AI video editing workflows: auto-captions, pause cutting, B-roll tools, and fast Reel production."),
     ("ECOMMERCE AI", "E-commerce automation: instant order/WhatsApp replies, product descriptions, and inventory or review alerts."),
     ("LEARNING AUTOMATION", "Automating learning: turning long PDFs, lectures, and notes into summaries, flashcards, and active-recall quizzes."),
     ("ONLINE BUSINESS", "Growing an online business with AI: lead capture, fast proposals, follow-ups, and content repurposing."),
     ("AI FOR STUDENTS", "Practical AI for students: research citations, exam prep, coding help, and responsible learning workflows."),
-    ("BEST AI TOOLS", "Best newly released or underrated practical AI tools and the exact problem each tool solves."),
     ("MODEL GUIDE", "Which AI model should you use and when (ChatGPT vs Claude vs Gemini vs Perplexity vs local models)."),
-    ("AI PRICING", "Real cost of AI: what is genuinely free, when a $20 plan is worth it, and how to avoid wasting money."),
+    ("AI PRICING", "Real cost of AI: what is genuinely free, when a $20 plan is worth it, and how to set hard API budget caps."),
     ("AI AGENTS", "What AI agents actually are and step-by-step how to build a reliable one (Trigger -> Tool -> Check -> Action)."),
-    ("WORKFLOW SKILLS", "Practical daily AI automation skills: webhooks, JSON outputs, APIs, and zero-budget GitHub Actions bots."),
 ]
 
 

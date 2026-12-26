@@ -8,12 +8,13 @@
 
 ## 1. Content Pillars (Why People Follow You)
 
-| Pillar | What You Own | Audience Benefit |
-| --- | --- | --- |
-| **AI Tools & Models** | Practical picks, free vs paid reality, which model & when | Stops tool overwhelm & wasted subscriptions |
-| **AI Learning** | Frameworks, prompting, RAG, evals, roadmaps for students & pros | Turns viewers into confident builders |
-| **AI for Business** | Lead capture, support triage, SOPs, sales ops, real ROI | Attracts founders & consulting clients |
-| **AI Automation Skills** | Webhooks, APIs, JSON, AI agents, zero-budget cloud bots | Proves hands-on engineering credibility |
+| Pillar | Weight | What You Own | Audience Benefit |
+| --- | :---: | --- | --- |
+| **AI Guardrails** *(Primary)* | **~53% (8/15/day)** | Prompt injection, RAG grounding, PII privacy, human-in-the-loop, JSON validation, cost caps, evals, audit logs | Builds executive trust & positions you as a production AI Consultant |
+| **AI Tools & Models** | ~13% | Practical picks, free vs paid reality, which model & when | Stops tool overwhelm & wasted subscriptions |
+| **AI Learning** | ~7% | Frameworks, prompting, RAG, evals, roadmaps for students & pros | Turns viewers into confident builders |
+| **AI for Business** | ~13% | Lead capture, support triage, SOPs, sales ops, real ROI | Attracts founders & consulting clients |
+| **AI Automation Skills** | ~13% | Webhooks, APIs, JSON, AI agents, zero-budget cloud bots | Proves hands-on engineering credibility |
 
 ---
 
@@ -21,23 +22,23 @@
 
 Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MAGNET`, `AUTHORITY_TAKE`, `COST_REALITY`, `CLIENT_BLUEPRINT`, `SHARE_WORTHY_INSIGHT`, `DEBATE_HOOK`) so every slot drives a distinct algorithm signal:
 
-| Slot (PKT) | Format | Primary Algorithm Signal | Persona Role |
+| Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
 | --- | --- | --- | --- |
-| **01** (`09:00`) | `modern_guide` (clean SaaS card) | **Saves** | AI Tools Expert |
-| **02** (`10:00`) | `founder_portrait` (your real headshot) | **Follows & Trust** | AI Consultant / Entrepreneur |
-| **03** (`11:00`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **Shares & Reach** | Industry Voice |
-| **04** (`12:00`) | `dark_grid_tech` (obsidian terminal card) | **Saves** | Hands-on Builder |
-| **05** (`13:00`) | `modern_guide` (clean SaaS card) | **Saves & DMs** | Business Strategist |
-| **06** (`14:00`) | **Urdu Voiceover Reel #1** (`30–50s`, latest AI news) | **Discovery / Non-Follower Reach** | Educator on Camera/Voice |
-| **07** (`15:00`) | `split_editorial` (cream notebook + avatar) | **Saves & Shares** | Clear Teacher |
-| **08** (`16:00`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **Comments & Reach** | Industry Voice |
-| **09** (`17:00`) | `pastel_mascot` *(only 1/day)* | **Shares (broad reach)** | Accessible Creator |
-| **10** (`18:00`) | `founder_portrait` (your real headshot) | **Follows & Client Leads** | AI Consultant |
-| **11** (`19:00`) | **Urdu Voiceover Reel #2** (`30–50s`, rotating 10 topics) | **Discovery / Followers** | Educator & Builder |
-| **12** (`20:00`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **Debate Comments** | Thought Leader |
-| **13** (`21:00`) | `modern_guide` (clean SaaS card) | **Saves** | Mentor |
-| **14** (`22:00`) | `dark_grid_tech` (obsidian terminal card) | **Credibility & Saves** | Automation Engineer |
-| **15** (`23:00`) | `split_editorial` (cream notebook + avatar) | **Saves & Follows** | Entrepreneur |
+| **01** (`09:23`) | `modern_guide` (clean SaaS card) | **AI Guardrails** | **Saves** |
+| **02** (`10:23`) | `founder_portrait` (faded cutout) | **AI Guardrails** | **Follows & Trust** |
+| **03** (`11:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Shares & Reach** |
+| **04** (`12:23`) | `dark_grid_tech` (obsidian card) | AI Automation | **Saves** |
+| **05** (`13:23`) | `modern_guide` (clean SaaS card) | **AI Guardrails** | **Saves & DMs** |
+| **06** (`14:23`) | **Urdu Voiceover Reel #1** *(voice queue / Gemini)* | **AI Guardrails** | **Discovery / Reach** |
+| **07** (`15:23`) | `split_editorial` (cream notebook) | AI Tools | **Saves & Shares** |
+| **08** (`16:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | AI Business | **Comments & Reach** |
+| **09** (`17:23`) | `pastel_mascot` *(only 1/day)* | **AI Guardrails** | **Shares (broad reach)** |
+| **10** (`18:23`) | `founder_portrait` (faded cutout) | AI Learning | **Follows & Leads** |
+| **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Guardrails** | **Discovery / Followers** |
+| **12** (`20:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Debate Comments** |
+| **13** (`21:23`) | `modern_guide` (clean SaaS card) | AI Tools | **Saves** |
+| **14** (`22:23`) | `dark_grid_tech` (obsidian card) | AI Business | **Credibility & Saves** |
+| **15** (`23:23`) | `split_editorial` (cream notebook) | AI Automation | **Saves & Follows** |
 
 ---
 

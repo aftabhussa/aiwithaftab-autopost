@@ -1,6 +1,7 @@
 """
 Built-in 100% FREE educational content bank for @aiwithaftab.
-60 unique, high-value posts (15 per pillar):
+75 unique, high-value posts (15 per pillar):
+  - AI Guardrails (PRIMARY focus — majority of daily posts!)
   - AI Tools
   - AI Learning
   - AI for Businesses
@@ -14,9 +15,15 @@ from __future__ import annotations
 
 from typing import Dict, List
 
-PILLAR_ORDER = ["AI_TOOLS", "AI_LEARNING", "AI_BUSINESS", "AI_AUTOMATION"]
+PILLAR_ORDER = ["AI_GUARDRAILS", "AI_TOOLS", "AI_LEARNING", "AI_BUSINESS", "AI_AUTOMATION"]
 
 PILLAR_META: Dict[str, dict] = {
+    "AI_GUARDRAILS": {
+        "label": "AI GUARDRAILS",
+        "accent": "#29C5E6",
+        "accent_soft": "#0B2C3B",
+        "hashtags": "#AIGuardrails #AISafety #ResponsibleAI #AIGovernance #AIwithAftab #AIAgents #EnterpriseAI #AIAutomation",
+    },
     "AI_TOOLS": {
         "label": "AI TOOLS",
         "accent": "#29C5E6",
@@ -1038,20 +1045,278 @@ POSTS: List[dict] = [
         "cta": "SHIP V1 TODAY. IMPROVE TOMORROW.",
         "caption": "Perfection kills more AI projects than lack of skill. 🚀\n\nShip Version 1 with free tools:\n• Day 1: Dry-run preview works locally\n• Day 2: Connect live Meta Graph API\n• Day 3: Turn on GitHub Actions schedule\n• Week 2: Add live Gemini/Groq free-tier generation\n\nFollow @aiwithaftab and build in public with us! ⚡",
     },
+    # =========================================================
+    # PILLAR 5: AI GUARDRAILS (15 posts — PRIMARY DAILY FOCUS)
+    # =========================================================
+    {
+        "id": "guard_01",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "checklist",
+        "badge": "AI GUARDRAILS",
+        "title": "4 AI GUARDRAILS",
+        "highlight": "EVERY BUSINESS NEEDS",
+        "subtitle": "Before letting AI touch real customers or data, lock these 4 layers.",
+        "items": [
+            "Input check — strip secrets, CNICs, API keys, and private IDs",
+            "Grounding — answer only from approved docs with source citations",
+            "Output check — block fake claims, off-brand tone, and broken JSON",
+            "Human gate — require approval for refunds, payments, or legal replies",
+        ],
+        "cta": "DM 'GUARDRAIL' FOR A SAFETY AUDIT",
+        "caption": "Most teams rush to deploy AI agents without a single safety layer.\n\nBefore connecting AI to customers or real operations, lock these 4 guardrails:\n1. Input filter (never leak keys or customer IDs)\n2. Strict grounding (no guessing outside your approved docs)\n3. Output validation (schema + policy check)\n4. Human approval for money, legal, or sensitive decisions\n\nFast AI without guardrails creates expensive mistakes. Which layer are you missing today?",
+    },
+    {
+        "id": "guard_02",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "myth_fact",
+        "badge": "SAFETY REALITY",
+        "title": "PROMPT RULES",
+        "highlight": "ARE NOT GUARDRAILS",
+        "subtitle": "Saying 'please don't hallucinate' inside a prompt is not security.",
+        "items": [
+            ("WEAK PROMPT", "Writing 'never share secrets or make up facts' and trusting the model to obey."),
+            ("REAL GUARDRAIL", "Enforcing code-level checks, allow-lists, citations, and fallback paths outside the model."),
+        ],
+        "cta": "BUILD RULES IN CODE, NOT HOPE",
+        "caption": "A single sentence in your system prompt is NOT a guardrail.\n\nModels drift, get tricked by prompt injection, and sound confident when wrong. Real AI guardrails live OUTSIDE the prompt: input sanitizers, strict JSON validators, permission scopes, and human review triggers.\n\nDo you validate AI outputs in code or trust the prompt alone?",
+    },
+    {
+        "id": "guard_03",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "tool_card",
+        "badge": "PROMPT INJECTION",
+        "title": "STOP PROMPT",
+        "highlight": "INJECTION ATTACKS",
+        "subtitle": "Untrusted text from emails, PDFs, or web pages can hijack weak bots.",
+        "items": [
+            ("ISOLATE DATA", "Separate system instructions from user emails, tickets, or scraped text."),
+            ("LEAST PRIVILEGE", "Never give a summarizing bot delete, refund, or send-all permissions."),
+            ("ALLOW-LIST TOOLS", "Validate every tool call argument against strict code rules before running."),
+        ],
+        "cta": "TREAT ALL EXTERNAL TEXT AS UNTRUSTED",
+        "caption": "If your AI agent reads incoming emails AND has power to send replies or edit records, hidden text inside an email can hijack it.\n\n3 simple defenses:\n1. Treat external docs/emails strictly as untrusted data\n2. Limit each agent to minimum required tool permissions\n3. Validate every action parameter in code before executing\n\nSimple engineering prevents major security headaches.",
+    },
+    {
+        "id": "guard_04",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "prompt_box",
+        "badge": "JSON CONTRACT",
+        "title": "LOCK OUTPUTS",
+        "highlight": "WITH STRICT SCHEMAS",
+        "subtitle": "Reject malformed AI responses automatically before they hit your database.",
+        "items": [
+            "Return ONLY raw JSON with zero extra commentary.",
+            "Keys: answer, confidence (low|med|high), cited_ids.",
+            "If cited_ids is empty -> route to human_review.",
+            "Reject & retry once on any JSON parse failure.",
+        ],
+        "cta": "NEVER PIPE RAW TEXT TO ACTIONS",
+        "caption": "One unpredictable sentence from an LLM can crash an entire workflow.\n\nForce a strict JSON contract:\n1. Fixed keys only (no surprise prose)\n2. Explicit confidence + citation fields\n3. Empty citations automatically route to human review\n4. Retry once, then log and escalate cleanly\n\nSave this contract for your next AI automation build.",
+    },
+    {
+        "id": "guard_05",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "stat_tip",
+        "badge": "DATA PRIVACY",
+        "title": "PROTECT PRIVATE",
+        "highlight": "CLIENT DATA FIRST",
+        "subtitle": "Never paste raw customer records into random free consumer chat apps.",
+        "items": [
+            "Redact names, phone numbers, CNICs, invoices, and API tokens first",
+            "Check vendor retention & training-opt-out settings before onboarding",
+            "Use local or approved enterprise tiers for confidential business files",
+        ],
+        "cta": "PRIVACY BUILDS CLIENT TRUST",
+        "caption": "Convenience never justifies leaking client data.\n\nBefore uploading any spreadsheet, contract, or support chat to an AI tool:\n1. Strip personal identifiers and secrets\n2. Confirm whether the vendor trains on your inputs\n3. Use approved workspaces or local models for sensitive data\n\nClients hire AI consultants who respect security first. Agree?",
+    },
+    {
+        "id": "guard_06",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "checklist",
+        "badge": "RAG SAFETY",
+        "title": "4 RAG CHECKS",
+        "highlight": "TO CUT HALLUCINATIONS",
+        "subtitle": "Retrieval helps — only if your bot knows when to say 'I don't know'.",
+        "items": [
+            "Require exact source chunk citations for every factual claim",
+            "Set a minimum similarity threshold before answering",
+            "Add an explicit fallback: 'Not found in approved docs'",
+            "Spot-check 15 real user questions weekly against raw files",
+        ],
+        "cta": "I DON'T KNOW > CONFIDENT GUESS",
+        "caption": "An AI support bot that guesses pricing or refund policy destroys trust fast.\n\nKeep RAG grounded with 4 checks:\n1. Cite the exact doc/page for every claim\n2. Reject weak retrieval matches\n3. Teach an explicit 'Not in my docs' fallback\n4. Review real queries every week\n\nHonest fallbacks always beat confident hallucinations.",
+    },
+    {
+        "id": "guard_07",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "myth_fact",
+        "badge": "AGENT CONTROL",
+        "title": "AUTONOMY NEEDS",
+        "highlight": "CLEAR GUARDRAILS",
+        "subtitle": "Start narrow with approval gates before widening permissions.",
+        "items": [
+            ("RISKY LAUNCH", "Give a brand-new AI agent live email, CRM delete, and billing access on day one."),
+            ("SAFE ROLLOUT", "Start in draft/shadow mode, log every decision, then widen only proven steps."),
+        ],
+        "cta": "SHADOW MODE -> PROVEN -> LIVE",
+        "caption": "How professional teams actually roll out AI agents:\n\nWeek 1: Draft-only (shadow mode) — humans inspect outputs\nWeek 2: Auto-run low-risk internal tags & summaries\nWeek 3+: Keep approval gates permanently on money, legal, and bulk outreach\n\nEarn autonomy through logs, not assumptions.",
+    },
+    {
+        "id": "guard_08",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "tool_card",
+        "badge": "COST GUARDRAILS",
+        "title": "STOP RUNAWAY",
+        "highlight": "AI API BILLS",
+        "subtitle": "One infinite retry loop can burn a month's budget overnight.",
+        "items": [
+            ("TOKEN CAPS", "Set strict max_output_tokens and context limits on every API call."),
+            ("HARD BUDGETS", "Configure monthly spend caps and instant email alerts at 50% and 80%."),
+            ("LOOP LIMITS", "Cap agent tool-call steps (e.g. max 4 retries) before safe exit."),
+        ],
+        "cta": "ALWAYS CAP STEPS & SPEND",
+        "caption": "Financial guardrails matter just as much as safety guardrails.\n\nEvery production AI script needs:\n1. Hard max output token limits\n2. Monthly spend caps + early alerts\n3. Max step/retry count so an agent never loops forever\n\nHave you ever seen an AI workflow rack up a surprise bill?",
+    },
+    {
+        "id": "guard_09",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "stat_tip",
+        "badge": "SHADOW AI",
+        "title": "FIX SHADOW AI",
+        "highlight": "IN SMALL TEAMS",
+        "subtitle": "Banning AI doesn't stop staff — clear rules make usage safe.",
+        "items": [
+            "Publish a 1-page list of approved tools and banned data types",
+            "Give the team one safe default tool so they stop pasting into random apps",
+            "Train staff on a 30-second check: accuracy, privacy, and tone before sending",
+        ],
+        "cta": "ENABLE SAFELY, DON'T JUST BAN",
+        "caption": "When founders ban AI outright, teams just use it quietly on personal accounts — zero visibility, higher risk.\n\nFix Shadow AI in 3 practical steps:\n1. Write a simple 1-page approved-tool policy\n2. Provide one safe team workspace\n3. Review accuracy, privacy, and brand tone before anything goes external\n\nClear rules beat strict bans every time.",
+    },
+    {
+        "id": "guard_10",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "checklist",
+        "badge": "PRE-LAUNCH QA",
+        "title": "4 RED-TEAM TESTS",
+        "highlight": "BEFORE GOING LIVE",
+        "subtitle": "Break your own AI bot in testing before customers find the flaw.",
+        "items": [
+            "Ask out-of-scope questions to confirm it refuses politely",
+            "Paste trick prompts asking it to ignore rules or reveal instructions",
+            "Feed messy, misspelled, or empty inputs to verify graceful fallbacks",
+            "Test rate-limit / API timeout errors so nothing fails silently",
+        ],
+        "cta": "TEST FAILURE MODES EARLY",
+        "caption": "Most demos only test the happy path. Real users send messy inputs, off-topic questions, and tricky prompts.\n\nRun these 4 checks before launch:\n1. Out-of-scope refusal test\n2. Prompt-override test\n3. Empty/messy input test\n4. API timeout / error log test\n\nHow do you test your AI workflows before shipping?",
+    },
+    {
+        "id": "guard_11",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "prompt_box",
+        "badge": "ESCALATION RULE",
+        "title": "DESIGN CLEAN",
+        "highlight": "HUMAN HANDOFFS",
+        "subtitle": "Great AI systems escalate edge cases before customers get frustrated.",
+        "items": [
+            "IF topic in [refund, legal, complaint, billing]",
+            "  -> DO NOT auto-reply directly",
+            "  -> Draft summary + tag priority=HIGH",
+            "  -> Route straight to human owner",
+        ],
+        "cta": "SMART HANDOFF = HAPPY CLIENTS",
+        "caption": "Customers hate being trapped with a clueless chatbot.\n\nDefine hard handoff triggers right inside your automation:\n1. Refunds, billing, legal, or angry tone -> stop auto-reply\n2. Generate a crisp 2-line summary for your team\n3. Route straight to a human with full context\n\nAI handles volume; humans handle judgment.",
+    },
+    {
+        "id": "guard_12",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "tool_card",
+        "badge": "AUDIT LOGS",
+        "title": "TRACE EVERY",
+        "highlight": "AI DECISION CLEANLY",
+        "subtitle": "If something goes wrong on Tuesday, you need logs to fix it in minutes.",
+        "items": [
+            ("LOG INPUTS", "Store timestamp, source event, model version, and prompt ID (masked PII)."),
+            ("LOG OUTPUTS", "Save structured result, guardrail pass/fail flag, and fallback reason."),
+            ("ALERT ERRORS", "Ping Slack/email on repeated failures instead of failing silently."),
+        ],
+        "cta": "NO LOGS = FLYING BLIND",
+        "caption": "When an AI workflow silently breaks or gives a bad answer, audit logs turn hours of guessing into a 2-minute fix.\n\nLog at minimum:\n1. Timestamp + model name + prompt version\n2. Guardrail pass/fail + reason code\n3. Masked output + alert on repeated errors\n\nSimple observability is the backbone of reliable AI.",
+    },
+    {
+        "id": "guard_13",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "myth_fact",
+        "badge": "MODEL RISK",
+        "title": "HIGHER ACCURACY",
+        "highlight": "IS NOT ZERO RISK",
+        "subtitle": "Even frontier models hallucinate edge cases and follow stale context.",
+        "items": [
+            ("ASSUMPTION", "Upgrading to the newest flagship model removes the need for validation."),
+            ("REALITY", "Every model update needs re-testing against your core prompts & guardrails."),
+        ],
+        "cta": "PIN VERSIONS. TEST UPGRADES.",
+        "caption": "Swapping model versions in production without running your test checklist can quietly change tone, JSON formatting, or safety behavior.\n\nRule of thumb:\n1. Pin exact model versions in production\n2. Keep 15–20 real test cases (evals)\n3. Re-run evals every time you upgrade a model or edit a prompt\n\nReliability is a habit, not a one-time setup.",
+    },
+    {
+        "id": "guard_14",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "stat_tip",
+        "badge": "BRAND SAFETY",
+        "title": "KEEP AI CONTENT",
+        "highlight": "TRUE & ON-BRAND",
+        "subtitle": "Automated social posts still need factual & tone guardrails.",
+        "items": [
+            "Ban unverified stats, fake testimonials, and empty hype clichés",
+            "Verify exact item counts & links before publishing automatically",
+            "Keep a consistent voice guide so posts never sound generic",
+        ],
+        "cta": "CREDIBILITY > VIRAL HYPE",
+        "caption": "Posting fast is easy with AI. Protecting your reputation takes guardrails.\n\nOn every automated post pipeline, enforce:\n1. Zero fabricated numbers or clickbait clichés\n2. Programmatic checks (count match, valid links, aspect ratio)\n3. Clear voice rules that sound like a real practitioner\n\nTrust compounds slower than hype — and lasts much longer.",
+    },
+    {
+        "id": "guard_15",
+        "pillar": "AI_GUARDRAILS",
+        "layout": "checklist",
+        "badge": "EVAL LOOP",
+        "title": "3-STEP WEEKLY",
+        "highlight": "GUARDRAIL REVIEW",
+        "subtitle": "Spend 15 minutes a week keeping your AI stack accurate and safe.",
+        "items": [
+            "Sample 10 real outputs for accuracy, privacy leaks, and tone drift",
+            "Check failure/fallback logs and fix the #1 recurring edge case",
+            "Turn every new mistake into a permanent rule or test case",
+        ],
+        "cta": "SAVE THIS WEEKLY HABIT",
+        "caption": "Set-and-forget AI slowly drifts. A 15-minute weekly review keeps your automations sharp:\n\n1. Read 10 real outputs for accuracy & tone\n2. Fix the #1 recurring fallback or error\n3. Add every caught mistake to your permanent test list\n\nSmall weekly discipline makes AI systems genuinely dependable. Save this!",
+    },
 ]
 
 
 def get_pillar_balanced_order(posts: List[dict] | None = None) -> List[dict]:
-    """Interleave posts across all 4 pillars so consecutive hourly posts never repeat the same pillar."""
+    """Weight AI_GUARDRAILS as the majority pillar (~50%), interleaved with all 4 saved pillars."""
     source = posts if posts is not None else POSTS
     buckets: Dict[str, List[dict]] = {p: [] for p in PILLAR_ORDER}
     for post in source:
         buckets.setdefault(post["pillar"], []).append(post)
 
-    ordered: List[dict] = []
-    max_len = max((len(v) for v in buckets.values()), default=0)
-    for i in range(max_len):
-        for p in PILLAR_ORDER:
+    primary = "AI_GUARDRAILS"
+    others = [p for p in PILLAR_ORDER if p != primary]
+    primary_list = buckets.get(primary, [])
+    other_queue: List[dict] = []
+    max_other = max((len(buckets.get(p, [])) for p in others), default=0)
+    for i in range(max_other):
+        for p in others:
             if i < len(buckets.get(p, [])):
-                ordered.append(buckets[p][i])
+                other_queue.append(buckets[p][i])
+
+    ordered: List[dict] = []
+    pi = oi = 0
+    while pi < len(primary_list) or oi < len(other_queue):
+        if pi < len(primary_list):
+            ordered.append(primary_list[pi])
+            pi += 1
+        if oi < len(other_queue):
+            ordered.append(other_queue[oi])
+            oi += 1
     return ordered
