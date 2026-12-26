@@ -13,12 +13,13 @@
 
 ---
 
-## 1. Executive Content Pillars (5 Pillars)
+## 1. Executive Content Pillars (6 Pillars — Primary Focus: `AI Guardrails`)
 
-Every post is mapped to one of five authority pillars designed to attract founders, operators, and consulting leads — never vanity hype:
+Every post is mapped to one of six authority pillars designed to attract founders, operators, and consulting leads — never vanity hype. **`AI_GUARDRAILS` is the lead majority topic (~58% of all slots / 7 of every 12 posts)** while all 5 existing topics continue rotating smoothly:
 
 | Pillar ID | Pillar Name | What Aftab Shares | Commercial Role |
 | --- | --- | --- | --- |
+| `AI_GUARDRAILS` *(Lead Topic)* | **AI Guardrails** | Safe AI agents, input filters, PII/data privacy, prompt-injection defense, JSON schema checks, hallucination prevention, human-in-the-loop approvals, spend caps, audit logs, and pre-launch testing | Owns a high-trust, high-urgency category where founders hire experienced builders before scaling AI |
 | `BUILD_FOR_BUSINESS` | **How I Build Through AI for Businesses** | Real workflow architectures, trigger-to-action breakdowns, failure-handling patterns, ROI-first engineering decisions | Proves Aftab builds reliable systems, not toy demos |
 | `AUTOMATION_GUIDE` | **Business Automation Guides** | Practical SME, agency, and e-commerce playbooks: what to automate first, data privacy boundaries, human-in-the-loop guardrails, team SOPs | Earns bookmarks/saves from operators who want clear execution steps |
 | `MODEL_GUIDANCE` | **AI Models Knowledge & Guidance** | Crisp executive briefs on which AI model to use and when (ChatGPT vs Claude vs Gemini vs Perplexity vs local models), cost reality, evals, and reliability tradeoffs | Establishes trusted advisory judgment before buyers overspend |
@@ -31,11 +32,11 @@ Every post is mapped to one of five authority pillars designed to attract founde
 
 LinkedIn penalizes high-frequency posting with audience fatigue and feed cannibalization. This system defaults to **3 posts/day** (configurable to `2` via `LINKEDIN_POSTS_PER_DAY`) at prime Asia/Karachi (`PKT`, UTC+5) executive windows, with a **120-minute minimum spacing guard** in code to prevent accidental double-posts:
 
-| Slot | Time (PKT) | UTC Cron Offset | Typical Audience Window | Format (Every Day = 2 Images + 1 Text) |
+| Slot | Time (PKT) | UTC Cron Offset | Typical Audience Window | Format (Every Day = 2 Images + 1 Text; 4-Day Rotation) |
 | --- | --- | --- | --- | --- |
-| **01** | `~09:27 AM` | `27 4 * * *` | Morning planning (PKT / GCC start / early EU) | **Image #1:** alternates `saas_framework` & `model_comparison` (`1080×1350`, bold mobile-first fonts) |
-| **02** | `~02:27 PM` | `27 9 * * *` | Midday break (PKT / UK morning / EU midday) | **Text Post:** native `text_only` (plain English, short lines, easy to understand) |
-| **03** | `~07:27 PM` | `27 14 * * *` | Evening reflection (PKT / US East Coast morning) | **Image #2:** `portrait_brief` (`1080×1350`, Aftab's real headshot + bold cards) |
+| **01** | `~09:30 AM` | `30 4 * * *` | Morning planning (PKT / GCC / early EU) | **Image #1:** Rotates `AI_GUARDRAILS` (`saas_framework`), `MODEL_GUIDANCE` (`model_comparison`), `BUILD_FOR_BUSINESS` (`saas_framework`), `AI_GUARDRAILS` (`model_comparison`) |
+| **02** | `~02:30 PM` | `30 9 * * *` | Midday break (PKT / UK / EU midday) | **Text Post:** Plain-English `text_only` — **3 of 4 days `AI_GUARDRAILS`**, 1 day `AUTOMATION_GUIDE` |
+| **03** | `~07:30 PM` | `30 14 * * *` | Evening reflection (PKT / US East Coast) | **Image #2:** `portrait_brief` — **2 of 4 days `AI_GUARDRAILS`**, rotating `CONSULTING_POSITIONING` & `PERSONAL_BRAND` |
 
 *Why offset cron at `:27`?* GitHub Actions queues drop or delay heavily at `:00` and `:30`. To lock exact clock times for $0/month, you can also trigger `.github/workflows/linkedin_autopost.yml` via `workflow_dispatch` from `cron-job.org` at `09:30`, `14:30`, and `19:30` `Asia/Karachi` (just like the FB/IG pipeline).
 

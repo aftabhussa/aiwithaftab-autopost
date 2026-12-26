@@ -1,7 +1,8 @@
 """
 Executive LinkedIn Content Bank & Quality Validators for Aftab Hussain (@aiwithaftab).
 
-Covers 5 authority pillars (3 handcrafted posts each = 15 evergreen executive posts):
+Covers 6 authority pillars (lead focus: AI_GUARDRAILS + 5 supporting pillars):
+  0. AI_GUARDRAILS           — Primary topic: safe AI agents, privacy, approvals, evals, failure stops
   1. BUILD_FOR_BUSINESS      — Real workflow architectures, failure handling, ROI-first builds
   2. AUTOMATION_GUIDE        — SME / agency / e-commerce playbooks, privacy, guardrails, SOPs
   3. MODEL_GUIDANCE          — Which AI model to use & when, cost reality, evals, reliability
@@ -17,6 +18,11 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 LINKEDIN_PILLARS: Dict[str, Dict[str, str]] = {
+    "AI_GUARDRAILS": {
+        "label": "AI GUARDRAILS",
+        "accent": "#29C5E6",
+        "hashtags": "#AIGuardrails #AISafety #AIAgents #AIAutomation",
+    },
     "BUILD_FOR_BUSINESS": {
         "label": "BUILD FOR BUSINESS",
         "accent": "#1D4ED8",
@@ -45,8 +51,11 @@ LINKEDIN_PILLARS: Dict[str, Dict[str, str]] = {
 }
 
 PILLAR_ORDER: List[str] = [
+    "AI_GUARDRAILS",
     "BUILD_FOR_BUSINESS",
+    "AI_GUARDRAILS",
     "MODEL_GUIDANCE",
+    "AI_GUARDRAILS",
     "CONSULTING_POSITIONING",
     "AUTOMATION_GUIDE",
     "PERSONAL_BRAND",
@@ -251,6 +260,157 @@ def validate_linkedin_post(post: dict) -> List[str]:
 # Handcrafted Executive Content Bank (15 evergreen posts, 3 per pillar)
 # ------------------------------------------------------------------------------
 EXECUTIVE_CONTENT_BANK: List[dict] = [
+    # --- LEAD PILLAR: AI_GUARDRAILS (6 posts — images + text + comparison!) ---
+    {
+        "id": "li_guard_01",
+        "pillar": "AI_GUARDRAILS",
+        "card_style": "saas_framework",
+        "badge": "AI GUARDRAILS",
+        "title": "AI GUARDRAIL STACK",
+        "highlight": "4 SAFETY LAYERS",
+        "subtitle": "Never connect an AI agent straight to customers or live data without checks.",
+        "items": [
+            ("INPUT FILTER", "Block sensitive IDs, passwords, and weird prompt tricks before the AI runs."),
+            ("SCHEMA CHECK", "Force strict JSON output so broken text never crashes downstream tools."),
+            ("POLICY GATE", "Run simple code rules for tone, banned words, limits, and exact counts."),
+            ("HUMAN REVIEW", "Send refunds, legal replies, or low-confidence cases to a real person."),
+        ],
+        "cta": "DM 'GUARDRAIL' TO DISCUSS",
+        "post_text": (
+            "An AI agent without guardrails is a mistake waiting to happen.\n\n"
+            "Before you let AI touch emails, leads, or live tools, add these 4 simple safety layers:\n"
+            "1. Input filter: Remove client passwords, IDs, and card numbers before sending data to AI.\n"
+            "2. Schema check: Ask for strict JSON fields so messy replies never break your apps.\n"
+            "3. Policy gate: Check length, tone, banned words, and facts using plain code rules.\n"
+            "4. Human review: Keep a person approving refunds, pricing, and risky client messages.\n\n"
+            "Strong guardrails let your team move fast without losing customer trust.\n\n"
+            "Which safety layer is missing from your current AI workflow?"
+        ),
+    },
+    {
+        "id": "li_guard_02",
+        "pillar": "AI_GUARDRAILS",
+        "card_style": "portrait_brief",
+        "badge": "AI GUARDRAILS",
+        "title": "BEFORE AN AI ACTS",
+        "highlight": "3 SAFETY CHECKS",
+        "subtitle": "A fast AI agent is useless if one wrong click hurts your clients or budget.",
+        "items": [
+            ("LEAST ACCESS", "Give the agent only the one folder, tool, or scope it truly needs."),
+            ("SPEND CAP", "Set hard daily token and API dollar limits so loops cannot drain funds."),
+            ("STOP BUTTON", "Keep clear logs and a one-step pause switch for every live automation."),
+        ],
+        "cta": "DM 'GUARDRAIL' TO DISCUSS",
+        "post_text": (
+            "Before turning on any AI agent in your business, check 3 basic rules.\n\n"
+            "If any answer is no, keep it in draft mode until you fix it:\n"
+            "1. Least access: Only grant the exact permission needed. Never hand over full admin keys.\n"
+            "2. Spend cap: One stuck loop can burn API credit fast. Set hard monthly and daily alerts.\n"
+            "3. Stop button: Log every action and make it easy for your team to pause the agent in seconds.\n\n"
+            "Good AI consulting is not just about making agents work. It is about keeping them safe when things go wrong.\n\n"
+            "If you want a quick check on your AI agent guardrails, DM me GUARDRAIL."
+        ),
+    },
+    {
+        "id": "li_guard_03",
+        "pillar": "AI_GUARDRAILS",
+        "card_style": "text_only",
+        "badge": "AI GUARDRAILS",
+        "title": "WHY AI AGENTS FAIL",
+        "highlight": "3 MISSING RULES",
+        "subtitle": "Most failures happen because teams skip simple limits before launch.",
+        "items": [
+            ("NO LIMITS", "The agent gets vague goals instead of clear allowed and blocked actions."),
+            ("NO TEST SET", "Teams ship after one happy demo instead of testing 10 messy inputs."),
+            ("NO FALLBACK", "When the model is unsure, it guesses instead of asking a human."),
+        ],
+        "cta": "DM 'GUARDRAIL' TO DISCUSS",
+        "post_text": (
+            "Most AI agent demos look great on a slide and break in real work.\n\n"
+            "The model is rarely the main problem. Usually 3 simple guardrails are missing:\n"
+            "1. Clear limits: Write down exactly what the AI is allowed to do and what it must never do.\n"
+            "2. Real tests: Test 10 messy past emails or briefs before launch, not one clean example.\n"
+            "3. Safe fallback: If the AI is unsure or data is missing, stop and ask a human instead of guessing.\n\n"
+            "Teams trust AI when it behaves predictably on bad days, not just good days.\n\n"
+            "Which one of these 3 checks would save your team the most headaches right now?"
+        ),
+    },
+    {
+        "id": "li_guard_04",
+        "pillar": "AI_GUARDRAILS",
+        "card_style": "model_comparison",
+        "badge": "AI GUARDRAILS",
+        "title": "AI GUARDRAIL TYPES",
+        "highlight": "4-CHECK FIELD GUIDE",
+        "subtitle": "Use the right safety check for the exact risk your workflow faces.",
+        "items": [
+            ("INPUT RULES", "Block PII, secrets & bad prompts", "Stops leaks before model runs"),
+            ("OUTPUT CHECK", "Validate JSON, counts & tone", "Catches wrong format & claims"),
+            ("HUMAN GATE", "Approve refunds, quotes & sends", "Adds slight delay for high trust"),
+            ("SPEND + LOGS", "API caps, retries & audit trail", "Prevents silent loop bills"),
+        ],
+        "table_headers": ("GUARDRAIL", "WHAT IT STOPS", "KEY TRADEOFF"),
+        "cta": "DM 'GUARDRAIL' TO DISCUSS",
+        "post_text": (
+            "Not every AI task needs the same guardrail.\n\n"
+            "Match your safety check to the real business risk:\n"
+            "1. Input rules: Strip phone numbers, IDs, and passwords before calling any AI API.\n"
+            "2. Output checks: Verify JSON fields, exact counts, and banned words with plain code.\n"
+            "3. Human gate: Require one-click approval for money, legal replies, or public promises.\n"
+            "4. Spend caps and logs: Cap API usage and record every run so issues are easy to trace.\n\n"
+            "Light tasks need light checks. Risky actions need hard stops.\n\n"
+            "Where are you adding human approval inside your AI workflows right now?"
+        ),
+    },
+    {
+        "id": "li_guard_05",
+        "pillar": "AI_GUARDRAILS",
+        "card_style": "text_only",
+        "badge": "AI GUARDRAILS",
+        "title": "DATA PRIVACY RULES",
+        "highlight": "3 SAFE HABITS",
+        "subtitle": "Help your team use AI safely without leaking customer information.",
+        "items": [
+            ("STRIP IDS", "Remove names, emails, CNIC, and bank info before pasting prompts."),
+            ("BUSINESS TIER", "Use API or business settings that do not train on your inputs."),
+            ("APPROVED LIST", "Give staff 2 cleared tools so nobody uses random free apps."),
+        ],
+        "cta": "DM 'GUARDRAIL' TO DISCUSS",
+        "post_text": (
+            "Telling your team not to use AI does not keep your data safe.\n\n"
+            "People still use it quietly on personal accounts. Set 3 plain privacy rules instead:\n"
+            "1. Strip personal details: Never paste client names, ID numbers, passwords, or payment info.\n"
+            "2. Use business terms: Pick API or team plans that opt out of training on your company data.\n"
+            "3. Share an approved list: Name the 2 tools cleared for work so staff stop guessing.\n\n"
+            "Clear rules beat strict bans because your team actually follows them.\n\n"
+            "Does your team already have a one-page AI safety rule sheet?"
+        ),
+    },
+    {
+        "id": "li_guard_06",
+        "pillar": "AI_GUARDRAILS",
+        "card_style": "portrait_brief",
+        "badge": "AI GUARDRAILS",
+        "title": "STOP BAD AI ANSWERS",
+        "highlight": "3 SIMPLE FIXES",
+        "subtitle": "Reduce made-up facts and wrong claims before anything reaches a client.",
+        "items": [
+            ("SOURCE ONLY", "Tell the AI to answer only from your attached docs or live facts."),
+            ("SAY UNKNOWN", "Allow 'Not found in source' so the model stops inventing answers."),
+            ("VERIFY NUMBERS", "Double-check prices, dates, and counts in code or by hand."),
+        ],
+        "cta": "DM 'GUARDRAIL' TO DISCUSS",
+        "post_text": (
+            "AI models hate leaving blanks. If you do not give them an exit, they guess.\n\n"
+            "Here are 3 simple guardrails to cut made-up answers fast:\n"
+            "1. Ground on real sources: Feed only verified company docs, FAQs, or live links into the prompt.\n"
+            "2. Allow 'I do not know': Explicitly tell the AI to flag missing info instead of filling gaps.\n"
+            "3. Verify hard facts: Always check prices, dates, links, and counts with code or a human eye.\n\n"
+            "Accuracy builds trust far faster than speed alone.\n\n"
+            "How do you double-check AI output before sending it to a client?"
+        ),
+    },
+
     # --- PILLAR 1: BUILD_FOR_BUSINESS (3 posts) ---
     {
         "id": "li_build_01",

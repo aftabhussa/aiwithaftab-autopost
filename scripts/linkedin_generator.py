@@ -30,6 +30,14 @@ from linkedin_content_bank import (
 )
 
 PILLAR_GUIDANCE = {
+    "AI_GUARDRAILS": (
+        "PRIMARY LEAD TOPIC — AI Guardrails. Write practical, crystal-clear plain-English guidance on "
+        "keeping AI agents and business automations safe and reliable: input filters, PII/data privacy, "
+        "prompt-injection defense, strict JSON schema validation, hallucination prevention ('say unknown "
+        "if missing'), human-in-the-loop approvals, API spend caps, least-privilege permissions, audit logs, "
+        "and testing on messy real inputs before launch. Rotate concrete angles so posts stay fresh. "
+        "Optionally end with a calm DM 'GUARDRAIL' invite when natural."
+    ),
     "BUILD_FOR_BUSINESS": (
         "Show how Aftab architects reliable AI workflows for real businesses: "
         "input triggers, structured JSON outputs, deterministic validation, fallback routing, "

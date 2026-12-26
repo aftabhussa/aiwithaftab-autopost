@@ -46,17 +46,33 @@ LINKEDIN_DOCS_DIR = ROOT / "docs" / "linkedin"
 INDEX_HTML = LINKEDIN_DOCS_DIR / "index.html"
 
 # Prime executive daily schedule: EVERY DAY = EXACTLY 2 IMAGE POSTS + 1 TEXT POST
+# Majority topic: AI_GUARDRAILS (7 of 12 slots = ~58%), while keeping ALL 5 saved topics rotating!
 # Tuple: (pillar, live_card_style, allow_rss_news)
-EVEN_DAY_SCHEDULE: List[Tuple[str, str, bool]] = [
-    ("BUILD_FOR_BUSINESS", "saas_framework", False),        # Slot 1 (~09:27 AM PKT) — IMAGE #1
-    ("AUTOMATION_GUIDE", "text_only", False),               # Slot 2 (~02:27 PM PKT) — TEXT POST
-    ("CONSULTING_POSITIONING", "portrait_brief", False),    # Slot 3 (~07:27 PM PKT) — IMAGE #2
-]
-
-ODD_DAY_SCHEDULE: List[Tuple[str, str, bool]] = [
-    ("MODEL_GUIDANCE", "model_comparison", True),           # Slot 1 (~09:27 AM PKT) — IMAGE #1 (3-col table)
-    ("PERSONAL_BRAND", "text_only", False),                 # Slot 2 (~02:27 PM PKT) — TEXT POST
-    ("BUILD_FOR_BUSINESS", "portrait_brief", False),        # Slot 3 (~07:27 PM PKT) — IMAGE #2
+DAY_SCHEDULES: List[List[Tuple[str, str, bool]]] = [
+    # Day 0: 2x AI_GUARDRAILS + CONSULTING_POSITIONING
+    [
+        ("AI_GUARDRAILS", "saas_framework", True),           # Slot 1 (09:30 AM PKT) — IMAGE #1
+        ("AI_GUARDRAILS", "text_only", False),               # Slot 2 (02:30 PM PKT) — TEXT POST
+        ("CONSULTING_POSITIONING", "portrait_brief", False), # Slot 3 (07:30 PM PKT) — IMAGE #2
+    ],
+    # Day 1: 2x AI_GUARDRAILS + MODEL_GUIDANCE
+    [
+        ("MODEL_GUIDANCE", "model_comparison", True),        # Slot 1 (09:30 AM PKT) — IMAGE #1 (3-col table)
+        ("AI_GUARDRAILS", "text_only", False),               # Slot 2 (02:30 PM PKT) — TEXT POST
+        ("AI_GUARDRAILS", "portrait_brief", False),          # Slot 3 (07:30 PM PKT) — IMAGE #2
+    ],
+    # Day 2: 2x AI_GUARDRAILS + BUILD_FOR_BUSINESS
+    [
+        ("BUILD_FOR_BUSINESS", "saas_framework", False),     # Slot 1 (09:30 AM PKT) — IMAGE #1
+        ("AI_GUARDRAILS", "text_only", True),                # Slot 2 (02:30 PM PKT) — TEXT POST
+        ("AI_GUARDRAILS", "portrait_brief", False),          # Slot 3 (07:30 PM PKT) — IMAGE #2
+    ],
+    # Day 3: 1x AI_GUARDRAILS (comparison table) + AUTOMATION_GUIDE + PERSONAL_BRAND
+    [
+        ("AI_GUARDRAILS", "model_comparison", False),        # Slot 1 (09:30 AM PKT) — IMAGE #1 (3-col table)
+        ("AUTOMATION_GUIDE", "text_only", False),            # Slot 2 (02:30 PM PKT) — TEXT POST
+        ("PERSONAL_BRAND", "portrait_brief", False),         # Slot 3 (07:30 PM PKT) — IMAGE #2
+    ],
 ]
 
 MIN_SPACING_MINUTES = 120
@@ -125,7 +141,7 @@ def _pick_slot_spec(date_str: str, slot_index: int) -> Tuple[str, str, bool]:
         day_ord = dt.date.fromisoformat(date_str).toordinal()
     except ValueError:
         day_ord = 0
-    schedule = EVEN_DAY_SCHEDULE if day_ord % 2 == 0 else ODD_DAY_SCHEDULE
+    schedule = DAY_SCHEDULES[day_ord % len(DAY_SCHEDULES)]
     return schedule[slot_index % len(schedule)]
 
 
@@ -299,12 +315,12 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
     day_dir = LINKEDIN_DOCS_DIR / date_str
     day_dir.mkdir(parents=True, exist_ok=True)
 
-    # Mirror the real daily mix in dry-run: 2 image cards + 1 text-only post (plus 4th slot shows comparison table)
+    # Mirror the real daily mix in dry-run: AI_GUARDRAILS majority + images & text-only
     dry_run_plan = (
-        ("BUILD_FOR_BUSINESS", "saas_framework"),
-        ("AUTOMATION_GUIDE", "text_only"),
-        ("CONSULTING_POSITIONING", "portrait_brief"),
-        ("MODEL_GUIDANCE", "model_comparison"),
+        ("AI_GUARDRAILS", "saas_framework"),
+        ("AI_GUARDRAILS", "text_only"),
+        ("AI_GUARDRAILS", "portrait_brief"),
+        ("AI_GUARDRAILS", "model_comparison"),
     )
     items_out: List[dict] = []
 
