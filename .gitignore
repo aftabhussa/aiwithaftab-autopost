@@ -5,3 +5,7 @@ __pycache__/
 *.log
 .DS_Store
 Thumbs.db
+client_secret*.json
+youtube_token*.json
+state/youtube_oauth_secrets.local.txt
+docs/youtube/*/*.mp4

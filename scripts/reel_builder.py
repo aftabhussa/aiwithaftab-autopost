@@ -893,6 +893,184 @@ def _draw_bottom_eq_and_dots(
     d.rectangle((0, HEIGHT - 12, WIDTH, HEIGHT), fill=YELLOW if is_dark else ROYAL)
 
 
+# ==============================================================================
+# YOUTUBE SHORTS STUDIO AVATAR PRESENTER (Animated Cutout OR Lip-Sync Video!)
+# ==============================================================================
+AVATAR_DISC_SIZE = 196
+
+
+class _AvatarVideoStreamer:
+    """Memory-safe FFmpeg sequential reader for optional lip-synced avatar MP4 clips."""
+
+    def __init__(self, video_path: pathlib.Path, size: int = AVATAR_DISC_SIZE) -> None:
+        self.video_path = video_path
+        self.size = size
+        self.frame_bytes = size * size * 3
+        self.proc: Optional[subprocess.Popen] = None
+        self.last_idx = -1
+        self.last_img: Optional[Image.Image] = None
+        self._mask = Image.new("L", (size, size), 0)
+        ImageDraw.Draw(self._mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+        self._open_pipe()
+
+    def _open_pipe(self) -> None:
+        self.close()
+        vf = (
+            f"fps={FPS},"
+            f"scale={self.size}:{self.size}:force_original_aspect_ratio=increase,"
+            f"crop={self.size}:{self.size}"
+        )
+        cmd = [
+            "ffmpeg", "-v", "error", "-stream_loop", "-1", "-i", str(self.video_path),
+            "-vf", vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+        ]
+        self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+
+    def get_frame(self, target_idx: int) -> Optional[Image.Image]:
+        if self.proc is None or self.proc.stdout is None:
+            return self.last_img
+        if target_idx <= self.last_idx and self.last_img is not None:
+            return self.last_img
+        # Advance sequentially (handles transition lookahead gracefully with <1 MB RAM)
+        steps = min(60, target_idx - self.last_idx)
+        raw = None
+        for _ in range(steps):
+            chunk = self.proc.stdout.read(self.frame_bytes)
+            if len(chunk) < self.frame_bytes:
+                break
+            raw = chunk
+            self.last_idx += 1
+        if raw is not None:
+            rgb = Image.frombytes("RGB", (self.size, self.size), raw)
+            rgba = rgb.convert("RGBA")
+            rgba.putalpha(self._mask)
+            self.last_img = rgba
+        return self.last_img
+
+    def close(self) -> None:
+        if self.proc is not None:
+            try:
+                if self.proc.stdout:
+                    self.proc.stdout.close()
+                self.proc.terminate()
+                self.proc.wait(timeout=2)
+            except Exception:
+                pass
+            self.proc = None
+
+
+def _build_circular_avatar(size: int = AVATAR_DISC_SIZE) -> Image.Image:
+    """Create a crisp circular head-and-shoulders studio avatar cutout of Aftab Hussain."""
+    disc = Image.new("RGBA", (size, size), (*BG_DARK, 255))
+    # Subtle studio radial tint behind portrait
+    d = ImageDraw.Draw(disc)
+    d.ellipse((0, 0, size - 1, size - 1), fill=(15, 29, 52, 255))
+    glow = _make_soft_orb(int(size * 1.15), (*BLUE, 95))
+    disc.alpha_composite(glow, ((size - glow.width) // 2, int(size * 0.05)))
+
+    src_path = CUTOUT_PATH if CUTOUT_PATH.exists() else PORTRAIT_PATH
+    if src_path.exists():
+        src = Image.open(src_path).convert("RGBA")
+        # Crop upper head-and-shoulders tightly so Aftab reads clearly even at 196px
+        cw = src.width
+        ch = min(src.height, int(src.width * 0.96))
+        crop = src.crop((0, 0, cw, ch)).resize((int(size * 1.04), int(size * 1.00)), Image.Resampling.LANCZOS)
+        disc.alpha_composite(crop, ((size - crop.width) // 2, int(size * 0.06)))
+
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).ellipse((0, 0, size - 1, size - 1), fill=255)
+    disc.putalpha(mask)
+    return disc
+
+
+def _draw_avatar_presenter_bar(
+    frame: Image.Image,
+    avatar_img: Image.Image,
+    scene_idx: int,
+    n_scenes: int,
+    amp: float,
+    global_t: float,
+    is_dark: bool,
+    handle: str,
+) -> None:
+    """YouTube Shorts-safe bottom-left animated Studio Avatar Presenter bar (keeps right buttons clear!)."""
+    # Center-left placement keeps x > 920 completely clear of YouTube Like/Comment/Share buttons
+    # and keeps y > 1690 completely clear of YouTube bottom title/handle overlay!
+    cx, cy = 158, 1528
+    base_sz = AVATAR_DISC_SIZE
+    # Alive breathing + subtle speaking bounce synced to voiceover RMS
+    scale = 1.0 + 0.022 * amp + 0.008 * math.sin(global_t * 2.5)
+    bob_y = int(-3.5 * amp + 1.5 * math.sin(global_t * 2.2))
+
+    # Nameplate card extending cleanly from avatar right edge to x=900 (clear of YT right buttons!)
+    plate_x1, plate_y1, plate_x2, plate_y2 = 228, 1466, 900, 1590
+    _paste_rounded_box(
+        frame,
+        (plate_x1, plate_y1, plate_x2, plate_y2),
+        radius=34,
+        fill=(10, 16, 28, 242) if is_dark else (255, 255, 255, 246),
+        outline=(*(CYAN if is_dark else ROYAL), int(155 + 85 * amp)),
+        width=3,
+        shadow_alpha=95 if is_dark else 26,
+    )
+    d = ImageDraw.Draw(frame)
+
+    # Speaking dot + name + handle inside nameplate (clear of pulsing outer ring!)
+    dot_col = (249, 223, 80) if amp > 0.25 else (16, 185, 129)
+    d.ellipse((298, 1495, 314, 1511), fill=dot_col)
+    d.text((326, 1485), "AFTAB HUSSAIN", font=_archivo(30), fill=WHITE if is_dark else NAVY)
+    d.text((298, 1528), f"HOST · {handle.upper()}", font=_mono(20, bold=True), fill=CYAN if is_dark else ROYAL)
+
+    # Integrated live voice-reactive equalizer on the right side of the nameplate
+    n_bars = 10
+    bar_w, gap = 9, 8
+    eq_x0 = 700
+    eq_cy = 1528
+    for i in range(n_bars):
+        cw = 1.0 - abs((i - (n_bars - 1) / 2.0) / ((n_bars - 1) / 2.0)) * 0.45
+        shimmer = 0.50 + 0.50 * math.sin(global_t * 15.0 + i * 0.85)
+        bh = int(12 + (amp * 54 * cw * shimmer))
+        col = YELLOW if (is_dark and i % 3 == 0) else (CYAN if is_dark else (ROYAL if i % 2 == 0 else BLUE))
+        bx = eq_x0 + i * (bar_w + gap)
+        d.rounded_rectangle((bx, eq_cy - bh // 2, bx + bar_w, eq_cy + bh // 2), radius=5, fill=col)
+
+    # Outer speaking pulse ring behind avatar
+    pulse_pad = int(10 + amp * 16)
+    ring_col = (*YELLOW, int(110 + 135 * amp)) if is_dark else (*ROYAL, int(95 + 135 * amp))
+    ring_box = (cx - base_sz // 2 - pulse_pad, cy + bob_y - base_sz // 2 - pulse_pad,
+                cx + base_sz // 2 + pulse_pad, cy + bob_y + base_sz // 2 + pulse_pad)
+    patch_sz = ring_box[2] - ring_box[0] + 8
+    r_patch = Image.new("RGBA", (patch_sz, patch_sz), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(r_patch)
+    rd.ellipse((4, 4, patch_sz - 4, patch_sz - 4), outline=ring_col, width=max(3, int(3 + amp * 4)))
+    frame.alpha_composite(r_patch, (ring_box[0] - 4, ring_box[1] - 4))
+
+    # Crisp circular avatar disc
+    draw_sz = max(64, int(round(base_sz * scale)))
+    av = avatar_img.resize((draw_sz, draw_sz), Image.Resampling.BILINEAR) if draw_sz != avatar_img.width else avatar_img
+    frame.alpha_composite(av, (cx - draw_sz // 2, cy + bob_y - draw_sz // 2))
+
+    # Crisp inner rim border
+    d = ImageDraw.Draw(frame)
+    rim_r = draw_sz // 2
+    d.ellipse(
+        (cx - rim_r, cy + bob_y - rim_r, cx + rim_r, cy + bob_y + rim_r),
+        outline=YELLOW if (is_dark and amp > 0.35) else (CYAN if is_dark else ROYAL),
+        width=5,
+    )
+
+    # Progress indicator dots safely above YouTube bottom title overlay
+    dot_gap = 28
+    dx0 = WIDTH // 2 - ((n_scenes - 1) * dot_gap) // 2
+    dy = 1664
+    for di in range(n_scenes):
+        if di == scene_idx:
+            d.rounded_rectangle((dx0 + di * dot_gap - 16, dy - 6, dx0 + di * dot_gap + 16, dy + 6), radius=6, fill=YELLOW if is_dark else ROYAL)
+        else:
+            d.ellipse((dx0 + di * dot_gap - 5, dy - 5, dx0 + di * dot_gap + 5, dy + 5), fill=(71, 85, 105) if is_dark else (203, 213, 225))
+    d.rectangle((0, HEIGHT - 12, WIDTH, HEIGHT), fill=YELLOW if is_dark else ROYAL)
+
+
 def _make_soft_orb(diameter: int, rgba: Tuple[int, int, int, int]) -> Image.Image:
     """Precompute a soft blurred glow sprite once (50x faster than per-frame blur!)."""
     small = max(32, diameter // 6)
@@ -1031,18 +1209,27 @@ def _assign_scene_visuals(scenes: List[dict], topic: str) -> List[str]:
 # ==============================================================================
 # 6 DYNAMIC MOTION-GRAPHICS SCENE RENDERERS
 # ==============================================================================
-def _render_intro(frame: Image.Image, scene: dict, local_t: float, portrait_img: Image.Image, intro_halos: Optional[Tuple[Image.Image, Image.Image]] = None) -> None:
+def _render_intro(
+    frame: Image.Image,
+    scene: dict,
+    local_t: float,
+    portrait_img: Image.Image,
+    intro_halos: Optional[Tuple[Image.Image, Image.Image]] = None,
+    amp: float = 0.0,
+    avatar_presenter: bool = False,
+) -> None:
     ease = _ease_out_cubic(local_t / 0.42)
     rise_y = int((1.0 - ease) * 52)
 
-    # Precomputed subtle cyan + warm gold rim glow behind cutout
+    # Precomputed subtle cyan + warm gold rim glow behind cutout (reacts to voice in avatar mode!)
     if intro_halos is not None:
         h_cyan, h_gold = intro_halos
-        frame.alpha_composite(h_cyan, (100, 140))
-        frame.alpha_composite(h_gold, (380, 160))
+        sway = int(amp * 14) if avatar_presenter else 0
+        frame.alpha_composite(h_cyan, (100 - sway, 140))
+        frame.alpha_composite(h_gold, (380 + sway, 160))
 
-    # Subtle scale settle on portrait
-    p_scale = 1.0 + (1.0 - ease) * 0.04
+    # Subtle scale settle + live speaking micro-zoom when presenter mode is active
+    p_scale = 1.0 + (1.0 - ease) * 0.04 + (0.018 * amp if avatar_presenter else 0.0)
     if p_scale > 1.003:
         pw, ph = int(portrait_img.width * p_scale), int(portrait_img.height * p_scale)
         p_draw = portrait_img.resize((pw, ph), Image.Resampling.BILINEAR)
@@ -1096,7 +1283,7 @@ def _render_intro(frame: Image.Image, scene: dict, local_t: float, portrait_img:
         d.text((bx0 + (bw - tw) // 2, by0 + (88 - th) // 2 - 2), btxt, font=f_b, fill=WHITE)
 
 
-def _render_flow_diagram(frame: Image.Image, scene: dict, local_t: float, is_dark: bool) -> None:
+def _render_flow_diagram(frame: Image.Image, scene: dict, local_t: float, is_dark: bool, bottom_limit: int = 1520) -> None:
     label = str(scene.get("label", "WORKFLOW")).upper()[:22]
     heading = str(scene.get("heading", "Automated Flow")).strip()
     d = ImageDraw.Draw(frame)
@@ -1127,8 +1314,8 @@ def _render_flow_diagram(frame: Image.Image, scene: dict, local_t: float, is_dar
 
     n = len(nodes)
     start_y = max(content_y + 28, 520)
-    avail_h = 1520 - start_y
-    gap = 78 if n <= 3 else 58
+    avail_h = bottom_limit - start_y
+    gap = 64 if (n <= 3 and bottom_limit < 1460) else (78 if n <= 3 else 58)
     node_h = min(186, (avail_h - gap * (n - 1)) // n)
     accent_seq = [CYAN if is_dark else ROYAL, YELLOW if is_dark else BLUE, EMERALD, GOLD]
 
@@ -1295,7 +1482,7 @@ def _render_bar_chart(frame: Image.Image, scene: dict, local_t: float, is_dark: 
     d.text((cx1 + 24, cy2 + 22), foot, font=_mono(21, bold=False), fill=MUTED if is_dark else SLATE)
 
 
-def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark: bool) -> None:
+def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark: bool, avatar_presenter: bool = False) -> None:
     label = str(scene.get("label", "GROWTH CURVE")).upper()[:22]
     heading = str(scene.get("heading", "Compounding Impact")).strip()
     d = ImageDraw.Draw(frame)
@@ -1314,7 +1501,7 @@ def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark:
 
     cx1, cx2 = 66, WIDTH - 86
     cy1 = max(content_y + 24, 520)
-    cy2 = 1230
+    cy2 = 1135 if avatar_presenter else 1230
     _paste_rounded_box(
         frame, (cx1, cy1, cx2, cy2), radius=28,
         fill=(*(SURFACE_CARD_DARK if is_dark else SURFACE_CARD_LIGHT), 248),
@@ -1396,21 +1583,26 @@ def _render_line_trend(frame: Image.Image, scene: dict, local_t: float, is_dark:
 
     # Concise supporting bullets below graph
     bullets = [str(b).strip() for b in scene.get("bullets", []) if str(b).strip()][:2]
-    by = cy2 + 76
+    by = cy2 + (58 if avatar_presenter else 76)
+    b_h = 84 if avatar_presenter else 108
+    b_step = 98 if avatar_presenter else 126
     for i, btxt in enumerate(bullets):
         e = _ease_out_cubic((local_t - (0.35 + i * 0.2)) / 0.32)
         if e <= 0.02:
             continue
         _paste_rounded_box(
-            frame, (66, by, WIDTH - 86, by + 108), radius=18,
+            frame, (66, by, WIDTH - 86, by + b_h), radius=18,
             fill=(*(SURFACE_CARD_DARK if is_dark else SURFACE_CARD_LIGHT), 244),
             outline=(*(CYAN if is_dark else ROYAL), 140), width=2,
         )
         d = ImageDraw.Draw(frame)
-        f_bt = _inter(31, "Bold")
-        for li, ln in enumerate(_wrap(d, btxt, f_bt, WIDTH - 230)[:2]):
-            d.text((98, by + 22 + li * 37), ln, font=f_bt, fill=WHITE if is_dark else NAVY)
-        by += 126
+        f_bt = _inter(28 if avatar_presenter else 31, "Bold")
+        wlines = _wrap(d, btxt, f_bt, WIDTH - 230)[:2]
+        line_h = 32 if avatar_presenter else 37
+        ty0 = by + (b_h - len(wlines) * line_h) // 2 - 2
+        for li, ln in enumerate(wlines):
+            d.text((98, ty0 + li * line_h), ln, font=f_bt, fill=WHITE if is_dark else NAVY)
+        by += b_step
 
 
 def _render_comparison(frame: Image.Image, scene: dict, local_t: float, is_dark: bool) -> None:
@@ -1557,7 +1749,16 @@ def _render_checklist(frame: Image.Image, scene: dict, local_t: float, is_dark: 
         cy += card_h + gap
 
 
-def _render_outro(frame: Image.Image, scene: dict, local_t: float, logo_img: Image.Image, handle: str, outro_halo: Optional[Image.Image] = None) -> None:
+def _render_outro(
+    frame: Image.Image,
+    scene: dict,
+    local_t: float,
+    logo_img: Image.Image,
+    handle: str,
+    outro_halo: Optional[Image.Image] = None,
+    cta_verb: str = "FOLLOW",
+    avatar_img: Optional[Image.Image] = None,
+) -> None:
     ease = _ease_out_back(local_t / 0.44, overshoot=1.20)
     sc = max(0.25, min(1.06, ease))
     lsz = int(logo_img.width * sc)
@@ -1565,9 +1766,20 @@ def _render_outro(frame: Image.Image, scene: dict, local_t: float, logo_img: Ima
     # Precomputed glowing ring behind logo
     if outro_halo is not None:
         frame.alpha_composite(outro_halo, (WIDTH // 2 - outro_halo.width // 2, 470 - outro_halo.height // 2))
-    frame.alpha_composite(lg, ((WIDTH - lsz) // 2, 470 - lsz // 2))
+    if avatar_img is not None:
+        # Pair circular presenter avatar cleanly with channel logo badge
+        frame.alpha_composite(lg, (WIDTH // 2 - lsz - 18, 470 - lsz // 2))
+        av_sz = max(60, int(lsz * 0.94))
+        av = avatar_img.resize((av_sz, av_sz), Image.Resampling.BILINEAR)
+        ax, ay = WIDTH // 2 + 18, 470 - av_sz // 2
+        frame.alpha_composite(av, (ax, ay))
+        ImageDraw.Draw(frame).ellipse((ax, ay, ax + av_sz, ay + av_sz), outline=YELLOW, width=5)
+    else:
+        frame.alpha_composite(lg, ((WIDTH - lsz) // 2, 470 - lsz // 2))
 
-    heading = str(scene.get("heading", "Follow for Daily AI Guides")).strip()
+    heading = str(scene.get("heading", f"{cta_verb.title()} for Daily AI Guides")).strip()
+    if cta_verb.upper() == "SUBSCRIBE" and heading.lower().startswith("follow "):
+        heading = "Subscribe " + heading[7:]
     hy = _draw_kinetic_heading(
         frame, 70, 640, heading, "AI", WIDTH - 140, local_t, is_dark=True, centered=True,
     )
@@ -1576,13 +1788,13 @@ def _render_outro(frame: Image.Image, scene: dict, local_t: float, logo_img: Ima
     sw, _ = _text_size(d, sub, _mono(25, bold=True))
     d.text((WIDTH // 2 - sw // 2, hy + 18), sub, font=_mono(25, bold=True), fill=RIM_GOLD)
 
-    # Pulsing follow CTA pill
+    # Pulsing follow/subscribe CTA pill
     pulse = 1.0 + 0.028 * math.sin(local_t * 6.0)
-    bw, bh = int(700 * pulse), int(120 * pulse)
+    bw, bh = int(760 * pulse), int(120 * pulse)
     bx0, by0 = (WIDTH - bw) // 2, 1020 - (bh - 120) // 2
     d.rounded_rectangle((bx0, by0, bx0 + bw, by0 + bh), radius=bh // 2, fill=ROYAL, outline=YELLOW, width=5)
-    bt = f"FOLLOW {handle.upper()}"
-    fb = _archivo(44)
+    bt = f"{cta_verb.upper()} {handle.upper()}"
+    fb = _fit(d, bt, "ArchivoBlack-Regular.ttf", 44, 28, bw - 60)
     tw, th = _text_size(d, bt, fb)
     d.text((WIDTH // 2 - tw // 2, by0 + (bh - th) // 2 - 3), bt, font=fb, fill=WHITE)
 
@@ -1610,6 +1822,9 @@ def _render_scene_frame(
     logo_img: Image.Image,
     handle: str,
     sprites: Optional[Dict[str, object]] = None,
+    avatar_presenter: bool = False,
+    avatar_img: Optional[Image.Image] = None,
+    cta_verb: str = "FOLLOW",
 ) -> Image.Image:
     is_dark = visual in ("intro", "outro") or (scene_idx % 2 == 0)
     frame = (bg_dark if is_dark else bg_light).copy()
@@ -1625,21 +1840,33 @@ def _render_scene_frame(
     _draw_top_hud(frame, topic, handle, global_t / max(0.1, total_dur), is_dark)
 
     if visual == "intro":
-        _render_intro(frame, scene, local_t, portrait_img, intro_halos=sprites["intro_halos"] if sprites else None)
+        _render_intro(
+            frame, scene, local_t, portrait_img,
+            intro_halos=sprites["intro_halos"] if sprites else None,
+            amp=amp, avatar_presenter=avatar_presenter,
+        )
     elif visual == "outro":
-        _render_outro(frame, scene, local_t, logo_img, handle, outro_halo=sprites["outro_halo"] if sprites else None)
+        _render_outro(
+            frame, scene, local_t, logo_img, handle,
+            outro_halo=sprites["outro_halo"] if sprites else None,
+            cta_verb=cta_verb,
+            avatar_img=avatar_img if avatar_presenter else None,
+        )
     elif visual == "flow_diagram":
-        _render_flow_diagram(frame, scene, local_t, is_dark)
+        _render_flow_diagram(frame, scene, local_t, is_dark, bottom_limit=1400 if avatar_presenter else 1520)
     elif visual == "bar_chart":
         _render_bar_chart(frame, scene, local_t, is_dark)
     elif visual == "line_trend":
-        _render_line_trend(frame, scene, local_t, is_dark)
+        _render_line_trend(frame, scene, local_t, is_dark, avatar_presenter=avatar_presenter)
     elif visual == "comparison":
         _render_comparison(frame, scene, local_t, is_dark)
     else:
         _render_checklist(frame, scene, local_t, is_dark)
 
-    _draw_bottom_eq_and_dots(frame, scene_idx, len(script.get("scenes", [])), amp, global_t, is_dark)
+    if avatar_presenter and avatar_img is not None and visual not in ("intro", "outro"):
+        _draw_avatar_presenter_bar(frame, avatar_img, scene_idx, len(script.get("scenes", [])), amp, global_t, is_dark, handle)
+    else:
+        _draw_bottom_eq_and_dots(frame, scene_idx, len(script.get("scenes", [])), amp, global_t, is_dark)
     return frame
 
 
@@ -1746,14 +1973,18 @@ def render_urdu_reel_mp4(
     handle: str = "@aiwithaftab",
     voice: str = DEFAULT_URDU_VOICE,
     voice_audio_path: Optional[pathlib.Path] = None,
+    avatar_presenter: bool = False,
+    avatar_video_path: Optional[pathlib.Path] = None,
+    cta_verb: str = "FOLLOW",
 ) -> Tuple[pathlib.Path, float]:
-    """Build a professionally edited 30-50s Urdu motion-graphics Reel MP4 (1080x1920 @ 25fps)."""
+    """Build a professionally edited 30-50s Urdu motion-graphics Reel/Short MP4 (1080x1920 @ 25fps)."""
     scenes = script.get("scenes", [])
     if len(scenes) < 3:
         raise ValueError("Reel script must contain at least 3 scenes.")
 
     scene_visuals = _assign_scene_visuals(scenes, str(script.get("topic", "")))
     tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="aiwithaftab_reel_"))
+    avatar_streamer: Optional[_AvatarVideoStreamer] = None
     try:
         raw_voice: Optional[pathlib.Path] = None
         raw_timings: List[Tuple[float, float]] = []
@@ -1789,6 +2020,14 @@ def render_urdu_reel_mp4(
         bg_dark, bg_light = _build_base_backgrounds()
         portrait_img = _faded_cutout(target_h=650, side_fade_ratio=0.22, bottom_start_ratio=0.60)
         logo_img = _clean_logo_badge(230)
+        avatar_static: Optional[Image.Image] = None
+        if avatar_presenter:
+            avatar_static = _build_circular_avatar(AVATAR_DISC_SIZE)
+            if avatar_video_path is not None and pathlib.Path(avatar_video_path).exists():
+                avatar_streamer = _AvatarVideoStreamer(pathlib.Path(avatar_video_path), size=AVATAR_DISC_SIZE)
+                print(f"[reel_avatar] Using lip-synced avatar video: {pathlib.Path(avatar_video_path).name}")
+            else:
+                print("[reel_avatar] Using animated studio cutout presenter (Aftab Hussain)")
         sprites: Dict[str, object] = {
             "orb_dark": _make_soft_orb(680, (*CYAN, 26)),
             "orb_light": _make_soft_orb(680, (*BLUE, 18)),
@@ -1823,6 +2062,11 @@ def render_urdu_reel_mp4(
             for fidx in range(total_frames):
                 gt = fidx / FPS
                 amp = float(rms_env[fidx])
+                cur_avatar = avatar_static
+                if avatar_streamer is not None:
+                    live_av = avatar_streamer.get_frame(fidx)
+                    if live_av is not None:
+                        cur_avatar = live_av
                 s_idx = len(timings) - 1
                 for i, (st, en) in enumerate(timings):
                     if st <= gt < en:
@@ -1833,7 +2077,11 @@ def render_urdu_reel_mp4(
                 cur_img = _render_scene_frame(
                     s_idx, max(0.0, gt - st), gt, total_dur, amp,
                     scenes[s_idx], scene_visuals[s_idx], script,
-                    bg_dark, bg_light, portrait_img, logo_img, handle, sprites=sprites,
+                    bg_dark, bg_light, portrait_img, logo_img, handle,
+                    sprites=sprites,
+                    avatar_presenter=avatar_presenter,
+                    avatar_img=cur_avatar,
+                    cta_verb=cta_verb,
                 )
 
                 # Smooth overlapping transitions at scene boundaries!
@@ -1842,7 +2090,11 @@ def render_urdu_reel_mp4(
                     prev_img = _render_scene_frame(
                         s_idx - 1, max(0.0, gt - prev_st), gt, total_dur, amp,
                         scenes[s_idx - 1], scene_visuals[s_idx - 1], script,
-                        bg_dark, bg_light, portrait_img, logo_img, handle, sprites=sprites,
+                        bg_dark, bg_light, portrait_img, logo_img, handle,
+                        sprites=sprites,
+                        avatar_presenter=avatar_presenter,
+                        avatar_img=cur_avatar,
+                        cta_verb=cta_verb,
                     )
                     tp = 0.5 + (gt - st) / TRANS_DUR
                     cur_img = _apply_transition(prev_img, cur_img, tp, s_idx - 1)
@@ -1851,7 +2103,11 @@ def render_urdu_reel_mp4(
                     next_img = _render_scene_frame(
                         s_idx + 1, max(0.0, gt - next_st), gt, total_dur, amp,
                         scenes[s_idx + 1], scene_visuals[s_idx + 1], script,
-                        bg_dark, bg_light, portrait_img, logo_img, handle, sprites=sprites,
+                        bg_dark, bg_light, portrait_img, logo_img, handle,
+                        sprites=sprites,
+                        avatar_presenter=avatar_presenter,
+                        avatar_img=cur_avatar,
+                        cta_verb=cta_verb,
                     )
                     tp = (half_trans - (en - gt)) / TRANS_DUR
                     cur_img = _apply_transition(cur_img, next_img, tp, s_idx)
@@ -1878,4 +2134,6 @@ def render_urdu_reel_mp4(
         print(f"[reel_builder] Rendered pro Reel: {output_mp4.name} ({final_dur:.2f}s, visuals={scene_visuals})")
         return output_mp4, final_dur
     finally:
+        if avatar_streamer is not None:
+            avatar_streamer.close()
         shutil.rmtree(tmp_dir, ignore_errors=True)

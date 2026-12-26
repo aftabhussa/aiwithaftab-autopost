@@ -1,0 +1,111 @@
+name: Daily YouTube Shorts Autopost (2 Shorts/Day - Free)
+
+on:
+  # 2 prime daily YouTube Shorts slots (Asia/Karachi UTC+5):
+  #   09:33 UTC ≈ 02:33 PM PKT (Slot 1: AI News Short)
+  #   14:33 UTC ≈ 07:33 PM PKT (Slot 2: Practical AI Guide Short)
+  # Offset off :00/:30 reduces GitHub Actions queue drops/delays.
+  schedule:
+    - cron: "33 9,14 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run = render preview Short artifact only, live = upload 1 Short to YouTube (Unlisted by default)"
+        required: true
+        default: "dry-run"
+        type: choice
+        options:
+          - dry-run
+          - live
+      slot:
+        description: "1 = AI News Short, 2 = Practical AI Guide Short"
+        required: false
+        default: "1"
+        type: choice
+        options:
+          - "1"
+          - "2"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiwithaftab-youtube-autopost
+  cancel-in-progress: false
+
+jobs:
+  youtube_shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Dry-run render sample YouTube Short (no upload)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+          YOUTUBE_PRIVACY_STATUS: ${{ vars.YOUTUBE_PRIVACY_STATUS || 'unlisted' }}
+        run: python scripts/youtube_autopost.py --dry-run --slot "${{ inputs.slot || '1' }}"
+
+      - name: Upload dry-run preview Short as workflow artifact
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-short-preview
+          path: docs/youtube/**/*.mp4
+          retention-days: 7
+
+      - name: Render & upload next YouTube Short
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_PRIVACY_STATUS: ${{ vars.YOUTUBE_PRIVACY_STATUS || 'unlisted' }}
+          YOUTUBE_MAX_PER_DAY: "2"
+          YOUTUBE_MIN_GAP_MINUTES: "180"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            python scripts/youtube_autopost.py --publish-next --slot "${{ inputs.slot || '1' }}" --force
+          else
+            python scripts/youtube_autopost.py --publish-next
+          fi
+
+      - name: Commit updated YouTube history & dashboard (no MP4 binaries in git)
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.mode == 'live') }}
+        run: |
+          git config user.name "aiwithaftab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if [ -f state/youtube_history.json ]; then
+            git add state/youtube_history.json
+          fi
+          if [ -f docs/youtube/index.html ]; then
+            git add docs/youtube/index.html
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(youtube): update YouTube Shorts autopost history"
+            git pull --rebase origin main || true
+            git push
+          fi
