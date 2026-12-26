@@ -407,6 +407,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T17:01:54.979704+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 11,
+      "id": "reel_2026-12-26_11_ai_automation",
+      "pillar": "AI_AUTOMATION",
+      "layout": "reel",
+      "style": "reel_urdu_tip",
+      "fb_mode": "video",
+      "news_url": "",
+      "title": "SMART STUDY AUTOMATION",
+      "highlight": "TURN PDFS INTO ACTIVE QUIZZES",
+      "rel_image": "posts/2026-12-26/slot_11_reel_2026-12-26_11_ai_automation.mp4",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_11_reel_2026-12-26_11_ai_automation.mp4",
+      "full_caption": "Pehle lambay notes aur PDF parhna aik bara masla hota tha, lekin ab artificial intelligence ki madad se hum apni learning ko automate kar saktay hain. Aap lambay lectures, books aur research papers ko kuch seconds mein summaries, flashcards aur active-recall quizzes mein convert kar saktay hain. Is se na sirf waqt bachta hai balkay concepts bhi behtar tareeqay se yaad rehtay hain. Aaj kal kon sa naya topic ya subject parh rahay hain aap?\n\n#AIAutomation #NoCode #AIwithAftab #WorkflowAutomation #AIAgents #AutomationSkills #BuildWithAI #TechCareers #UrduAI #AIReels #TechUrdu",
+      "results": {
+        "facebook": "1143856518685029",
+        "instagram": "18114788774309828"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T18:04:19.798218+05:00"
     }
   ],
   "bank_cursor": 5,
