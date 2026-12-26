@@ -319,9 +319,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T13:08:28.386516+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 7,
+      "id": "auto_01",
+      "pillar": "AI_AUTOMATION",
+      "layout": "stat_tip",
+      "style": "split_editorial",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "EVERY AUTOMATION",
+      "highlight": "HAS 3 PARTS",
+      "rel_image": "posts/2026-12-26/slot_07_auto_01.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_07_auto_01.jpg",
+      "full_caption": "Stop feeling intimidated by automation diagrams. Every single workflow — simple or advanced — is just 3 blocks: ⚙️\n\n1. Trigger (when should it run?)\n2. Process (what logic or AI step happens?)\n3. Action (where should the result go?)\n\nDesign on paper in 3 boxes before opening any tool. Save this! 🚀\n\n#AIAutomation #NoCode #AIwithAftab #WorkflowAutomation #AIAgents #AutomationSkills #BuildWithAI #TechCareers",
+      "results": {
+        "facebook": "558140044038859_122203612358694385",
+        "instagram": "18116848208128378"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T14:01:55.173276+05:00"
     }
   ],
-  "bank_cursor": 3,
+  "bank_cursor": 4,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
