@@ -67,7 +67,7 @@ Every post — whether generated live by Gemini/Groq or pulled from `scripts/lin
    - `"game-changer"`, `"game changer"`, `"revolutionize"`, `"revolutionary"`, `"unlock the power"`, `"delve"`, `"in today's fast-paced world"`, `"unleash"`, `"skyrocket"`, `"let's dive in"`, `"ever-evolving landscape"`, `"tapestry"`, `"beacon"`, `"supercharge"`, `"magic bullet"`, `"secret hack"`.
 2. **Zero Fabricated Proof:** Prompts and validators forbid fake revenue claims, invented client counts, unverified ROI percentages, or fabricated testimonials. Example patterns like `"made $100k"` or `"our client grew 10x"` are rejected.
 3. **Strict Count-Match Validation:** Any heading, subtitle, or opening hook that claims a number (e.g., `"3-step playbook"`, `"4 checks"`, `"5 rules"`) must exactly match the item count in the rendered card (`items`) and numbered list in the commentary.
-4. **LinkedIn `little` Text Safety:** `scripts/linkedin_publisher.py` escapes all 15 reserved LinkedIn `little` text characters (`\ | { } @ [ ] ( ) < > # * _ ~`) while converting trailing `#Hashtag` tags into native `{hashtag|#|Hashtag}` templates so posts are never silently truncated mid-sentence.
+4. **LinkedIn `little` Text Safety:** `scripts/linkedin_publisher.py` escapes all 15 reserved LinkedIn `little` text characters (`\ | { } @ [ ] ( ) < > # * _ ~`) inside body copy so posts are never silently truncated mid-sentence, while keeping trailing `#Hashtag` tags clean and unescaped so they render as clickable native LinkedIn hashtags (never `{hashtag|#|Tag}`).
 5. **No Raw Markdown Artifacts:** Strips or blocks `**bold**` syntax because LinkedIn renders raw asterisks.
 6. **Hashtag Restraint:** 3–5 relevant executive hashtags max, placed cleanly at the end.
 

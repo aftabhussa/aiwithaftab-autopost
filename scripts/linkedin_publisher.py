@@ -66,7 +66,8 @@ def escape_little_text(text: str) -> str:
 def format_commentary_for_api(body_text: str, hashtags_line: str = "") -> str:
     """
     Build LinkedIn-safe commentary using little-text escaping for body copy
-    and native {hashtag|#|Tag} templates for the trailing hashtag line.
+    and clean plain inline #Hashtag tokens (avoiding literal '{hashtag|#|...}'
+    rendering on LinkedIn's /rest/posts personal profile feed).
     """
     clean_body = str(body_text or "").strip()
     escaped_body = escape_little_text(clean_body)
@@ -75,7 +76,7 @@ def format_commentary_for_api(body_text: str, hashtags_line: str = "") -> str:
     for raw in str(hashtags_line or "").split():
         m = _HASHTAG_RE.match(raw.strip())
         if m:
-            tag_tokens.append(f"{{hashtag|#|{m.group(1)}}}")
+            tag_tokens.append(f"#{m.group(1)}")
         elif raw.strip():
             tag_tokens.append(escape_little_text(raw.strip()))
 
