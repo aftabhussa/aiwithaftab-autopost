@@ -1,18 +1,27 @@
 """
-Additional 4 distinct branded styles (1080x1350 sRGB JPEG) for @aiwithaftab:
-  - founder_portrait   : Royal-Blue & White authority card featuring Aftab's REAL headshot
-  - breaking_news_text : Clean editorial white-paper AI NEWS BRIEF card (paired with native FB text post)
-  - dark_grid_tech     : Obsidian #050507 grid + #F9DF50 highlighter-yellow + glowing terminal card
-  - split_editorial    : Warm cream paper-grid (#F7F6F2) + #D96B43 coral accent editorial card
+Distinct branded FB & IG renderers (1080x1080..1350 sRGB JPEG) for @aiwithaftab:
+  - founder_portrait   : Deep navy/obsidian authority card with Aftab's large transparent
+                         faded cutout (22% shoulder-side fade + cyan/gold rim glow + chest pill)
+  - breaking_news_text : Clean editorial white-paper AI NEWS BRIEF card with clean circular
+                         headshot on white background (paired with native FB text post)
+  - dark_grid_tech     : Canonical STYLE_GUIDE.md obsidian #050507 grid + cyan/gold cards
+  - split_editorial    : Warm cream paper-grid (#F7F6F2) + #D96B43 coral (NO photo)
+  - modern_guide       : Clean white/navy/blue SaaS guide card (NO photo / NO mascot)
+
+Layout & branding rules:
+  - Width 1080px, height auto-expands content-snug inside [1080, 1350] (Instagram 4:5..1:1 safe!)
+  - Tight balanced spacing: top 30px, sides 48px, bottom 24px, footer 66px, card gap 14px
+  - Zero eyebrow pills, zero slot counters, zero boxed footer slogans, zero Contra refs
+  - Official 1:1 circular logo avatar (#0A0E11 bg, #0E9EF8 ring) + "AI Agent, Automation & Consultant"
+  - Pure Pillow (zero numpy/cv2 required on GitHub Actions)
 """
 
 from __future__ import annotations
 
 import pathlib
-import random
 from typing import List, Tuple
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
@@ -21,29 +30,99 @@ LOGO_PATH = ASSETS_DIR / "ai_with_aftab_logo.png"
 PORTRAIT_PATH = ASSETS_DIR / "aftab_portrait.jpg"
 CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
 
-WIDTH, HEIGHT = 1080, 1350
+WIDTH = 1080
+MIN_HEIGHT = 1080
+MAX_HEIGHT = 1350  # Strict Instagram Graph API 4:5 aspect-ratio ceiling (0.8)
+PAD_TOP = 30
+PAD_RIGHT = 48
+PAD_BOTTOM = 24
+PAD_LEFT = 48
+CONTENT_W = WIDTH - PAD_LEFT - PAD_RIGHT
+FOOTER_H = 66
+CARD_GAP = 14
+
+# Canonical STYLE_GUIDE.md tokens
+BG_OBSIDIAN = (5, 5, 7)              # #050507
+SURFACE_CARD = (13, 20, 29)          # #0D141D
+SURFACE_CODE = (6, 9, 14)            # #06090E
+SURFACE_LOGO = (10, 14, 17)          # #0A0E11
+ACCENT_CYAN = (41, 197, 230)         # #29C5E6
+ACCENT_BLUE = (14, 158, 248)         # #0E9EF8
+ACCENT_COBALT = (27, 110, 194)       # #1B6EC2
+ACCENT_YELLOW = (249, 223, 80)       # #F9DF50
+ACCENT_GOLD = (229, 184, 42)         # #E5B82A
+RIM_CYAN = (56, 189, 248)            # #38BDF8
+RIM_GOLD = (250, 204, 21)            # #FACC15
+TEXT_WHITE = (255, 255, 255)
+TEXT_BODY = (203, 213, 225)
+TEXT_BRIGHT = (226, 232, 240)
+TEXT_MUTED = (148, 163, 184)
+BORDER_CYAN = (41, 197, 230, 87)     # rgba(41,197,230,0.34)
+BORDER_GOLD = (229, 184, 42, 255)    # #E5B82A
+DIVIDER_DARK = (255, 255, 255, 26)   # rgba(255,255,255,0.10)
+
+EXPERTISE_LABEL = "AI Agent, Automation & Consultant"
+ROLE_PILL_TEXT = "AI AGENT | AUTOMATION | CONSULTANT"
 
 
-def _font(name: str, size: int) -> ImageFont.FreeTypeFont:
+def _font(name: str, size: int, variation: str | None = None) -> ImageFont.FreeTypeFont:
     p = FONTS_DIR / name
     if p.exists():
-        return ImageFont.truetype(str(p), size=size)
-    for alt in ("Poppins-Bold.ttf", "BebasNeue-Regular.ttf", "JetBrainsMono-Bold.ttf"):
+        f = ImageFont.truetype(str(p), size=size)
+        if variation and hasattr(f, "set_variation_by_name"):
+            try:
+                f.set_variation_by_name(variation)
+            except Exception:
+                pass
+        return f
+    for alt in ("ArchivoBlack-Regular.ttf", "Poppins-Black.ttf", "Poppins-Bold.ttf", "JetBrainsMono-Bold.ttf"):
         ap = FONTS_DIR / alt
         if ap.exists():
             return ImageFont.truetype(str(ap), size=size)
     return ImageFont.load_default()  # type: ignore[return-value]
 
 
+def _inter(size: int, weight: str = "Medium") -> ImageFont.FreeTypeFont:
+    if (FONTS_DIR / "Inter.ttf").exists():
+        return _font("Inter.ttf", size, variation=weight)
+    return _font("Poppins-Bold.ttf", size)
+
+
+def _archivo(size: int) -> ImageFont.FreeTypeFont:
+    return _font("ArchivoBlack-Regular.ttf", size)
+
+
+def _mono(size: int, bold: bool = True) -> ImageFont.FreeTypeFont:
+    return _font("JetBrainsMono-Bold.ttf" if bold else "JetBrainsMono-Regular.ttf", size)
+
+
+def _scratch_draw() -> ImageDraw.ImageDraw:
+    return ImageDraw.Draw(Image.new("RGBA", (16, 16)))
+
+
+def _text_size(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont) -> Tuple[int, int]:
+    b = draw.textbbox((0, 0), text, font=font)
+    return b[2] - b[0], b[3] - b[1]
+
+
 def _fit(draw: ImageDraw.ImageDraw, text: str, font_name: str, start: int, minimum: int, max_w: int) -> ImageFont.FreeTypeFont:
     s = start
     while s >= minimum:
         f = _font(font_name, s)
-        b = draw.textbbox((0, 0), text, font=f)
-        if b[2] - b[0] <= max_w:
+        if _text_size(draw, text, f)[0] <= max_w:
             return f
-        s -= 3
+        s -= 2
     return _font(font_name, minimum)
+
+
+def _fit_factory(draw: ImageDraw.ImageDraw, text: str, factory, start: int, minimum: int, max_w: int) -> ImageFont.FreeTypeFont:
+    s = start
+    while s >= minimum:
+        f = factory(s)
+        if _text_size(draw, text, f)[0] <= max_w:
+            return f
+        s -= 2
+    return factory(minimum)
 
 
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_w: int) -> List[str]:
@@ -54,7 +133,7 @@ def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, ma
     cur = words[0]
     for w in words[1:]:
         cand = f"{cur} {w}"
-        if draw.textbbox((0, 0), cand, font=font)[2] <= max_w:
+        if _text_size(draw, cand, font)[0] <= max_w:
             cur = cand
         else:
             out.append(cur)
@@ -63,23 +142,133 @@ def _wrap(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, ma
     return out
 
 
-def _flatten_items(post: dict) -> List[str]:
-    out: List[str] = []
+def _normalize_items(post: dict) -> List[Tuple[str, str]]:
+    out: List[Tuple[str, str]] = []
     for raw in post.get("items", []):
         if isinstance(raw, (list, tuple)) and len(raw) >= 2:
-            out.append(f"{raw[0]}: {raw[1]}")
+            out.append((str(raw[0]).strip(), str(raw[1]).strip()))
         else:
-            out.append(str(raw))
+            s = str(raw).strip()
+            if ":" in s and len(s.split(":", 1)[0]) <= 24:
+                left, right = s.split(":", 1)
+                out.append((left.strip(), right.strip()))
+            else:
+                out.append(("", s))
     return out
 
 
-def _circular_portrait(size: int, border_col: Tuple[int, int, int] = (249, 223, 80), border_w: int = 8) -> Image.Image:
-    out = Image.new("RGBA", (size + border_w * 2, size + border_w * 2), (0, 0, 0, 0))
+def _save_jpg(canvas: Image.Image, output_path: pathlib.Path) -> pathlib.Path:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    canvas.convert("RGB").save(output_path, format="JPEG", quality=93, optimize=True, progressive=True)
+    return output_path
+
+
+def _radial_glow_layer(w: int, h: int, cx: float, cy: float, radius: float, rgba: Tuple[int, int, int, int]) -> Image.Image:
+    layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    r_inner = radius * 0.56
+    d.ellipse((cx - r_inner, cy - r_inner, cx + r_inner, cy + r_inner), fill=rgba)
+    return layer.filter(ImageFilter.GaussianBlur(radius=radius * 0.44))
+
+
+def _build_obsidian_canvas(height: int) -> Image.Image:
+    canvas = Image.new("RGBA", (WIDTH, height), (*BG_OBSIDIAN, 255))
+    g1 = _radial_glow_layer(WIDTH, height, WIDTH * 0.16, height * 0.12, WIDTH * 0.42, (*ACCENT_BLUE, 46))
+    g2 = _radial_glow_layer(WIDTH, height, WIDTH * 0.86, height * 0.88, WIDTH * 0.40, (*ACCENT_CYAN, 36))
+    g3 = _radial_glow_layer(WIDTH, height, WIDTH * 0.84, height * 0.16, WIDTH * 0.32, (*ACCENT_GOLD, 22))
+    canvas = Image.alpha_composite(canvas, g1)
+    canvas = Image.alpha_composite(canvas, g2)
+    canvas = Image.alpha_composite(canvas, g3)
+
+    grid = Image.new("RGBA", (WIDTH, height), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grid)
+    line_col = (255, 255, 255, 11)
+    for x in range(0, WIDTH, 64):
+        gd.line([(x, 0), (x, height)], fill=line_col, width=1)
+    for y in range(0, height, 64):
+        gd.line([(0, y), (WIDTH, y)], fill=line_col, width=1)
+    return Image.alpha_composite(canvas, grid)
+
+
+def _draw_glow_text(
+    canvas: Image.Image,
+    xy: Tuple[int, int],
+    text: str,
+    font: ImageFont.FreeTypeFont,
+    color: Tuple[int, int, int],
+    glow_rgba: Tuple[int, int, int, int] = (41, 197, 230, 72),
+) -> None:
+    glow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(glow).text(xy, text, font=font, fill=glow_rgba)
+    glow = glow.filter(ImageFilter.GaussianBlur(radius=12))
+    canvas.alpha_composite(glow)
+    ImageDraw.Draw(canvas).text(xy, text, font=font, fill=(*color, 255))
+
+
+def _make_card_with_shadow(
+    canvas: Image.Image,
+    box: Tuple[int, int, int, int],
+    radius: int = 16,
+    fill_rgb: Tuple[int, int, int] = SURFACE_CARD,
+    border_rgba: Tuple[int, int, int, int] = BORDER_CYAN,
+    border_w: int = 2,
+    shadow_rgba: Tuple[int, int, int, int] = (0, 0, 0, 96),
+) -> None:
+    x1, y1, x2, y2 = box
+    sh = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(sh).rounded_rectangle((x1, y1 + 6, x2, y2 + 6), radius=radius, fill=shadow_rgba)
+    sh = sh.filter(ImageFilter.GaussianBlur(radius=9))
+    canvas.alpha_composite(sh)
+
+    layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(layer).rounded_rectangle(
+        (x1, y1, x2, y2), radius=radius, fill=(*fill_rgb, 252), outline=border_rgba, width=border_w
+    )
+    canvas.alpha_composite(layer)
+
+
+def _make_gradient_chip(size: int, radius: int = 11, yellow: bool = False) -> Image.Image:
+    c1 = ACCENT_YELLOW if yellow else ACCENT_BLUE
+    c2 = ACCENT_GOLD if yellow else ACCENT_COBALT
+    grad = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grad)
+    for y in range(size):
+        t = y / max(size - 1, 1)
+        r = int(c1[0] * (1 - t) + c2[0] * t)
+        g = int(c1[1] * (1 - t) + c2[1] * t)
+        b = int(c1[2] * (1 - t) + c2[2] * t)
+        gd.line([(0, y), (size, y)], fill=(r, g, b, 255))
+    mask = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, size - 1, size - 1), radius=radius, fill=255)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.paste(grad, (0, 0), mask)
+    return out
+
+
+def _circular_logo_avatar(size: int = 44, ring_rgb: Tuple[int, int, int] = ACCENT_BLUE, ring_w: int = 2) -> Image.Image:
+    total = size + ring_w * 2
+    out = Image.new("RGBA", (total, total), (0, 0, 0, 0))
     od = ImageDraw.Draw(out)
-    od.ellipse((0, 0, size + border_w * 2 - 1, size + border_w * 2 - 1), fill=(*border_col, 255))
+    od.ellipse((0, 0, total - 1, total - 1), fill=(*ring_rgb, 255))
+    od.ellipse((ring_w, ring_w, total - ring_w - 1, total - ring_w - 1), fill=(*SURFACE_LOGO, 255))
+    if LOGO_PATH.exists():
+        lg = Image.open(LOGO_PATH).convert("RGBA")
+        inner = size - 6
+        w, h = lg.size
+        scale = min(inner / max(w, 1), inner / max(h, 1))
+        nw, nh = int(w * scale), int(h * scale)
+        resized = lg.resize((nw, nh), Image.Resampling.LANCZOS)
+        out.alpha_composite(resized, ((total - nw) // 2, (total - nh) // 2))
+    return out
+
+
+def _circular_portrait(size: int, border_col: Tuple[int, int, int] = (18, 78, 184), border_w: int = 3) -> Image.Image:
+    total = size + border_w * 2
+    out = Image.new("RGBA", (total, total), (0, 0, 0, 0))
+    od = ImageDraw.Draw(out)
+    od.ellipse((0, 0, total - 1, total - 1), fill=(*border_col, 255))
     if PORTRAIT_PATH.exists():
         im = Image.open(PORTRAIT_PATH).convert("RGB")
-        # Slight upward crop bias to keep face centered nicely
         w, h = im.size
         side = min(w, h)
         left = (w - side) // 2
@@ -91,720 +280,699 @@ def _circular_portrait(size: int, border_col: Tuple[int, int, int] = (249, 223, 
     return out
 
 
-def _save_jpg(canvas: Image.Image, output_path: pathlib.Path) -> pathlib.Path:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    canvas.convert("RGB").save(output_path, format="JPEG", quality=92, optimize=True, progressive=True)
-    return output_path
-
-
-def _faded_cutout(target_h: int, fade_bottom_pct: float = 0.28, opacity: float = 1.0) -> Image.Image:
-    """Load Aftab's transparent RGBA cutout and apply a silky smooth bottom edge fade (no circle!)."""
+def _load_hero_cutout(target_h: int = 420, side_fade_ratio: float = 0.22, bottom_start_ratio: float = 0.65) -> Image.Image:
+    """Load Aftab's transparent cutout with smooth 22% shoulder-side + lower fade (pure Pillow)."""
     if CUTOUT_PATH.exists():
-        im = Image.open(CUTOUT_PATH).convert("RGBA")
+        src = Image.open(CUTOUT_PATH).convert("RGBA")
     elif PORTRAIT_PATH.exists():
-        im = Image.open(PORTRAIT_PATH).convert("RGBA")
+        base = Image.open(PORTRAIT_PATH).convert("RGB")
+        w0, h0 = base.size
+        oval = Image.new("L", (w0, h0), 0)
+        ImageDraw.Draw(oval).ellipse((int(w0 * 0.06), int(h0 * 0.02), int(w0 * 0.94), int(h0 * 1.12)), fill=255)
+        oval = oval.filter(ImageFilter.GaussianBlur(radius=38))
+        src = base.convert("RGBA")
+        src.putalpha(oval)
     else:
         return Image.new("RGBA", (1, 1), (0, 0, 0, 0))
-    scale = target_h / max(1, im.height)
-    nw = max(1, int(round(im.width * scale)))
-    nh = max(1, int(round(target_h)))
-    im = im.resize((nw, nh), Image.Resampling.LANCZOS)
 
-    # Apply smooth bottom alpha fade + optional overall opacity
-    r, g, b, a = im.split()
-    fade_start = int(nh * (1.0 - max(0.05, min(0.85, fade_bottom_pct))))
-    fade_len = max(1, nh - fade_start)
-    lut_y = [1.0 if y < fade_start else max(0.0, 1.0 - ((y - fade_start) / fade_len) ** 1.4) for y in range(nh)]
-    alpha_px = a.load()
-    for y in range(nh):
-        mult = lut_y[y] * opacity
-        if mult >= 0.999:
-            continue
-        for x in range(nw):
-            alpha_px[x, y] = int(alpha_px[x, y] * mult)
-    return Image.merge("RGBA", (r, g, b, a))
+    scale = target_h / max(src.height, 1)
+    tw = max(1, int(src.width * scale))
+    resized = src.resize((tw, target_h), Image.Resampling.LANCZOS)
+
+    fade = Image.new("L", (tw, target_h), 255)
+    fd = ImageDraw.Draw(fade)
+    side_fade = max(1, int(tw * side_fade_ratio))
+    for x in range(side_fade):
+        t = (x / side_fade) ** 1.45
+        val = int(255 * t)
+        fd.line([(x, 0), (x, target_h)], fill=val)
+        fd.line([(tw - 1 - x, 0), (tw - 1 - x, target_h)], fill=val)
+
+    bottom_start = int(target_h * bottom_start_ratio)
+    span = max(target_h - bottom_start, 1)
+    bottom_ramp = Image.new("L", (tw, target_h), 255)
+    bd = ImageDraw.Draw(bottom_ramp)
+    for y in range(bottom_start, target_h):
+        t = (y - bottom_start) / span
+        val = int(255 * (1.0 - (t ** 1.3)))
+        bd.line([(0, y), (tw, y)], fill=val)
+
+    alpha = resized.getchannel("A")
+    out = resized.copy()
+    out.putalpha(ImageChops.multiply(alpha, ImageChops.multiply(fade, bottom_ramp)))
+    return out
+
+
+def _draw_footer_bar(
+    canvas: Image.Image,
+    div_y: int,
+    handle: str = "@aiwithaftab",
+    dark: bool = True,
+    cta_text: str = "",
+    avatar_override: Image.Image | None = None,
+    right_accent: Tuple[int, int, int] | None = None,
+) -> None:
+    """Clean, unboxed footer with official 1:1 logo avatar (or circular headshot on white news card)."""
+    div_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    div_col = DIVIDER_DARK if dark else (15, 23, 42, 42)
+    ImageDraw.Draw(div_layer).line([(PAD_LEFT, div_y), (WIDTH - PAD_RIGHT, div_y)], fill=div_col, width=1)
+    canvas.alpha_composite(div_layer)
+
+    av = avatar_override if avatar_override is not None else _circular_logo_avatar(44, ring_rgb=ACCENT_BLUE, ring_w=2)
+    ay = div_y + (FOOTER_H - av.height) // 2 + 2
+    canvas.alpha_composite(av, (PAD_LEFT, ay))
+
+    d = ImageDraw.Draw(canvas)
+    tx = PAD_LEFT + av.width + 14
+    name_col = TEXT_WHITE if dark else (15, 23, 42)
+    sub_col = TEXT_MUTED if dark else (71, 85, 105)
+    d.text((tx, ay + 1), "Aftab Hussain", font=_archivo(21), fill=name_col)
+    d.text((tx, ay + 25), EXPERTISE_LABEL, font=_mono(14, bold=False), fill=sub_col)
+
+    raw_cta = str(cta_text).strip().upper()
+    if raw_cta.startswith("DM "):
+        right_txt = raw_cta.split("|", 1)[0].strip()[:32]
+        r_col = right_accent or (ACCENT_YELLOW if dark else (18, 78, 184))
+    else:
+        right_txt = handle
+        r_col = right_accent or (ACCENT_CYAN if dark else (18, 78, 184))
+    f_r = _mono(16, bold=True)
+    rw, rh = _text_size(d, right_txt, f_r)
+    d.text((WIDTH - PAD_RIGHT - rw, ay + (av.height - rh) // 2 - 1), right_txt, font=f_r, fill=r_col)
+
+
+def _measure_card_block(
+    d: ImageDraw.ImageDraw,
+    items: List[Tuple[str, str]],
+    body_w: int,
+    f_desc: ImageFont.FreeTypeFont,
+    lh: int,
+    lbl_gap: int = 28,
+    pad_y: int = 20,
+    min_h: int = 86,
+    max_lines: int = 2,
+) -> List[Tuple[str, List[str], int]]:
+    measured: List[Tuple[str, List[str], int]] = []
+    for label, desc in items:
+        clean_lbl = label.upper()[:28] if label else ""
+        lines = _wrap(d, desc, f_desc, body_w)[:max_lines]
+        content_h = (lbl_gap if clean_lbl else 0) + len(lines) * lh
+        ch = max(min_h, content_h + pad_y * 2)
+        measured.append((clean_lbl, lines, ch))
+    return measured
+
+
+def _fit_cards_to_canvas(
+    measured: List[Tuple[str, List[str], int]],
+    area_top: int,
+    gap: int,
+) -> Tuple[int, List[Tuple[str, List[str], int]], int]:
+    """Clamp canvas height strictly to [1080, 1350] with zero dead bands and zero clipping."""
+    n = max(1, len(measured))
+    stack_h = sum(m[2] for m in measured) + gap * max(0, n - 1)
+    natural_h = area_top + stack_h + 18 + FOOTER_H + PAD_BOTTOM
+
+    if natural_h <= MAX_HEIGHT:
+        canvas_h = max(MIN_HEIGHT, natural_h)
+        extra = (canvas_h - natural_h) // n
+        if extra > 0:
+            measured = [(lbl, lns, ch + extra) for lbl, lns, ch in measured]
+    else:
+        canvas_h = MAX_HEIGHT
+        avail = canvas_h - PAD_BOTTOM - FOOTER_H - 18 - area_top - gap * max(0, n - 1)
+        target_each = max(68, avail // n)
+        measured = [(lbl, lns, min(ch, target_each)) for lbl, lns, ch in measured]
+
+    # Recompute exact gap if we had minor slack after integer division
+    used_h = sum(m[2] for m in measured)
+    avail_total = (canvas_h - PAD_BOTTOM - FOOTER_H - 18) - area_top
+    if n > 1 and avail_total > used_h:
+        gap = min(22, (avail_total - used_h) // (n - 1))
+    return canvas_h, measured, gap
 
 
 # ==============================================================================
-# STYLE 2: FOUNDER PORTRAIT (Large transparent faded cutout — authority poster!)
+# STYLE 1: FOUNDER PORTRAIT (Large transparent cutout + rim glow + chest pill!)
 # ==============================================================================
-def render_founder_portrait(post: dict, output_path: pathlib.Path, slot_num: int = 1, total_slots: int = 15, handle: str = "@aiwithaftab") -> pathlib.Path:
-    # Deep obsidian-navy blueprint gradient matching STYLE_GUIDE.md identity
-    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (8, 28, 72, 255))
-    grad = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+def render_founder_portrait(
+    post: dict,
+    output_path: pathlib.Path,
+    slot_num: int = 1,
+    total_slots: int = 15,
+    handle: str = "@aiwithaftab",
+) -> pathlib.Path:
+    dm = _scratch_draw()
+    t1 = str(post.get("title", "")).upper().strip()
+    t2 = str(post.get("highlight", "")).upper().strip()
+    sub = str(post.get("subtitle", "")).strip()
+    items = _normalize_items(post)[:4]
+
+    hero_h = 420
+    hero_y = 12
+    pill_y1, pill_h = 316, 52
+
+    f_t1 = _fit_factory(dm, t1, _archivo, 58, 36, CONTENT_W)
+    f_t2 = _fit_factory(dm, t2, _archivo, 48, 30, CONTENT_W)
+    f_sub = _inter(23, weight="Medium")
+    sub_lines = _wrap(dm, sub, f_sub, CONTENT_W - 16)[:2]
+
+    hy_start = pill_y1 + pill_h + 14
+    hy_end = hy_start + _text_size(dm, t1, f_t1)[1] + 10 + _text_size(dm, t2, f_t2)[1] + 12 + len(sub_lines) * 29
+
+    chip_sz = 46
+    body_w = (WIDTH - PAD_RIGHT - 24) - (PAD_LEFT + 22 + chip_sz + 18)
+    f_lbl = _archivo(23)
+    f_desc = _inter(24, weight="Medium")
+    measured = _measure_card_block(dm, items, body_w, f_desc, lh=31, lbl_gap=29, pad_y=20, min_h=92)
+
+    area_top = hy_end + 18
+    canvas_h, measured, gap = _fit_cards_to_canvas(measured, area_top, CARD_GAP)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
+
+    # Deep royal-navy authority gradient (visually distinct from pure obsidian dark_grid_tech)
+    canvas = Image.new("RGBA", (WIDTH, canvas_h), (8, 22, 54, 255))
+    grad = Image.new("RGBA", (WIDTH, canvas_h), (0, 0, 0, 0))
     gd = ImageDraw.Draw(grad)
-    for y in range(HEIGHT):
-        t = y / HEIGHT
-        r = int(12 * (1 - t) + 5 * t)
-        g = int(52 * (1 - t) + 12 * t)
-        b = int(134 * (1 - t) + 28 * t)
+    for y in range(canvas_h):
+        t = y / max(1, canvas_h - 1)
+        r = int(10 * (1 - t) + 5 * t)
+        g = int(38 * (1 - t) + 10 * t)
+        b = int(98 * (1 - t) + 24 * t)
         gd.line([(0, y), (WIDTH, y)], fill=(r, g, b, 255))
     canvas = Image.alpha_composite(canvas, grad)
 
-    # Soft cyan backlight glow right behind Aftab's shoulders
-    sheen = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sheen)
-    sd.ellipse((460, 40, 1180, 740), fill=(41, 197, 230, 92))
-    sd.ellipse((-180, 620, 480, 1280), fill=(14, 158, 248, 52))
-    sheen = sheen.filter(ImageFilter.GaussianBlur(radius=95))
-    canvas = Image.alpha_composite(canvas, sheen)
-
-    # Subtle 64x64 architectural grid lines
-    gl = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    gld = ImageDraw.Draw(gl)
+    grid = Image.new("RGBA", (WIDTH, canvas_h), (0, 0, 0, 0))
+    gld = ImageDraw.Draw(grid)
     for x in range(0, WIDTH, 64):
-        gld.line([(x, 0), (x, HEIGHT)], fill=(255, 255, 255, 11), width=1)
-    for y in range(0, HEIGHT, 64):
-        gld.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 11), width=1)
-    canvas = Image.alpha_composite(canvas, gl)
+        gld.line([(x, 0), (x, canvas_h)], fill=(255, 255, 255, 10), width=1)
+    for y in range(0, canvas_h, 64):
+        gld.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 10), width=1)
+    canvas = Image.alpha_composite(canvas, grid)
 
-    yellow = (249, 223, 80)
-    cyan = (41, 197, 230)
-    white = (255, 255, 255)
-    soft_blue = (191, 219, 254)
+    ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # LARGE transparent bottom-faded cutout of Aftab bleeding cleanly off upper right (NO circle!)
-    cutout = _faded_cutout(target_h=575, fade_bottom_pct=0.34, opacity=0.98)
-    cx = WIDTH - cutout.width + 18
-    cy_port = 84
-    canvas.alpha_composite(cutout, (cx, cy_port))
+    # Large transparent cutout with 22% shoulder-side fade + cyan/gold rim glow
+    hero = _load_hero_cutout(target_h=hero_h, side_fade_ratio=0.22, bottom_start_ratio=0.58)
+    hero_x = (WIDTH - hero.width) // 2
+    cx = hero_x + hero.width // 2
+
+    canvas = Image.alpha_composite(canvas, _radial_glow_layer(WIDTH, canvas_h, cx - 84, hero_y + 146, 175, (*RIM_CYAN, 78)))
+    canvas = Image.alpha_composite(canvas, _radial_glow_layer(WIDTH, canvas_h, cx + 88, hero_y + 154, 168, (*RIM_GOLD, 64)))
+    canvas.alpha_composite(hero, (hero_x, hero_y))
+
+    # Compact dark chest pill (never covers face)
+    p_name = "AFTAB HUSSAIN"
+    f_pname = _archivo(16)
+    f_prole = _mono(11, bold=True)
+    nw, _ = _text_size(dm, p_name, f_pname)
+    rw, _ = _text_size(dm, ROLE_PILL_TEXT, f_prole)
+    pill_w = max(nw, rw) + 46
+    pill_x1 = (WIDTH - pill_w) // 2
+
+    pill_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pill_layer)
+    pd.rounded_rectangle((pill_x1, pill_y1 + 4, pill_x1 + pill_w, pill_y1 + pill_h + 4), radius=24, fill=(0, 0, 0, 140))
+    pd.rounded_rectangle((pill_x1, pill_y1, pill_x1 + pill_w, pill_y1 + pill_h), radius=24, fill=(6, 9, 14, 238), outline=(56, 189, 248, 170), width=2)
+    canvas.alpha_composite(pill_layer)
 
     d = ImageDraw.Draw(canvas)
-    # Top accent bar + kicker pill
-    d.rectangle((0, 0, WIDTH, 10), fill=(*yellow, 255))
-    f_badge = _font("JetBrainsMono-Bold.ttf", 18)
-    b_txt = str(post.get("badge", "FOUNDER NOTE")).upper()[:22]
-    bb = d.textbbox((0, 0), b_txt, font=f_badge)
-    d.rounded_rectangle((66, 56, 66 + (bb[2] - bb[0]) + 40, 100), radius=8, fill=yellow)
-    d.text((86, 68), b_txt, font=f_badge, fill=(5, 5, 7))
+    d.text(((WIDTH - nw) // 2, pill_y1 + 8), p_name, font=f_pname, fill=TEXT_WHITE)
+    d.text(((WIDTH - rw) // 2, pill_y1 + 28), ROLE_PILL_TEXT, font=f_prole, fill=RIM_GOLD)
 
-    # Left-column bold stacked title (clear of portrait!)
-    left_w = 505
-    t1 = str(post["title"]).upper()
-    t2 = str(post["highlight"]).upper()
-    f_t1 = _fit(d, t1, "ArchivoBlack-Regular.ttf", 66, 40, left_w)
-    t1_lines = _wrap(d, t1, f_t1, left_w)[:2]
-    y = 148
-    for ln in t1_lines:
-        d.text((66, y), ln, font=f_t1, fill=white)
-        y += f_t1.size + 10
-    y += 10
-    f_t2 = _fit(d, t2, "ArchivoBlack-Regular.ttf", 58, 36, left_w)
-    t2_lines = _wrap(d, t2, f_t2, left_w)[:2]
-    for ln in t2_lines:
-        d.text((66, y), ln, font=f_t2, fill=yellow)
-        y += f_t2.size + 10
+    hy = hy_start
+    tw1, th1 = _text_size(d, t1, f_t1)
+    d.text(((WIDTH - tw1) // 2, hy), t1, font=f_t1, fill=TEXT_WHITE)
+    hy += th1 + 10
 
-    # Founder signature line on left under headline
-    y += 18
-    d.rectangle((66, y, 162, y + 6), fill=cyan)
-    y += 20
-    d.text((66, y), "AFTAB HUSSAIN", font=_font("ArchivoBlack-Regular.ttf", 23), fill=white)
-    d.text((66, y + 32), f"AI Consultant  ·  {handle}", font=_font("JetBrainsMono-Bold.ttf", 17), fill=cyan)
+    tw2, th2 = _text_size(d, t2, f_t2)
+    _draw_glow_text(canvas, ((WIDTH - tw2) // 2, hy), t2, f_t2, ACCENT_YELLOW, (249, 223, 80, 62))
+    hy += th2 + 12
 
-    # Slot counter pill top-right
-    f_slot = _font("JetBrainsMono-Bold.ttf", 17)
-    st = f"{slot_num:02d} / {total_slots:02d}"
-    sb = d.textbbox((0, 0), st, font=f_slot)
-    sp_w = (sb[2] - sb[0]) + 32
-    sl = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    ImageDraw.Draw(sl).rounded_rectangle((WIDTH - 66 - sp_w, 56, WIDTH - 66, 98), radius=21, fill=(5, 10, 22, 165), outline=(*yellow, 150), width=2)
-    canvas = Image.alpha_composite(canvas, sl)
     d = ImageDraw.Draw(canvas)
-    d.text((WIDTH - 66 - sp_w + 16, 68), st, font=f_slot, fill=yellow)
-
-    # Crisp white takeaway card overlapping the smoothly faded lower torso
-    card_top = max(610, y + 84)
-    card_bot = 1205
-    d.rounded_rectangle((66, card_top, WIDTH - 66, card_bot), radius=26, fill=(255, 255, 255, 252), outline=(*cyan, 110), width=2)
-
-    f_sub = _inter(24, "Bold")
-    sub_lines = _wrap(d, str(post["subtitle"]), f_sub, WIDTH - 208)[:2]
-    cy = card_top + 38
     for ln in sub_lines:
-        d.text((104, cy), ln, font=f_sub, fill=(12, 42, 108))
-        cy += 34
-    d.line([(104, cy + 12), (WIDTH - 104, cy + 12)], fill=(219, 234, 254), width=3)
-    cy += 32
+        lw, _ = _text_size(d, ln, f_sub)
+        d.text(((WIDTH - lw) // 2, hy), ln, font=f_sub, fill=TEXT_BODY)
+        hy += 29
 
-    items = _flatten_items(post)[:4]
-    f_item = _inter(22, "SemiBold")
-    row_gap = max(66, (card_bot - 30 - cy) // max(len(items), 1))
-    for i, txt in enumerate(items, start=1):
-        d.rounded_rectangle((104, cy + 2, 148, cy + 46), radius=12, fill=(14, 102, 214))
-        f_idx = _font("ArchivoBlack-Regular.ttf", 21)
-        d.text((119, cy + 11), str(i), font=f_idx, fill=white)
-        lines = _wrap(d, txt, f_item, WIDTH - 280)[:2]
-        ly = cy + (0 if len(lines) == 2 else 9)
+    cy = area_top
+    for idx, (clean_lbl, lines, ch) in enumerate(measured, start=1):
+        is_feat = idx == 1
+        _make_card_with_shadow(
+            canvas,
+            (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + ch),
+            radius=16,
+            fill_rgb=SURFACE_CARD,
+            border_rgba=BORDER_GOLD if is_feat else BORDER_CYAN,
+            border_w=2,
+        )
+        chip = _make_gradient_chip(chip_sz, radius=11, yellow=is_feat)
+        chip_x = PAD_LEFT + 22
+        chip_y = cy + (ch - chip_sz) // 2
+        canvas.alpha_composite(chip, (chip_x, chip_y))
+
+        d = ImageDraw.Draw(canvas)
+        nt = f"0{idx}"
+        f_nt = _mono(18, bold=True)
+        nwc, nhc = _text_size(d, nt, f_nt)
+        d.text((chip_x + (chip_sz - nwc) // 2, chip_y + (chip_sz - nhc) // 2 - 2), nt, font=f_nt, fill=BG_OBSIDIAN if is_feat else TEXT_WHITE)
+
+        body_x = chip_x + chip_sz + 18
+        block_h = (29 if clean_lbl else 0) + len(lines) * 31
+        ty = cy + (ch - block_h) // 2 - 1
+        if clean_lbl:
+            d.text((body_x, ty), clean_lbl, font=f_lbl, fill=ACCENT_YELLOW if is_feat else ACCENT_CYAN)
+            ty += 29
         for ln in lines:
-            d.text((168, ly), ln, font=f_item, fill=(15, 23, 42))
-            ly += 30
-        cy += row_gap
+            d.text((body_x, ty), ln, font=f_desc, fill=TEXT_BRIGHT)
+            ty += 31
+        cy += ch + gap
 
-    # Bottom footer
-    f_foot = _font("JetBrainsMono-Bold.ttf", 20)
-    d.text((66, 1254), f"FOLLOW {handle}", font=f_foot, fill=yellow)
-    rt = "AI TOOLS  ·  BUSINESS  ·  AUTOMATION"
-    f_r = _font("JetBrainsMono-Regular.ttf", 17)
-    rb = d.textbbox((0, 0), rt, font=f_r)
-    d.text((WIDTH - 66 - (rb[2] - rb[0]), 1257), rt, font=f_r, fill=soft_blue)
+    _draw_footer_bar(canvas, div_y=div_y, handle=handle, dark=True, cta_text=str(post.get("cta", "")))
     return _save_jpg(canvas, output_path)
 
 
 # ==============================================================================
-# STYLE 3: BREAKING AI NEWS CARD (for IG while Facebook gets a native text post!)
+# STYLE 2: BREAKING AI NEWS CARD (White paper + CLEAN circular headshot only!)
 # ==============================================================================
-def render_breaking_news_card(post: dict, output_path: pathlib.Path, slot_num: int = 1, total_slots: int = 15, handle: str = "@aiwithaftab") -> pathlib.Path:
-    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (248, 250, 252, 255))
-    d = ImageDraw.Draw(canvas)
-
+def render_breaking_news_card(
+    post: dict,
+    output_path: pathlib.Path,
+    slot_num: int = 1,
+    total_slots: int = 15,
+    handle: str = "@aiwithaftab",
+) -> pathlib.Path:
+    dm = _scratch_draw()
     red = (200, 24, 48)
     ink = (15, 23, 42)
     slate = (71, 85, 105)
     blue = (18, 78, 184)
 
-    # Top breaking news crimson stripe
-    d.rectangle((0, 0, WIDTH, 18), fill=(*red, 255))
-
-    # Masthead bar
-    d.ellipse((68, 66, 92, 90), fill=(*red, 255))
-    f_live = _font("Poppins-Black.ttf", 24)
     source = str(post.get("news_source", "AI NEWS")).upper()
-    d.text((108, 61), f"LATEST AI NEWS  ·  {source}", font=f_live, fill=red)
-    d.line([(68, 118), (WIDTH - 68, 118)], fill=ink, width=4)
-    d.line([(68, 126), (WIDTH - 68, 126)], fill=(203, 213, 225), width=2)
+    t1 = str(post.get("title", "")).upper().strip()
+    hl = str(post.get("highlight", "")).upper().strip()
+    sub = str(post.get("subtitle", "")).strip()
+    items = _normalize_items(post)[:3]
 
-    # Crisp headline + highlight
-    max_w = WIDTH - 136
-    t1 = str(post["title"]).upper()
-    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 78, 42, max_w)
-    t_lines = _wrap(d, t1, f_t1, max_w)[:2]
-    y = 166
-    for ln in t_lines:
-        d.text((68, y), ln, font=f_t1, fill=ink)
-        y += f_t1.size + 8
+    f_live = _mono(18, bold=True)
+    f_t1 = _fit(dm, t1, "ArchivoBlack-Regular.ttf", 62, 36, CONTENT_W)
+    t_lines = _wrap(dm, t1, f_t1, CONTENT_W)[:2]
+    f_hl = _fit(dm, hl, "ArchivoBlack-Regular.ttf", 38, 24, CONTENT_W - 36)
+    hb = dm.textbbox((0, 0), hl, font=f_hl)
+    hl_h = (hb[3] - hb[1]) + 22
+    f_sub = _inter(24, weight="SemiBold")
+    sub_lines = _wrap(dm, sub, f_sub, CONTENT_W)[:3]
 
-    # Red highlighter bar for takeaway
-    hl = str(post["highlight"]).upper()
-    f_hl = _fit(d, hl, "Poppins-Black.ttf", 44, 28, max_w - 40)
-    hb = d.textbbox((0, 0), hl, font=f_hl)
-    hw = (hb[2] - hb[0]) + 36
-    hh = (hb[3] - hb[1]) + 26
-    y += 14
-    d.rectangle((68, y, 68 + hw, y + hh), fill=red)
-    d.text((86, y + 10 - hb[1]), hl, font=f_hl, fill=(255, 255, 255))
-    y += hh + 30
+    y = PAD_TOP + 12 + 30 + 16  # masthead + rule
+    y += len(t_lines) * (f_t1.size + 6) + 12
+    y += hl_h + 18
+    y += len(sub_lines) * 32 + 22
+    area_top = y
 
-    # Lead summary paragraph
-    f_sub = _font("Poppins-Bold.ttf", 28)
-    for ln in _wrap(d, str(post["subtitle"]), f_sub, max_w)[:3]:
-        d.text((68, y), ln, font=f_sub, fill=slate)
-        y += 40
-    y += 28
+    body_w = CONTENT_W - 122
+    f_desc = _inter(28, weight="SemiBold")
+    measured = _measure_card_block(dm, items, body_w, f_desc, lh=36, lbl_gap=28, pad_y=24, min_h=106, max_lines=3)
+    canvas_h, measured, gap = _fit_cards_to_canvas(measured, area_top, CARD_GAP)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
-    # Editorial white "Why It Matters" box
-    box_top = max(y, 560)
-    box_bot = 1090
-    d.rounded_rectangle((68, box_top, WIDTH - 68, box_bot), radius=24, fill=(255, 255, 255), outline=(203, 213, 225), width=3)
-    d.rectangle((68, box_top + 28, 82, box_top + 74), fill=blue)
-    f_sec = _font("Poppins-Black.ttf", 28)
-    d.text((104, box_top + 32), "WHY THIS MATTERS FOR YOU", font=f_sec, fill=blue)
-    d.line([(104, box_top + 88), (WIDTH - 104, box_top + 88)], fill=(226, 232, 240), width=2)
-
-    bullets = _flatten_items(post)[:3]
-    f_b = _font("Poppins-Bold.ttf", 26)
-    by = box_top + 124
-    step = (box_bot - 40 - by) // max(len(bullets), 1)
-    for i, item in enumerate(bullets, start=1):
-        d.rounded_rectangle((104, by + 4, 152, by + 52), radius=10, fill=ink)
-        f_num = _font("Poppins-Black.ttf", 24)
-        d.text((120, by + 10), str(i), font=f_num, fill=(249, 223, 80))
-        for ln in _wrap(d, item, f_b, WIDTH - 290)[:3]:
-            d.text((174, by + 4), ln, font=f_b, fill=ink)
-            by += 35
-        by += max(26, step - 70)
-
-    # Bottom reporter strip with clean circular headshot on white background (zero rough cutout edges!)
-    strip_y = 1140
-    d.line([(68, strip_y), (WIDTH - 68, strip_y)], fill=ink, width=3)
-    avatar = _circular_portrait(92, border_col=blue, border_w=4)
-    canvas.alpha_composite(avatar, (68, strip_y + 38))
+    canvas = Image.new("RGBA", (WIDTH, canvas_h), (248, 250, 252, 255))
     d = ImageDraw.Draw(canvas)
-    f_rep = _font("ArchivoBlack-Regular.ttf", 27)
-    f_subrep = _inter(21, "Medium")
-    d.text((186, strip_y + 48), f"Curated by Aftab Hussain  ({handle})", font=f_rep, fill=ink)
-    d.text((186, strip_y + 88), "Daily AI News Brief  ·  Read the full story in caption", font=f_subrep, fill=slate)
+    d.rectangle((0, 0, WIDTH, 8), fill=red)
+
+    # Editorial news masthead (not a prompt pill — real source attribution)
+    d.ellipse((PAD_LEFT, PAD_TOP + 4, PAD_LEFT + 14, PAD_TOP + 18), fill=red)
+    d.text((PAD_LEFT + 26, PAD_TOP + 1), f"AI NEWS BRIEF  ·  {source}", font=f_live, fill=red)
+    d.line([(PAD_LEFT, PAD_TOP + 32), (WIDTH - PAD_RIGHT, PAD_TOP + 32)], fill=ink, width=3)
+
+    hy = PAD_TOP + 48
+    for ln in t_lines:
+        d.text((PAD_LEFT, hy), ln, font=f_t1, fill=ink)
+        hy += f_t1.size + 6
+    hy += 10
+
+    hw = min(CONTENT_W, (hb[2] - hb[0]) + 34)
+    d.rounded_rectangle((PAD_LEFT, hy, PAD_LEFT + hw, hy + hl_h), radius=6, fill=red)
+    d.text((PAD_LEFT + 17, hy + 10 - hb[1]), hl, font=f_hl, fill=TEXT_WHITE)
+    hy += hl_h + 18
+
+    for ln in sub_lines:
+        d.text((PAD_LEFT, hy), ln, font=f_sub, fill=slate)
+        hy += 32
+
+    cy = area_top
+    for idx, (clean_lbl, lines, ch) in enumerate(measured, start=1):
+        _make_card_with_shadow(
+            canvas,
+            (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + ch),
+            radius=16,
+            fill_rgb=(255, 255, 255),
+            border_rgba=(203, 213, 225, 255),
+            border_w=2,
+            shadow_rgba=(15, 23, 42, 22),
+        )
+        d = ImageDraw.Draw(canvas)
+        chip_sz = 44
+        cx0 = PAD_LEFT + 22
+        cy0 = cy + (ch - chip_sz) // 2
+        d.rounded_rectangle((cx0, cy0, cx0 + chip_sz, cy0 + chip_sz), radius=10, fill=blue if idx == 1 else ink)
+        f_n = _mono(19, bold=True)
+        nwc, nhc = _text_size(d, f"0{idx}", f_n)
+        d.text((cx0 + (chip_sz - nwc) // 2, cy0 + (chip_sz - nhc) // 2 - 2), f"0{idx}", font=f_n, fill=ACCENT_YELLOW if idx != 1 else TEXT_WHITE)
+
+        body_x = cx0 + chip_sz + 20
+        block_h = (28 if clean_lbl else 0) + len(lines) * 36
+        ty = cy + (ch - block_h) // 2 - 1
+        if clean_lbl:
+            d.text((body_x, ty), clean_lbl, font=_archivo(20), fill=blue)
+            ty += 28
+        for ln in lines:
+            d.text((body_x, ty), ln, font=f_desc, fill=ink)
+            ty += 36
+        cy += ch + gap
+
+    # User's explicit rule: clean circular headshot on white background (zero rough cutout!)
+    avatar = _circular_portrait(46, border_col=blue, border_w=3)
+    _draw_footer_bar(
+        canvas,
+        div_y=div_y,
+        handle=handle,
+        dark=False,
+        avatar_override=avatar,
+        right_accent=blue,
+    )
     return _save_jpg(canvas, output_path)
 
 
-def _inter(size: int, weight: str = "Medium") -> ImageFont.FreeTypeFont:
-    """Load Inter.ttf variable font cleanly with requested weight when supported."""
-    f = _font("Inter.ttf", size)
-    if hasattr(f, "set_variation_by_name"):
-        try:
-            f.set_variation_by_name(weight)
-        except Exception:
-            pass
-    return f
-
-
-def _radial_glow(size: Tuple[int, int], center_pct: Tuple[float, float], radius_pct: float, color: Tuple[int, int, int], max_alpha: int) -> Image.Image:
-    """Create a smooth CSS-like radial gradient glow layer."""
-    w, h = size
-    cx = int(w * center_pct[0])
-    cy = int(h * center_pct[1])
-    rad = int(max(w, h) * radius_pct)
-    # Render at 1/4 res and upscale smoothly for instant speed & silky falloff
-    sw, sh = max(1, w // 4), max(1, h // 4)
-    scx, scy, srad = cx // 4, cy // 4, max(1, rad // 4)
-    layer = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
-    px = layer.load()
-    inv_r2 = 1.0 / float(srad * srad)
-    r, g, b = color
-    for y in range(sh):
-        dy = y - scy
-        dy2 = dy * dy
-        for x in range(sw):
-            dx = x - scx
-            d2 = (dx * dx + dy2) * inv_r2
-            if d2 < 1.0:
-                t = 1.0 - (d2 ** 0.5)
-                a = int(max_alpha * (t * t))
-                if a > 0:
-                    px[x, y] = (r, g, b, a)
-    return layer.resize((w, h), Image.Resampling.BILINEAR)
-
-
-def _linear_grad_rect(size: Tuple[int, int], c1: Tuple[int, int, int], c2: Tuple[int, int, int], radius: int) -> Image.Image:
-    """Rounded horizontal/diagonal gradient pill or chip."""
-    w, h = size
-    grad = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(grad)
-    for x in range(w):
-        t = x / max(1, w - 1)
-        col = (
-            int(c1[0] * (1 - t) + c2[0] * t),
-            int(c1[1] * (1 - t) + c2[1] * t),
-            int(c1[2] * (1 - t) + c2[2] * t),
-            255,
-        )
-        gd.line([(x, 0), (x, h)], fill=col)
-    mask = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, w - 1, h - 1), radius=radius, fill=255)
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    out.paste(grad, (0, 0), mask)
-    return out
-
-
 # ==============================================================================
-# STYLE 4: DARK GRID TECH (Canonical STYLE_GUIDE.md — #050507 obsidian blueprint)
+# STYLE 3: DARK GRID TECH (Canonical STYLE_GUIDE.md #050507 obsidian blueprint)
 # ==============================================================================
-def render_dark_grid_tech(post: dict, output_path: pathlib.Path, slot_num: int = 1, total_slots: int = 15, handle: str = "@aiwithaftab") -> pathlib.Path:
-    # Exact STYLE_GUIDE.md tokens
-    bg_obsidian = (5, 5, 7)          # #050507
-    surface_card = (13, 20, 29)      # #0D141D
-    surface_code = (6, 9, 14)        # #06090E
-    surface_logo = (10, 14, 17)      # #0A0E11
-    cyan = (41, 197, 230)            # #29C5E6
-    blue = (14, 158, 248)            # #0E9EF8
-    cobalt = (27, 110, 194)          # #1B6EC2
-    yellow = (249, 223, 80)          # #F9DF50
-    gold = (229, 184, 42)            # #E5B82A
-    white = (255, 255, 255)          # #FFFFFF
-    body_col = (203, 213, 225)       # #CBD5E1
-    body_bright = (226, 232, 240)    # #E2E8F0
-    muted = (148, 163, 184)          # #94A3B8
-
-    # Base + 3 canonical radial glows + 64x64 blueprint grid (rgba(255,255,255,0.04))
-    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (*bg_obsidian, 255))
-    canvas = Image.alpha_composite(canvas, _radial_glow((WIDTH, HEIGHT), (0.16, 0.12), 0.42, blue, int(255 * 0.18)))
-    canvas = Image.alpha_composite(canvas, _radial_glow((WIDTH, HEIGHT), (0.86, 0.88), 0.40, cyan, int(255 * 0.14)))
-    canvas = Image.alpha_composite(canvas, _radial_glow((WIDTH, HEIGHT), (0.84, 0.16), 0.32, gold, int(255 * 0.08)))
-
-    grid_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(grid_layer)
-    for x in range(0, WIDTH, 64):
-        gd.line([(x, 0), (x, HEIGHT)], fill=(255, 255, 255, 10), width=1)
-    for y in range(0, HEIGHT, 64):
-        gd.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 10), width=1)
-    canvas = Image.alpha_composite(canvas, grid_layer)
-
-    # Outer page padding: 58 top, 66 right, 52 bottom, 66 left
-    pad_l, pad_r, pad_t, pad_b = 66, 66, 58, 52
-    content_w = WIDTH - pad_l - pad_r
-
-    # --- Top header row: Brand lockup pill + Page counter pill ---
-    pill_layer = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    pd = ImageDraw.Draw(pill_layer)
-    f_brand = _font("ArchivoBlack-Regular.ttf", 22)
-    brand_txt = "AI With Aftab"
-    bb = pd.textbbox((0, 0), brand_txt, font=f_brand)
-    logo_sz = 44
-    bp_w = 11 + logo_sz + 14 + (bb[2] - bb[0]) + 24
-    bp_h = 62
-    pd.rounded_rectangle(
-        (pad_l, pad_t, pad_l + bp_w, pad_t + bp_h),
-        radius=bp_h // 2,
-        fill=(13, 21, 31, 235),
-        outline=(*cyan, 102),
-        width=2,
-    )
-    # Page counter pill (slot_num / total_slots)
-    f_cnt = _font("JetBrainsMono-Bold.ttf", 20)
-    cnt_txt = f"{slot_num:02d} / {total_slots:02d}"
-    cb = pd.textbbox((0, 0), cnt_txt, font=f_cnt)
-    cp_w = (cb[2] - cb[0]) + 40
-    cp_h = 52
-    cp_x = WIDTH - pad_r - cp_w
-    cp_y = pad_t + (bp_h - cp_h) // 2
-    pd.rounded_rectangle(
-        (cp_x, cp_y, cp_x + cp_w, cp_y + cp_h),
-        radius=cp_h // 2,
-        fill=(*gold, 31),
-        outline=(*gold, 115),
-        width=2,
-    )
-    canvas = Image.alpha_composite(canvas, pill_layer)
-
-    d = ImageDraw.Draw(canvas)
-    # 44x44 circular logo (object-fit: contain, #0A0E11 bg, #0E9EF8 ring)
-    lx, ly = pad_l + 11, pad_t + (bp_h - logo_sz) // 2
-    d.ellipse((lx, ly, lx + logo_sz, ly + logo_sz), fill=(*surface_logo, 255), outline=(*blue, 255), width=2)
-    if LOGO_PATH.exists():
-        lg = Image.open(LOGO_PATH).convert("RGBA")
-        lg.thumbnail((logo_sz - 8, logo_sz - 8), Image.Resampling.LANCZOS)
-        canvas.alpha_composite(lg, (lx + (logo_sz - lg.width) // 2, ly + (logo_sz - lg.height) // 2))
-    d = ImageDraw.Draw(canvas)
-    d.text((lx + logo_sz + 14, pad_t + (bp_h - (bb[3] - bb[1])) // 2 - bb[1]), brand_txt, font=f_brand, fill=white)
-    d.text((cp_x + 20, cp_y + (cp_h - (cb[3] - cb[1])) // 2 - cb[1]), cnt_txt, font=f_cnt, fill=gold)
-
-    # --- Kicker pill (#F9DF50 fill, #050507 ink, radius 6px) ---
-    y = pad_t + bp_h + 44
-    kicker = str(post.get("badge", "TECH BRIEF")).upper()[:24]
-    f_kick = _font("JetBrainsMono-Bold.ttf", 17)
-    kb = d.textbbox((0, 0), kicker, font=f_kick)
-    kw = (kb[2] - kb[0]) + 36
-    kh = 38
-    d.rounded_rectangle((pad_l, y, pad_l + kw, y + kh), radius=6, fill=yellow)
-    d.text((pad_l + 18, y + (kh - (kb[3] - kb[1])) // 2 - kb[1]), kicker, font=f_kick, fill=bg_obsidian)
-    y += kh + 20
-
-    # --- Slide Headline (Archivo Black, white + solid #29C5E6 with soft glow) ---
-    t1 = str(post["title"]).upper()
-    f_t1 = _fit(d, t1, "ArchivoBlack-Regular.ttf", 62, 42, content_w)
-    d.text((pad_l, y), t1, font=f_t1, fill=white)
-    y = d.textbbox((pad_l, y), t1, font=f_t1)[3] + 10
-
-    hl = str(post["highlight"]).upper()
-    f_hl = _fit(d, hl, "ArchivoBlack-Regular.ttf", 58, 38, content_w)
-    glow_txt = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    ImageDraw.Draw(glow_txt).text((pad_l, y), hl, font=f_hl, fill=(*cyan, 75))
-    glow_txt = glow_txt.filter(ImageFilter.GaussianBlur(radius=14))
-    canvas = Image.alpha_composite(canvas, glow_txt)
-    d = ImageDraw.Draw(canvas)
-    d.text((pad_l, y), hl, font=f_hl, fill=cyan)
-    y = d.textbbox((pad_l, y), hl, font=f_hl)[3] + 22
-
-    # --- Subtitle (Inter 22px #CBD5E1) ---
-    f_sub = _inter(23, "Medium")
-    for ln in _wrap(d, str(post["subtitle"]), f_sub, content_w)[:2]:
-        d.text((pad_l, y), ln, font=f_sub, fill=body_col)
-        y += 33
-
-    # --- Content Cards (#0D141D, radius 22, cyan 34% border, featured #1 gold #E5B82A) ---
+def render_dark_grid_tech(
+    post: dict,
+    output_path: pathlib.Path,
+    slot_num: int = 1,
+    total_slots: int = 15,
+    handle: str = "@aiwithaftab",
+) -> pathlib.Path:
+    dm = _scratch_draw()
+    t1 = str(post.get("title", "")).upper().strip()
+    hl = str(post.get("highlight", "")).upper().strip()
+    sub = str(post.get("subtitle", "")).strip()
     layout = post.get("layout", "checklist")
-    raw_items = list(post.get("items", []))[:4]
-    footer_top = HEIGHT - pad_b - 58
-    cta_h = 56
-    cta_y = footer_top - 26 - cta_h
-    area_top = max(y + 34, 430)
-    area_bot = cta_y - 24
-    gap = 20 if len(raw_items) <= 3 else 16
-    n = max(1, len(raw_items))
-    max_ch = 210 if layout == "prompt_box" else (152 if n <= 3 else 132)
-    card_h = min(max_ch, (area_bot - area_top - gap * (n - 1)) // n)
-    total_h = n * card_h + (n - 1) * gap
-    cy = area_top + max(0, (area_bot - area_top - total_h) // 2)
+    items = _normalize_items(post)[:4]
 
-    f_chip = _font("ArchivoBlack-Regular.ttf", 21)
-    f_ctitle = _font("ArchivoBlack-Regular.ttf", 26)
-    f_cbody = _inter(22 if n <= 3 else 20, "Medium")
-    f_code = _font("JetBrainsMono-Regular.ttf", 18)
-    f_plbl = _font("JetBrainsMono-Bold.ttf", 12)
+    f_t1 = _fit_factory(dm, t1, _archivo, 60, 36, CONTENT_W)
+    f_hl = _fit_factory(dm, hl, _archivo, 52, 32, CONTENT_W)
+    t1_lines = _wrap(dm, t1, f_t1, CONTENT_W)[:2]
+    hl_lines = _wrap(dm, hl, f_hl, CONTENT_W)[:2]
+    f_sub = _inter(23, weight="Medium")
+    sub_lines = _wrap(dm, sub, f_sub, CONTENT_W)[:2]
 
-    for i, raw in enumerate(raw_items, start=1):
-        is_feat = (i == 1)
-        b_col = (*gold, 255) if is_feat else (*cyan, 87)
+    hy = PAD_TOP + 10
+    hy += len(t1_lines) * (f_t1.size + 6) + 4
+    hy += len(hl_lines) * (f_hl.size + 6) + 14
+    hy += 14 + len(sub_lines) * 30 + 20
+    area_top = hy
 
-        # Soft drop shadow
-        sh = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        ImageDraw.Draw(sh).rounded_rectangle((pad_l, cy + 12, WIDTH - pad_r, cy + card_h + 12), radius=22, fill=(0, 0, 0, 108))
-        sh = sh.filter(ImageFilter.GaussianBlur(radius=14))
-        canvas = Image.alpha_composite(canvas, sh)
+    chip_sz = 44
+    body_w = CONTENT_W - 118
+    f_lbl = _archivo(23)
+    f_desc = _mono(22, bold=False) if layout == "prompt_box" else _inter(25, weight="Medium")
+    lh = 32 if layout == "prompt_box" else 33
+    pad_y = 24 if layout == "prompt_box" else 22
+    measured = _measure_card_block(dm, items, body_w, f_desc, lh=lh, lbl_gap=28, pad_y=pad_y, min_h=96, max_lines=3 if layout == "prompt_box" else 2)
 
-        # Card fill & border on alpha layer for crisp semi-transparent cyan border
-        card_l = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        cd = ImageDraw.Draw(card_l)
-        cd.rounded_rectangle((pad_l, cy, WIDTH - pad_r, cy + card_h), radius=22, fill=(*surface_card, 255), outline=b_col, width=2)
-        canvas = Image.alpha_composite(canvas, card_l)
+    canvas_h, measured, gap = _fit_cards_to_canvas(measured, area_top, CARD_GAP)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
-        # Number chip (44x44, radius 12)
-        chip_img = _linear_grad_rect((44, 44), yellow if is_feat else blue, gold if is_feat else cobalt, radius=12)
-        chip_x = pad_l + 30
-        chip_y = cy + (26 if (isinstance(raw, (list, tuple)) and len(raw) >= 2) or layout == "prompt_box" else (card_h - 44) // 2)
-        canvas.alpha_composite(chip_img, (chip_x, chip_y))
+    canvas = _build_obsidian_canvas(canvas_h)
+    ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_YELLOW)
+
+    d = ImageDraw.Draw(canvas)
+    y = PAD_TOP + 10
+    for ln in t1_lines:
+        d.text((PAD_LEFT, y), ln, font=f_t1, fill=TEXT_WHITE)
+        y += f_t1.size + 6
+    y += 2
+    for ln in hl_lines:
+        _draw_glow_text(canvas, (PAD_LEFT, y), ln, f_hl, ACCENT_CYAN, (41, 197, 230, 75))
+        y += f_hl.size + 6
+
+    d = ImageDraw.Draw(canvas)
+    y += 8
+    d.rectangle((PAD_LEFT, y, PAD_LEFT + 116, y + 5), fill=ACCENT_CYAN)
+    y += 14
+    for ln in sub_lines:
+        d.text((PAD_LEFT, y), ln, font=f_sub, fill=TEXT_BODY)
+        y += 30
+
+    cy = area_top
+    for idx, (clean_lbl, lines, ch) in enumerate(measured, start=1):
+        is_feat = idx == 1
+        _make_card_with_shadow(
+            canvas,
+            (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + ch),
+            radius=18,
+            fill_rgb=SURFACE_CARD,
+            border_rgba=BORDER_GOLD if is_feat else BORDER_CYAN,
+            border_w=2,
+        )
+        chip = _make_gradient_chip(chip_sz, radius=11, yellow=is_feat)
+        chip_x = PAD_LEFT + 24
+        chip_y = cy + (ch - chip_sz) // 2
+        canvas.alpha_composite(chip, (chip_x, chip_y))
 
         d = ImageDraw.Draw(canvas)
-        num_s = f"{i:02d}"
-        nb = d.textbbox((0, 0), num_s, font=f_chip)
-        d.text((chip_x + (44 - (nb[2] - nb[0])) // 2, chip_y + (44 - (nb[3] - nb[1])) // 2 - nb[1]), num_s, font=f_chip, fill=bg_obsidian if is_feat else white)
+        nt = f"{idx:02d}"
+        f_nt = _mono(17, bold=True)
+        nwc, nhc = _text_size(d, nt, f_nt)
+        d.text((chip_x + (chip_sz - nwc) // 2, chip_y + (chip_sz - nhc) // 2 - 2), nt, font=f_nt, fill=BG_OBSIDIAN if is_feat else TEXT_WHITE)
 
+        body_x = chip_x + chip_sz + 18
         if layout == "prompt_box":
-            # Terminal / copy-paste prompt box inside card (#06090E)
-            txt = f"{raw[0]}: {raw[1]}" if isinstance(raw, (list, tuple)) and len(raw) >= 2 else str(raw)
-            d.text((chip_x + 58, chip_y + 13), f"PROMPT STEP {i:02d}", font=f_plbl, fill=gold if is_feat else cyan)
-            bx0, by0 = pad_l + 30, chip_y + 52
-            bx1, by1 = WIDTH - pad_r - 30, cy + card_h - 18
-            box_l = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-            ImageDraw.Draw(box_l).rounded_rectangle(
-                (bx0, by0, bx1, by1),
-                radius=14,
-                fill=(*surface_code, 255),
-                outline=(*(yellow if is_feat else cyan), 140),
+            inner_x1 = body_x
+            inner_x2 = WIDTH - PAD_RIGHT - 24
+            inner_y1 = cy + 16
+            inner_y2 = cy + ch - 16
+            term = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+            ImageDraw.Draw(term).rounded_rectangle(
+                (inner_x1, inner_y1, inner_x2, inner_y2),
+                radius=12,
+                fill=(*SURFACE_CODE, 255),
+                outline=(*(ACCENT_YELLOW if is_feat else ACCENT_CYAN), 130),
                 width=2,
             )
-            canvas = Image.alpha_composite(canvas, box_l)
+            canvas.alpha_composite(term)
             d = ImageDraw.Draw(canvas)
-            plines = _wrap(d, txt, f_code, bx1 - bx0 - 36)[:2]
-            py = by0 + ((by1 - by0) - len(plines) * 26) // 2
-            for ln in plines:
-                d.text((bx0 + 18, py), ln, font=f_code, fill=body_bright)
-                py += 26
-        elif isinstance(raw, (list, tuple)) and len(raw) >= 2:
-            # Paired label + description card (tool_card / myth_fact)
-            lbl, desc = str(raw[0]).upper(), str(raw[1])
-            d.text((chip_x + 58, chip_y + 8), lbl[:28], font=f_ctitle, fill=gold if is_feat else white)
-            # Subtle right-aligned tag pill
-            f_tag = _font("JetBrainsMono-Bold.ttf", 13)
-            ttxt = "KEY" if is_feat else f"0{i}"
-            tb2 = d.textbbox((0, 0), ttxt, font=f_tag)
-            tp_w = (tb2[2] - tb2[0]) + 24
-            tp_x = WIDTH - pad_r - 30 - tp_w
-            tl = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-            ImageDraw.Draw(tl).rounded_rectangle((tp_x, chip_y + 8, tp_x + tp_w, chip_y + 34), radius=13, fill=(*blue, 35), outline=(*cyan, 115), width=2)
-            canvas = Image.alpha_composite(canvas, tl)
-            d = ImageDraw.Draw(canvas)
-            d.text((tp_x + 12, chip_y + 13), ttxt, font=f_tag, fill=cyan)
-
-            dlines = _wrap(d, desc, f_cbody, content_w - 118)[:3]
-            dy = chip_y + 54
-            for ln in dlines:
-                d.text((chip_x + 58, dy), ln, font=f_cbody, fill=body_col)
-                dy += 28
+            block_h = len(lines) * lh
+            ty = inner_y1 + ((inner_y2 - inner_y1) - block_h) // 2
+            for ln in lines:
+                d.text((inner_x1 + 18, ty), ln, font=f_desc, fill=TEXT_BRIGHT)
+                ty += lh
         else:
-            # Clean single-point card (checklist / stat_tip)
-            dlines = _wrap(d, str(raw), f_cbody, content_w - 120)[:3]
-            lh = 28
-            dy = cy + (card_h - len(dlines) * lh) // 2
-            for ln in dlines:
-                d.text((chip_x + 58, dy), ln, font=f_cbody, fill=body_bright)
-                dy += lh
+            block_h = (28 if clean_lbl else 0) + len(lines) * lh
+            ty = cy + (ch - block_h) // 2 - 1
+            if clean_lbl:
+                d.text((body_x, ty), clean_lbl, font=f_lbl, fill=ACCENT_GOLD if is_feat else TEXT_WHITE)
+                ty += 28
+            for ln in lines:
+                d.text((body_x, ty), ln, font=f_desc, fill=TEXT_BODY if clean_lbl else TEXT_BRIGHT)
+                ty += lh
+        cy += ch + gap
 
-        cy += card_h + gap
-
-    # --- CTA pill button (#F9DF50 fill, #050507 ArchivoBlack 20px) ---
-    cta = str(post.get("cta", "SAVE & FOLLOW @AIWITHAFTAB")).upper()[:42]
-    f_cta = _font("ArchivoBlack-Regular.ttf", 20)
-    cb2 = d.textbbox((0, 0), cta, font=f_cta)
-    btn_w = min(content_w, (cb2[2] - cb2[0]) + 68)
-    d.rounded_rectangle((pad_l, cta_y, pad_l + btn_w, cta_y + cta_h), radius=cta_h // 2, fill=yellow)
-    d.text((pad_l + (btn_w - (cb2[2] - cb2[0])) // 2, cta_y + (cta_h - (cb2[3] - cb2[1])) // 2 - cb2[1]), cta, font=f_cta, fill=bg_obsidian)
-
-    # --- Bottom footer bar (1px rgba(255,255,255,0.10) divider + pagination dots) ---
-    fl = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-    fd = ImageDraw.Draw(fl)
-    fd.line([(pad_l, footer_top), (WIDTH - pad_r, footer_top)], fill=(255, 255, 255, 26), width=1)
-    # 5 pagination dots matching STYLE_GUIDE.md (9px inactive, 38px active cyan-blue gradient pill)
-    active_dot = (slot_num - 1) % 5
-    dx = pad_l
-    dot_y = footer_top + 26
-    for di in range(5):
-        if di == active_dot:
-            pill = _linear_grad_rect((38, 9), blue, cyan, radius=5)
-            fl.alpha_composite(pill, (dx, dot_y))
-            dx += 38 + 8
-        else:
-            fd.ellipse((dx, dot_y, dx + 9, dot_y + 9), fill=(255, 255, 255, 51))
-            dx += 9 + 8
-    canvas = Image.alpha_composite(canvas, fl)
-
-    d = ImageDraw.Draw(canvas)
-    f_foot = _font("JetBrainsMono-Bold.ttf", 16)
-    ht_b = d.textbbox((0, 0), handle, font=f_foot)
-    d.text((WIDTH - pad_r - (ht_b[2] - ht_b[0]), footer_top + 22), handle, font=f_foot, fill=cyan)
-
-    mid_txt = "AI With Aftab"
-    f_mid = _font("JetBrainsMono-Regular.ttf", 16)
-    mb = d.textbbox((0, 0), mid_txt, font=f_mid)
-    d.text((WIDTH - pad_r - (ht_b[2] - ht_b[0]) - 24 - (mb[2] - mb[0]), footer_top + 22), mid_txt, font=f_mid, fill=muted)
-
+    _draw_footer_bar(canvas, div_y=div_y, handle=handle, dark=True, cta_text=str(post.get("cta", "")))
     return _save_jpg(canvas, output_path)
 
 
 # ==============================================================================
-# STYLE 5: WARM EDITORIAL SPLIT (Off-white #F7F6F2 paper grid + #D96B43 coral)
+# STYLE 4: WARM EDITORIAL SPLIT (Cream #F7F6F2 paper-grid + coral — NO photo!)
 # ==============================================================================
-def render_split_editorial(post: dict, output_path: pathlib.Path, slot_num: int = 1, total_slots: int = 15, handle: str = "@aiwithaftab") -> pathlib.Path:
-    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (247, 246, 242, 255))
-    d = ImageDraw.Draw(canvas)
-    for x in range(0, WIDTH, 48):
-        d.line([(x, 0), (x, HEIGHT)], fill=(229, 227, 220, 220), width=1)
-    for y in range(0, HEIGHT, 48):
-        d.line([(0, y), (WIDTH, y)], fill=(229, 227, 220, 220), width=1)
-
+def render_split_editorial(
+    post: dict,
+    output_path: pathlib.Path,
+    slot_num: int = 1,
+    total_slots: int = 15,
+    handle: str = "@aiwithaftab",
+) -> pathlib.Path:
+    dm = _scratch_draw()
     ink = (30, 30, 30)
     coral = (217, 107, 67)
     muted = (92, 92, 86)
 
-    # Top editorial header
-    d.text((72, 62), f"NOTEBOOK  ·  {post.get('badge', 'AI GUIDE')}", font=_font("JetBrainsMono-Bold.ttf", 21), fill=coral)
-    d.line([(72, 102), (WIDTH - 72, 102)], fill=ink, width=3)
+    t1 = str(post.get("title", "")).upper().strip()
+    hl_raw = str(post.get("highlight", "")).strip()
+    hl = hl_raw if any(len(w) <= 3 and w.isupper() for w in hl_raw.split()) else hl_raw.title()
+    sub = str(post.get("subtitle", "")).strip()
+    items = _normalize_items(post)[:4]
 
-    # Headline + Caveat marker accent
-    max_w = WIDTH - 144
-    t1 = str(post["title"]).upper()
-    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 84, 48, max_w)
-    d.text((72, 128), t1, font=f_t1, fill=ink)
-    b1 = d.textbbox((72, 128), t1, font=f_t1)
-    y = b1[3] + 12
+    f_t1 = _fit(dm, t1, "ArchivoBlack-Regular.ttf", 64, 38, CONTENT_W)
+    t1_lines = _wrap(dm, t1, f_t1, CONTENT_W)[:2]
+    f_hl = _fit(dm, hl, "Caveat-Bold.ttf", 78, 46, CONTENT_W)
+    f_sub = _inter(24, weight="SemiBold")
+    sub_lines = _wrap(dm, sub, f_sub, CONTENT_W)[:2]
 
-    hl = str(post["highlight"])
-    hl = hl if any(len(w) <= 3 and w.isupper() for w in hl.split()) else hl.title()
-    f_hl = _fit(d, hl, "Caveat-Bold.ttf", 92, 54, max_w)
-    d.text((72, y), hl, font=f_hl, fill=coral)
-    y += 108
+    y = PAD_TOP + 10
+    y += len(t1_lines) * (f_t1.size + 6) + 6
+    hb_hl = dm.textbbox((0, 0), hl, font=f_hl)
+    y += (hb_hl[3] - min(0, hb_hl[1])) + 20
+    y += 14 + len(sub_lines) * 31 + 20
+    area_top = y
 
-    for ln in _wrap(d, str(post["subtitle"]), _font("Poppins-Bold.ttf", 26), max_w)[:2]:
-        d.text((72, y), ln, font=_font("Poppins-Bold.ttf", 26), fill=muted)
-        y += 38
+    body_w = CONTENT_W - 122
+    f_lbl = _archivo(23)
+    f_desc = _inter(26, weight="SemiBold")
+    measured = _measure_card_block(dm, items, body_w, f_desc, lh=34, lbl_gap=29, pad_y=24, min_h=106, max_lines=3)
+    canvas_h, measured, gap = _fit_cards_to_canvas(measured, area_top, CARD_GAP)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
-    # Stacked crisp white editorial cards (vertically balanced for 2, 3, or 4 items!)
-    items = _flatten_items(post)[:4]
-    area_top = max(y + 34, 470)
-    bot = 1135
-    gap = 24
-    card_h = min(210 if len(items) <= 2 else 160, (bot - area_top - gap * (len(items) - 1)) // max(len(items), 1))
-    total_h = len(items) * card_h + max(0, len(items) - 1) * gap
-    cy = area_top + max(0, (bot - area_top - total_h) // 2)
-    for i, txt in enumerate(items, start=1):
-        d.rounded_rectangle((72, cy + 5, WIDTH - 72, cy + card_h + 5), radius=22, fill=(224, 222, 214))
-        d.rounded_rectangle((72, cy, WIDTH - 72, cy + card_h), radius=22, fill=(255, 255, 255), outline=(224, 220, 210), width=2)
-        d.rounded_rectangle((96, cy + (card_h - 56) // 2, 152, cy + (card_h - 56) // 2 + 56), radius=14, fill=coral if i == 1 else ink)
-        d.text((114, cy + (card_h - 56) // 2 + 8), str(i), font=_font("Poppins-Black.ttf", 30), fill=(255, 255, 255))
-        lines = _wrap(d, txt, _font("Poppins-Bold.ttf", 26 if len(items) <= 2 else 24), WIDTH - 290)[:3]
-        lh = 35 if len(items) <= 2 else 32
-        ly = cy + (card_h - len(lines) * lh) // 2
+    canvas = Image.new("RGBA", (WIDTH, canvas_h), (247, 246, 242, 255))
+    d = ImageDraw.Draw(canvas)
+    for x in range(0, WIDTH, 48):
+        d.line([(x, 0), (x, canvas_h)], fill=(229, 227, 220, 220), width=1)
+    for gy in range(0, canvas_h, 48):
+        d.line([(0, gy), (WIDTH, gy)], fill=(229, 227, 220, 220), width=1)
+    d.rectangle((0, 0, WIDTH, 6), fill=coral)
+
+    hy = PAD_TOP + 10
+    for ln in t1_lines:
+        d.text((PAD_LEFT, hy), ln, font=f_t1, fill=ink)
+        hy += f_t1.size + 6
+    d.text((PAD_LEFT, hy), hl, font=f_hl, fill=coral)
+    hl_box = d.textbbox((PAD_LEFT, hy), hl, font=f_hl)
+    hy = hl_box[3] + 18
+    d.rectangle((PAD_LEFT, hy, PAD_LEFT + 116, hy + 5), fill=coral)
+    hy += 14
+    for ln in sub_lines:
+        d.text((PAD_LEFT, hy), ln, font=f_sub, fill=muted)
+        hy += 31
+
+    cy = area_top
+    for idx, (clean_lbl, lines, ch) in enumerate(measured, start=1):
+        _make_card_with_shadow(
+            canvas,
+            (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + ch),
+            radius=16,
+            fill_rgb=(255, 255, 255),
+            border_rgba=(224, 220, 210, 255),
+            border_w=2,
+            shadow_rgba=(30, 30, 30, 22),
+        )
+        d = ImageDraw.Draw(canvas)
+        chip_sz = 46
+        cx0 = PAD_LEFT + 22
+        cy0 = cy + (ch - chip_sz) // 2
+        d.rounded_rectangle((cx0, cy0, cx0 + chip_sz, cy0 + chip_sz), radius=12, fill=coral if idx == 1 else ink)
+        f_n = _mono(19, bold=True)
+        nwc, nhc = _text_size(d, f"0{idx}", f_n)
+        d.text((cx0 + (chip_sz - nwc) // 2, cy0 + (chip_sz - nhc) // 2 - 2), f"0{idx}", font=f_n, fill=TEXT_WHITE)
+
+        body_x = cx0 + chip_sz + 18
+        block_h = (29 if clean_lbl else 0) + len(lines) * 34
+        ty = cy + (ch - block_h) // 2 - 1
+        if clean_lbl:
+            d.text((body_x, ty), clean_lbl, font=f_lbl, fill=coral if idx == 1 else ink)
+            ty += 29
         for ln in lines:
-            d.text((178, ly), ln, font=_font("Poppins-Bold.ttf", 26 if len(items) <= 2 else 24), fill=ink)
-            ly += lh
-        cy += card_h + gap
+            d.text((body_x, ty), ln, font=f_desc, fill=ink)
+            ty += 34
+        cy += ch + gap
 
-    # Clean minimal author bar (no photo — portrait reserved for hero & news cards!)
-    d.line([(72, 1180), (WIDTH - 72, 1180)], fill=(214, 210, 200), width=2)
-    d.text((72, 1216), f"Aftab Hussain  ·  {handle}", font=_font("ArchivoBlack-Regular.ttf", 26), fill=ink)
-    d.text((72, 1254), str(post.get("cta", "Save this framework for later")).title()[:46], font=_inter(21, "Bold"), fill=coral)
-    if LOGO_PATH.exists():
-        lg = Image.open(LOGO_PATH).convert("RGBA")
-        lg.thumbnail((52, 52), Image.Resampling.LANCZOS)
-        d.ellipse((WIDTH - 134, 1214, WIDTH - 72, 1276), fill=(15, 23, 42))
-        canvas.alpha_composite(lg, (WIDTH - 103 - lg.width // 2, 1245 - lg.height // 2))
+    _draw_footer_bar(canvas, div_y=div_y, handle=handle, dark=False, right_accent=coral)
     return _save_jpg(canvas, output_path)
 
 
 # ==============================================================================
-# STYLE 6: MODERN SAAS GUIDE (Clean white/navy/blue editorial — ZERO mascot!)
+# STYLE 5: MODERN SAAS GUIDE (Clean white/navy/blue — NO photo, NO mascot!)
 # ==============================================================================
-def render_modern_guide(post: dict, output_path: pathlib.Path, slot_num: int = 1, total_slots: int = 15, handle: str = "@aiwithaftab") -> pathlib.Path:
-    canvas = Image.new("RGBA", (WIDTH, HEIGHT), (244, 247, 252, 255))
-    d = ImageDraw.Draw(canvas)
-
-    # Subtle architectural dot grid
-    for x in range(48, WIDTH, 48):
-        for y in range(48, HEIGHT, 48):
-            d.ellipse((x - 1, y - 1, x + 1, y + 1), fill=(203, 213, 225, 190))
-
+def render_modern_guide(
+    post: dict,
+    output_path: pathlib.Path,
+    slot_num: int = 1,
+    total_slots: int = 15,
+    handle: str = "@aiwithaftab",
+) -> pathlib.Path:
+    dm = _scratch_draw()
     navy = (15, 23, 42)
     royal = (29, 78, 216)
     sky = (219, 234, 254)
     slate = (71, 85, 105)
-    white = (255, 255, 255)
 
-    # Crisp top bar
-    d.rectangle((0, 0, WIDTH, 14), fill=royal)
+    t1 = str(post.get("title", "")).upper().strip()
+    t2 = str(post.get("highlight", "")).upper().strip()
+    sub = str(post.get("subtitle", "")).strip()
+    items = _normalize_items(post)[:4]
 
-    # Top row: clean topic pill + slot counter
-    badge = str(post.get("badge", "PRACTICAL GUIDE")).upper()[:22]
-    f_b = _font("Poppins-Bold.ttf", 20)
-    bb = d.textbbox((0, 0), badge, font=f_b)
-    d.rounded_rectangle((68, 56, 68 + (bb[2] - bb[0]) + 44, 104), radius=24, fill=sky, outline=royal, width=2)
-    d.text((90, 67), badge, font=f_b, fill=royal)
+    f_t1 = _fit(dm, t1, "ArchivoBlack-Regular.ttf", 64, 38, CONTENT_W)
+    t1_lines = _wrap(dm, t1, f_t1, CONTENT_W)[:2]
+    f_t2 = _fit(dm, t2, "ArchivoBlack-Regular.ttf", 52, 32, CONTENT_W)
+    t2_lines = _wrap(dm, t2, f_t2, CONTENT_W)[:2]
+    f_sub = _inter(24, weight="SemiBold")
+    sub_lines = _wrap(dm, sub, f_sub, CONTENT_W)[:2]
 
-    st = f"{handle}  ·  {slot_num:02d}/{total_slots:02d}"
-    f_st = _font("JetBrainsMono-Bold.ttf", 19)
-    sb = d.textbbox((0, 0), st, font=f_st)
-    d.text((WIDTH - 68 - (sb[2] - sb[0]), 68), st, font=f_st, fill=slate)
+    y = PAD_TOP + 12
+    y += len(t1_lines) * (f_t1.size + 6) + 4
+    y += len(t2_lines) * (f_t2.size + 6) + 14
+    y += 14 + len(sub_lines) * 31 + 20
+    area_top = y
 
-    # Authoritative headline
-    max_w = WIDTH - 136
-    t1 = str(post["title"]).upper()
-    f_t1 = _fit(d, t1, "Poppins-Black.ttf", 84, 48, max_w)
-    d.text((68, 146), t1, font=f_t1, fill=navy)
-    y = d.textbbox((68, 146), t1, font=f_t1)[3] + 10
+    body_w = CONTENT_W - 128
+    f_lbl = _archivo(23)
+    f_desc = _inter(26, weight="SemiBold")
+    measured = _measure_card_block(dm, items, body_w, f_desc, lh=34, lbl_gap=29, pad_y=24, min_h=106, max_lines=3)
+    canvas_h, measured, gap = _fit_cards_to_canvas(measured, area_top, CARD_GAP)
+    div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
-    t2 = str(post["highlight"]).upper()
-    f_t2 = _fit(d, t2, "Poppins-Black.ttf", 68, 40, max_w)
-    d.text((68, y), t2, font=f_t2, fill=royal)
-    y = d.textbbox((68, y), t2, font=f_t2)[3] + 22
+    canvas = Image.new("RGBA", (WIDTH, canvas_h), (244, 247, 252, 255))
+    d = ImageDraw.Draw(canvas)
+    for x in range(48, WIDTH, 48):
+        for gy in range(48, canvas_h, 48):
+            d.ellipse((x - 1, gy - 1, x + 1, gy + 1), fill=(203, 213, 225, 190))
+    d.rectangle((0, 0, WIDTH, 8), fill=royal)
 
-    # Crisp accent underline + subtitle
-    y += 10
-    d.rectangle((68, y, 220, y + 7), fill=royal)
-    y += 28
-    for ln in _wrap(d, str(post["subtitle"]), _font("Poppins-Bold.ttf", 27), max_w)[:2]:
-        d.text((68, y), ln, font=_font("Poppins-Bold.ttf", 27), fill=slate)
-        y += 39
+    hy = PAD_TOP + 12
+    for ln in t1_lines:
+        d.text((PAD_LEFT, hy), ln, font=f_t1, fill=navy)
+        hy += f_t1.size + 6
+    hy += 2
+    for ln in t2_lines:
+        d.text((PAD_LEFT, hy), ln, font=f_t2, fill=royal)
+        hy += f_t2.size + 6
+    hy += 8
+    d.rectangle((PAD_LEFT, hy, PAD_LEFT + 116, hy + 5), fill=royal)
+    hy += 14
+    for ln in sub_lines:
+        d.text((PAD_LEFT, hy), ln, font=f_sub, fill=slate)
+        hy += 31
 
-    # Clean elevated white stacked cards (no mascot, crisp hierarchy!)
-    items = _flatten_items(post)[:4]
-    area_top = max(y + 34, 470)
-    area_bot = 1140
-    gap = 20
-    ch = min(195 if len(items) <= 2 else 155, (area_bot - area_top - gap * (len(items) - 1)) // max(len(items), 1))
-    total_h = len(items) * ch + max(0, len(items) - 1) * gap
-    cy = area_top + max(0, (area_bot - area_top - total_h) // 2)
+    cy = area_top
+    for idx, (clean_lbl, lines, ch) in enumerate(measured, start=1):
+        _make_card_with_shadow(
+            canvas,
+            (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + ch),
+            radius=16,
+            fill_rgb=(255, 255, 255),
+            border_rgba=(203, 213, 225, 255),
+            border_w=2,
+            shadow_rgba=(15, 23, 42, 22),
+        )
+        d = ImageDraw.Draw(canvas)
+        d.rectangle((PAD_LEFT, cy + 18, PAD_LEFT + 7, cy + ch - 18), fill=royal if idx % 2 == 1 else navy)
+        chip_sz = 44
+        cx0 = PAD_LEFT + 26
+        cy0 = cy + (ch - chip_sz) // 2
+        d.ellipse((cx0, cy0, cx0 + chip_sz, cy0 + chip_sz), fill=sky)
+        f_n = _mono(18, bold=True)
+        nwc, nhc = _text_size(d, f"0{idx}", f_n)
+        d.text((cx0 + (chip_sz - nwc) // 2, cy0 + (chip_sz - nhc) // 2 - 2), f"0{idx}", font=f_n, fill=royal)
 
-    for i, txt in enumerate(items, start=1):
-        d.rounded_rectangle((68, cy + 6, WIDTH - 68, cy + ch + 6), radius=20, fill=(216, 226, 240))
-        d.rounded_rectangle((68, cy, WIDTH - 68, cy + ch), radius=20, fill=white, outline=(203, 213, 225), width=2)
-        d.rectangle((68, cy + 22, 78, cy + ch - 22), fill=royal if i % 2 == 1 else navy)
-        # Number circle
-        d.ellipse((104, cy + (ch - 52) // 2, 156, cy + (ch - 52) // 2 + 52), fill=sky)
-        d.text((120, cy + (ch - 52) // 2 + 8), str(i), font=_font("Poppins-Black.ttf", 26), fill=royal)
-        lines = _wrap(d, txt, _font("Poppins-Bold.ttf", 25 if len(items) <= 3 else 23), WIDTH - 280)[:3]
-        lh = 34 if len(items) <= 3 else 31
-        ly = cy + (ch - len(lines) * lh) // 2
+        body_x = cx0 + chip_sz + 18
+        block_h = (29 if clean_lbl else 0) + len(lines) * 34
+        ty = cy + (ch - block_h) // 2 - 1
+        if clean_lbl:
+            d.text((body_x, ty), clean_lbl, font=f_lbl, fill=royal if idx == 1 else navy)
+            ty += 29
         for ln in lines:
-            d.text((180, ly), ln, font=_font("Poppins-Bold.ttf", 25 if len(items) <= 3 else 23), fill=navy)
-            ly += lh
+            d.text((body_x, ty), ln, font=f_desc, fill=navy)
+            ty += 34
         cy += ch + gap
 
-    # Clean footer bar
-    d.line([(68, 1200), (WIDTH - 68, 1200)], fill=(203, 213, 225), width=2)
-    cta = str(post.get("cta", "Save for later & follow @aiwithaftab")).upper()[:46]
-    f_cta = _fit(d, cta, "Poppins-Black.ttf", 24, 18, WIDTH - 240)
-    d.text((68, 1236), cta, font=f_cta, fill=navy)
-    if LOGO_PATH.exists():
-        lg = Image.open(LOGO_PATH).convert("RGBA").resize((52, 52), Image.Resampling.LANCZOS)
-        d.ellipse((WIDTH - 122, 1224, WIDTH - 66, 1280), fill=navy)
-        canvas.alpha_composite(lg, (WIDTH - 120, 1226))
+    _draw_footer_bar(canvas, div_y=div_y, handle=handle, dark=False, right_accent=royal)
     return _save_jpg(canvas, output_path)

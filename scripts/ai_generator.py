@@ -53,7 +53,7 @@ def _build_prompt(pillar: str, slot_index: int, date_str: str) -> str:
         "stat_tip": '"items": ["point 1 <= 75 chars", "point 2 <= 75 chars", "point 3 <= 75 chars"] (3 strings)',
     }[layout]
 
-    return f"""You are Aftab Hussain (@aiwithaftab), a credible AI Expert, Consultant, and Entrepreneur.
+    return f"""You are Aftab Hussain (@aiwithaftab), an AI Agent, Automation & Consultant educator and entrepreneur.
 Write ONE high-authority, high-engagement educational social media post designed to grow real followers, saves, comments, and shares.
 Date: {date_str}, Slot: {slot_index + 1}
 Pillar: {meta['label']} (AI tools, AI learning, AI for businesses, AI automation skills).
@@ -63,18 +63,19 @@ Layout: {layout}
 Return ONLY a valid raw JSON object (NO markdown fences, NO commentary) with these exact keys:
 - "title": sharp uppercase headline (<= 22 chars, authority/benefit-driven, NO emojis)
 - "highlight": punchy uppercase second line (<= 24 chars, NO emojis)
-- "badge": short uppercase pill label (<= 18 chars, NO emojis, e.g. "CONSULTANT NOTE", "AI PLAYBOOK", "COST REALITY", "FOUNDER BRIEF")
+- "badge": short uppercase topic key (<= 18 chars, NO emojis, internal metadata only)
 - "subtitle": 1 concise sharp sentence (<= 88 chars, NO emojis)
 - {layout_spec}
-- "cta": uppercase bottom CTA (<= 36 chars, NO emojis — e.g. "SAVE THIS & FOLLOW @AIWITHAFTAB")
+- "cta": uppercase bottom CTA (<= 36 chars, NO emojis — e.g. "DM 'AUDIT' FOR WORKFLOW HELP")
 - "caption": scroll-stopping Facebook/Instagram caption (450-750 chars, natural English with occasional subtle Roman Urdu connector ONLY where it feels authentic):
     * Line 1: bold, specific thumb-stopping hook (no fluff!)
-    * Short 1-2 line paragraphs (easy mobile reading)
+    * Short 1-2 line paragraphs; use single newlines between numbered list items (no blank lines between 1., 2., 3.)
     * Clear consultant-level takeaway (show real judgment, NOT generic textbook definitions)
     * Final line: 1 specific question or A-vs-B prompt to spark real comments (NO hashtags — appended automatically).
 
 STRICT ANTI-GENERIC RULES:
 - BANNED cliché words/phrases: "In today's fast-paced world", "game-changer", "revolutionize", "unlock the power", "unleash", "delve", "let's dive in", "skyrocket", "secret hack".
+- Do NOT mention Contra or external freelancer marketplaces.
 - Do NOT invent fake revenue figures, fake client counts, fake testimonials, or unverified prices.
 - EXACT COUNT RULE: If "title", "highlight", or "subtitle" mentions ANY count (e.g. "3-part", "4 tips", "5 steps"), it MUST EXACTLY match the exact number of items in "items". Never write "4-part" when returning 3 items!
 - ASCII punctuation only on image fields (title, highlight, badge, subtitle, items, cta) so fonts render cleanly.
@@ -230,7 +231,7 @@ def generate_news_post(article: dict, slot_index: int, date_str: str) -> dict:
     summary = str(article.get("summary", "")).strip()
     link = str(article.get("link", "")).strip()
 
-    prompt = f"""You are Aftab Hussain (@aiwithaftab), a credible Pakistani AI Expert, Consultant, and Entrepreneur summarizing a REAL latest AI news story.
+    prompt = f"""You are Aftab Hussain (@aiwithaftab), a credible Pakistani AI Agent, Automation & Consultant educator summarizing a REAL latest AI news story.
 Source: {source}
 Headline: {headline}
 Summary: {summary}

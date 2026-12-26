@@ -288,7 +288,7 @@ def _build_backgrounds() -> Tuple[Image.Image, Image.Image]:
 
 
 def _faded_cutout(target_h: int, fade_bottom_pct: float = 0.34, opacity: float = 1.0) -> Image.Image:
-    """Large transparent portrait cutout with smooth bottom alpha fade (zero circle!)."""
+    """Large transparent portrait cutout with smooth 22% shoulder-side + bottom alpha fade (zero circle!)."""
     if CUTOUT_PATH.exists():
         im = Image.open(CUTOUT_PATH).convert("RGBA")
     elif PORTRAIT_PATH.exists():
@@ -302,19 +302,17 @@ def _faded_cutout(target_h: int, fade_bottom_pct: float = 0.34, opacity: float =
     r, g, b, a = im.split()
     fade_start = int(nh * (1.0 - max(0.05, min(0.85, fade_bottom_pct))))
     fade_len = max(1, nh - fade_start)
-    lut_y = [1.0 if y < fade_start else max(0.0, 1.0 - ((y - fade_start) / fade_len) ** 1.35) for y in range(nh)]
-    side_fade = max(1, int(nw * 0.08))
+    lut_y = [1.0 if y < fade_start else max(0.0, 1.0 - ((y - fade_start) / fade_len) ** 1.3) for y in range(nh)]
+    side_fade = max(1, int(nw * 0.22))
     lut_x = [
-        min(1.0, x / side_fade, (nw - 1 - x) / side_fade)
+        min(1.0, (x / side_fade) ** 1.45, ((nw - 1 - x) / side_fade) ** 1.45)
         for x in range(nw)
     ]
     apx = a.load()
     for y in range(nh):
         my = lut_y[y] * opacity
-        # Apply gentle side feather only on lower torso/sleeves so face stays 100% sharp
-        use_side = y > int(nh * 0.45)
         for x in range(nw):
-            m = my * (lut_x[x] if use_side else 1.0)
+            m = my * lut_x[x]
             if m < 0.999:
                 apx[x, y] = int(apx[x, y] * m)
     return Image.merge("RGBA", (r, g, b, a))
@@ -389,9 +387,11 @@ def _render_frame(
     # INTRO (Clean authoritative opening — NO "WAIT! 3-SEC HOOK"!)
     # ==========================================================
     if role == "intro":
-        # Soft cyan-blue rim halo behind the LARGE faded portrait cutout
+        # Subtle cyan (#38BDF8) + warm gold (#FACC15) rim halo behind the LARGE faded portrait cutout
         halo = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        ImageDraw.Draw(halo).ellipse((190, 210, 890, 910), fill=(41, 197, 230, 62))
+        hd = ImageDraw.Draw(halo)
+        hd.ellipse((180, 220, 620, 740), fill=(56, 189, 248, 72))
+        hd.ellipse((460, 240, 900, 760), fill=(250, 204, 21, 56))
         halo = halo.filter(ImageFilter.GaussianBlur(radius=95))
         frame = Image.alpha_composite(frame, halo)
 
@@ -399,16 +399,25 @@ def _render_frame(
         px = (WIDTH - portrait_img.width) // 2
         py = 195 + slide_y // 2
         frame.alpha_composite(portrait_img, (px, py))
-        d = ImageDraw.Draw(frame)
 
-        # Name pill cleanly overlapping the faded lower suit
-        nw, nh = 360, 58
-        nx, ny = (WIDTH - nw) // 2, py + portrait_img.height - 92
-        d.rounded_rectangle((nx, ny, nx + nw, ny + nh), radius=29, fill=yellow)
-        fn = _font("ArchivoBlack-Regular.ttf", 25)
+        # Compact dark chest pill (never covers face)
+        fn = _font("ArchivoBlack-Regular.ttf", 22)
+        fr = _font("JetBrainsMono-Bold.ttf", 14)
         nt = "AFTAB HUSSAIN"
-        nb = d.textbbox((0, 0), nt, font=fn)
-        d.text((WIDTH // 2 - (nb[2] - nb[0]) // 2, ny + 14), nt, font=fn, fill=navy)
+        rt = "AI AGENT | AUTOMATION | CONSULTANT"
+        nb = ImageDraw.Draw(frame).textbbox((0, 0), nt, font=fn)
+        rb = ImageDraw.Draw(frame).textbbox((0, 0), rt, font=fr)
+        nw = max(nb[2] - nb[0], rb[2] - rb[0]) + 60
+        nh = 70
+        nx, ny = (WIDTH - nw) // 2, py + portrait_img.height - 102
+        pill = Image.new("RGBA", frame.size, (0, 0, 0, 0))
+        pd = ImageDraw.Draw(pill)
+        pd.rounded_rectangle((nx, ny + 4, nx + nw, ny + nh + 4), radius=34, fill=(0, 0, 0, 140))
+        pd.rounded_rectangle((nx, ny, nx + nw, ny + nh), radius=34, fill=(6, 9, 14, 238), outline=(56, 189, 248, 170), width=2)
+        frame = Image.alpha_composite(frame, pill)
+        d = ImageDraw.Draw(frame)
+        d.text((WIDTH // 2 - (nb[2] - nb[0]) // 2, ny + 10), nt, font=fn, fill=white)
+        d.text((WIDTH // 2 - (rb[2] - rb[0]) // 2, ny + 40), rt, font=fr, fill=(250, 204, 21))
 
         # Direct informative headline
         f_h = _fit(d, heading, "ArchivoBlack-Regular.ttf", 78, 46, WIDTH - 140)

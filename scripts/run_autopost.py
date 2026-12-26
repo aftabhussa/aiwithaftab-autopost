@@ -23,6 +23,7 @@ import html
 import json
 import os
 import pathlib
+import re
 import sys
 from typing import Dict, List
 from zoneinfo import ZoneInfo
@@ -120,9 +121,21 @@ def _today_posted_count(history: dict, date_str: str) -> int:
     return sum(1 for item in history.get("posted", []) if item.get("date") == date_str)
 
 
+def _clean_caption_spacing(text: str) -> str:
+    """Collapse excessive blank lines and tighten consecutive numbered list items."""
+    text = text.replace("\r\n", "\n").replace("\r", "\n").strip()
+    text = re.sub(r"\n{3,}", "\n\n", text)
+    # Remove blank lines between consecutive numbered list items (1. ... \n\n 2. ...)
+    prev = None
+    while prev != text:
+        prev = text
+        text = re.sub(r"(?m)^(\d+[.)]\s+.*)\n{2,}(?=\d+[.)]\s+)", r"\1\n", text)
+    return text
+
+
 def _format_caption(post: dict, handle: str) -> str:
     meta = PILLAR_META[post["pillar"]]
-    caption = post["caption"].strip().replace("@aiwithaftab", handle)
+    caption = _clean_caption_spacing(post["caption"].strip().replace("@aiwithaftab", handle))
     return f"{caption}\n\n{meta['hashtags']}"
 
 
@@ -306,7 +319,7 @@ def cmd_prepare_slot() -> None:
         out_path = day_dir / filename
         _, duration = render_urdu_reel_mp4(script, out_path, handle=handle)
         meta = PILLAR_META[pillar]
-        full_caption = f"{script['caption'].strip()}\n\n{meta['hashtags']} #UrduAI #AIReels #TechUrdu"
+        full_caption = f"{_clean_caption_spacing(script['caption'].strip())}\n\n{meta['hashtags']} #UrduAI #AIReels #TechUrdu"
         pending = {
             "date": date_str,
             "slot": slot,

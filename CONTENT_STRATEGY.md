@@ -1,7 +1,7 @@
 # High-End Social Media Content Strategy — Aftab Hussain (`@aiwithaftab`)
 
-**Positioning:** AI Expert · AI Consultant · Entrepreneur  
-**Visual Design System:** Strictly follow [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) (extracted from `ai_with_aftab_antigravity_5features_guide.pdf`: `#050507` obsidian blueprint grid, `#0D141D` cards, `#29C5E6` / `#0E9EF8` / `#F9DF50` / `#E5B82A` palette, `Archivo Black` + `Inter` + `JetBrains Mono` + `Instrument Serif Italic`, exact padding, borders, radii, shadows, and header/footer pagination specs).  
+**Positioning:** AI Agent, Automation & Consultant (`AI AGENT | AUTOMATION | CONSULTANT`)  
+**Visual Design System:** Strictly follow [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) (extracted from `ai_with_aftab_antigravity_5features_guide.pdf`: `#050507` obsidian blueprint grid, `#0D141D` cards, `#29C5E6` / `#0E9EF8` / `#F9DF50` / `#E5B82A` palette, `Archivo Black` + `Inter` + `JetBrains Mono` + `Instrument Serif Italic`). Content-snug `1080×1080..1350` auto-expand canvas (Instagram `4:5`–`1:1` safe), tight balanced spacing, zero eyebrow pills, zero slot counters, zero boxed footer slogans, zero Contra references.  
 **Goal:** Maximum followers, saves, shares, comments, and qualified consulting DMs on Facebook (`AI With Aftab`) & Instagram (`@aiwithaftab`) — powered **100% automatically for \$0/month**.
 
 ---
@@ -58,4 +58,4 @@ Automation brings **consistency & reach** — **your real presence converts foll
    - *Best free AI stack / starting roadmap*
    - *1 real working automation demo* (like this \$0 GitHub autopost system!)
 3. **Once a week, check Insights** → double down on the top 2 saved/shared topics and mention them in DMs/Stories.
-4. **Update your bio CTA** to point straight to your Contra profile or DM keyword (e.g., *"DM 'AUTOMATE' for a free workflow check"*).
+4. **Update your bio CTA** to point straight to a direct DM keyword (e.g., *"DM 'AUTOMATE' for a free workflow check"*).
