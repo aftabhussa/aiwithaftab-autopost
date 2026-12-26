@@ -16,8 +16,25 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-25T23:42:49.325914+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 1,
+      "id": "li_build_01",
+      "pillar": "BUILD_FOR_BUSINESS",
+      "card_style": "saas_framework",
+      "title": "RELIABLE AI WORKFLOW",
+      "highlight": "4-LAYER BUILD PATTERN",
+      "rel_image": "2026-12-26/li_slot_01_li_build_01.jpg",
+      "full_text": "Most teams blame the AI model when a business automation breaks.\n\nNine times out of ten, the model was fine. The architecture around it was missing.\n\nWhen I build an AI workflow for a business, I structure it as a 4-layer system:\n\n1. Trigger layer: Collect clean, predictable inputs via webhook, form, or schedule. Garbage input guarantees noisy output.\n2. AI layer: Ask the model for strict JSON with explicit keys. Downstream tools should never parse conversational paragraphs.\n3. Guardrail layer: Run plain deterministic code to verify required fields, count integrity, banned words, and formatting.\n4. Fallback layer: If an API times out or confidence drops, fail gracefully into a human review queue and log the payload.\n\nNotice how little of that depends on chasing the newest model release.\n\nReliable operations come from boring engineering wrapped around capable models.\n\nWhere do your current automations break most often: input quality, prompt drift, or silent API failures?\n\n#AIAutomation #WorkflowDesign #BusinessSystems #AIEngineering",
+      "post_urn": "urn:li:share:7542492776391655424",
+      "image_urn": "urn:li:image:D4D10AQFmF935RFftlg",
+      "api_version": "202611",
+      "source": "content_bank",
+      "status": "LIVE",
+      "published_at": "2026-12-26T12:33:28.828023+05:00"
     }
   ],
-  "bank_cursor": 0,
+  "bank_cursor": 1,
   "news_urls": []
 }
