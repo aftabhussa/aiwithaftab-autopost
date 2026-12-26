@@ -429,6 +429,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T18:04:19.798218+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 12,
+      "id": "news_2026-12-26_12",
+      "pillar": "AI_BUSINESS",
+      "layout": "stat_tip",
+      "style": "breaking_news_text",
+      "fb_mode": "text",
+      "news_url": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
+      "title": "ANTHROPIC AI AGENTS RULE",
+      "highlight": "AGENTS RUN THE SHOW",
+      "rel_image": "posts/2026-12-26/slot_12_news_2026-12-26_12.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_12_news_2026-12-26_12.jpg",
+      "full_caption": "Major update from the AI world: Anthropic is now practically being run by tens of thousands of AI agents, while human employees are left struggling to catch up! 🤖📉\n\nIndependent researchers embedded inside the frontier lab report that autonomous agents are taking over core operational tasks.\n\nThis marks a massive shift in how top AI labs function daily.\n\nIska aap ke kaam / business par asar:\n- Daily operations will rely more on autonomous agents.\n- Humans must shift from doers to high-level supervisors.\n- Speed of execution will increase drastically for early adopters.\n\nKya aap apni company me saara kaam AI agents ke hawale karne ke liye tayyar hain, ya yeh thora zyada risky hai? Comments me batayein!\n\nSource: TechCrunch AI\n\nRead more: https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/\n\n#AIForBusiness #BusinessGrowth #AIwithAftab #SmallBusinessAI #StartupTips #Entrepreneurship #WorkSmarter #BusinessAutomation",
+      "results": {
+        "facebook": "558140044038859_122203635134694385",
+        "instagram": "17983012188172271"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T19:02:24.004113+05:00"
     }
   ],
   "bank_cursor": 5,
@@ -437,6 +459,7 @@
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
     "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
     "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
-    "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/"
+    "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
+    "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/"
   ]
 }
