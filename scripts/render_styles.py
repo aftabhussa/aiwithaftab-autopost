@@ -324,15 +324,16 @@ def render_breaking_news_card(post: dict, output_path: pathlib.Path, slot_num: i
             by += 35
         by += max(26, step - 70)
 
-    # Bottom reporter strip with Aftab's transparent faded bust cutout (NO circle!)
+    # Bottom reporter strip with clean circular headshot on white background (zero rough cutout edges!)
     strip_y = 1140
     d.line([(68, strip_y), (WIDTH - 68, strip_y)], fill=ink, width=3)
+    avatar = _circular_portrait(92, border_col=blue, border_w=4)
+    canvas.alpha_composite(avatar, (68, strip_y + 38))
+    d = ImageDraw.Draw(canvas)
     f_rep = _font("ArchivoBlack-Regular.ttf", 27)
     f_subrep = _inter(21, "Medium")
-    d.text((68, strip_y + 62), f"Curated by Aftab Hussain  ({handle})", font=f_rep, fill=ink)
-    d.text((68, strip_y + 104), "Daily AI News Brief  ·  Read the full story in caption", font=f_subrep, fill=slate)
-    cut = _faded_cutout(target_h=215, fade_bottom_pct=0.22, opacity=1.0)
-    canvas.alpha_composite(cut, (WIDTH - 60 - cut.width, HEIGHT - cut.height))
+    d.text((186, strip_y + 48), f"Curated by Aftab Hussain  ({handle})", font=f_rep, fill=ink)
+    d.text((186, strip_y + 88), "Daily AI News Brief  ·  Read the full story in caption", font=f_subrep, fill=slate)
     return _save_jpg(canvas, output_path)
 
 
@@ -708,12 +709,15 @@ def render_split_editorial(post: dict, output_path: pathlib.Path, slot_num: int 
             ly += lh
         cy += card_h + gap
 
-    # Bottom author bar with Aftab's transparent faded cutout (NO circle!)
-    d.line([(72, 1170), (WIDTH - 72, 1170)], fill=(214, 210, 200), width=2)
-    d.text((72, 1212), f"Aftab Hussain  ·  {handle}", font=_font("ArchivoBlack-Regular.ttf", 26), fill=ink)
-    d.text((72, 1252), str(post.get("cta", "Save this framework for later")).title()[:46], font=_inter(21, "Bold"), fill=coral)
-    cut = _faded_cutout(target_h=215, fade_bottom_pct=0.24, opacity=1.0)
-    canvas.alpha_composite(cut, (WIDTH - 64 - cut.width, HEIGHT - cut.height))
+    # Clean minimal author bar (no photo — portrait reserved for hero & news cards!)
+    d.line([(72, 1180), (WIDTH - 72, 1180)], fill=(214, 210, 200), width=2)
+    d.text((72, 1216), f"Aftab Hussain  ·  {handle}", font=_font("ArchivoBlack-Regular.ttf", 26), fill=ink)
+    d.text((72, 1254), str(post.get("cta", "Save this framework for later")).title()[:46], font=_inter(21, "Bold"), fill=coral)
+    if LOGO_PATH.exists():
+        lg = Image.open(LOGO_PATH).convert("RGBA")
+        lg.thumbnail((52, 52), Image.Resampling.LANCZOS)
+        d.ellipse((WIDTH - 134, 1214, WIDTH - 72, 1276), fill=(15, 23, 42))
+        canvas.alpha_composite(lg, (WIDTH - 103 - lg.width // 2, 1245 - lg.height // 2))
     return _save_jpg(canvas, output_path)
 
 
