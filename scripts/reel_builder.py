@@ -1681,6 +1681,38 @@ def _apply_transition(prev_img: Image.Image, next_img: Image.Image, t: float, mo
 # ==============================================================================
 # PUBLIC ENTRYPOINT
 # ==============================================================================
+def _verify_voice_wav(wav_path: pathlib.Path, min_rms: float = 0.015) -> float:
+    """Confirm synthesized voiceover WAV contains real audible speech (never blank/silent)."""
+    if not wav_path.exists() or wav_path.stat().st_size < 4096:
+        raise RuntimeError(f"Voiceover WAV missing or empty: {wav_path}")
+    samples = _read_wav_float(wav_path)
+    rms = float(np.sqrt(np.mean(samples * samples) + 1e-12)) if len(samples) else 0.0
+    if rms < min_rms:
+        raise RuntimeError(f"Voiceover WAV too quiet/silent (RMS={rms:.5f} < {min_rms:.5f})")
+    return rms
+
+
+def _verify_mp4_has_voiceover(mp4_path: pathlib.Path, min_mean_db: float = -38.0) -> None:
+    """Hard safety gate: block any Reel MP4 missing an active, audible audio stream."""
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=codec_name,channels", "-of", "default=noprint_wrappers=1", str(mp4_path)],
+        capture_output=True, text=True,
+    )
+    if probe.returncode != 0 or "codec_name=" not in probe.stdout:
+        raise RuntimeError(f"Reel safety gate failed: no audio stream found in {mp4_path.name}")
+    vd = subprocess.run(
+        ["ffmpeg", "-i", str(mp4_path), "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    match = re.search(r"mean_volume:\s*([-\d.]+)\s*dB", vd.stderr)
+    if not match:
+        raise RuntimeError(f"Reel safety gate failed: could not measure volume for {mp4_path.name}")
+    mean_db = float(match.group(1))
+    if mean_db < min_mean_db:
+        raise RuntimeError(f"Reel safety gate failed: audio too quiet ({mean_db:.1f} dB < {min_mean_db:.1f} dB)")
+    print(f"[reel_gate] Verified audible voiceover track ({mean_db:.1f} dB mean)")
+
+
 def render_urdu_reel_mp4(
     script: dict,
     output_mp4: pathlib.Path,
@@ -1696,11 +1728,22 @@ def render_urdu_reel_mp4(
     tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="aiwithaftab_reel_"))
     try:
         gem = _synthesize_gemini_single_take(scenes, tmp_dir)
+        raw_voice: Optional[pathlib.Path] = None
+        raw_timings: List[Tuple[float, float]] = []
         if gem is not None:
-            raw_voice, raw_timings = gem
-        else:
-            print("[reel_tts] Falling back to edge-tts.")
+            cand_voice, cand_timings = gem
+            try:
+                v_rms = _verify_voice_wav(cand_voice)
+                print(f"[reel_gate] Gemini voiceover OK (RMS={v_rms:.4f})")
+                raw_voice, raw_timings = cand_voice, cand_timings
+            except RuntimeError as exc:
+                print(f"[reel_gate] Gemini voiceover rejected ({exc}); falling back to edge-tts.")
+
+        if raw_voice is None:
+            print("[reel_tts] Falling back to edge-tts (mandatory voiceover).")
             raw_voice, raw_timings = _synthesize_edge_fallback(scenes, tmp_dir, voice=voice)
+            v_rms = _verify_voice_wav(raw_voice)
+            print(f"[reel_gate] edge-tts voiceover OK (RMS={v_rms:.4f})")
 
         master_wav, timings, rms_env = _master_audio_with_music_and_sfx(raw_voice, raw_timings, scene_visuals, tmp_dir)
         total_dur = timings[-1][1]
@@ -1793,6 +1836,7 @@ def render_urdu_reel_mp4(
         if ret != 0 or pipe_error is not None:
             raise RuntimeError(f"FFmpeg reel encode failed ({ret}, {pipe_error}): {stderr_txt[-800:]}")
 
+        _verify_mp4_has_voiceover(output_mp4)
         final_dur = _probe_duration(output_mp4)
         print(f"[reel_builder] Rendered pro Reel: {output_mp4.name} ({final_dur:.2f}s, visuals={scene_visuals})")
         return output_mp4, final_dur

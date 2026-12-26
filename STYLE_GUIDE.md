@@ -123,3 +123,42 @@ All fonts live in `assets/fonts/`:
 3. **Zero Third-Party Branding:** Always sign headers/footers exclusively as **`AI With Aftab`** / **`@ai_with_aftab`** (or `@aiwithaftab` per platform handle).
 4. **Vector Text Output:** Prefer HTML/CSS → headless Chrome `--print-to-pdf --no-pdf-header-footer` for PDFs (selectable crisp text!) and exact pixel-matched CSS/Pillow tokens for PNG feed posts & carousels.
 5. **Visual QA Gate:** Render PNG previews of every generated slide/post and confirm zero clipping, zero text overlap, sharp contrast, and balanced breathing room before publishing.
+
+---
+
+## 6. Official Motion-Graphics Reel Style & Mandatory Voiceover Spec (Locked)
+> **Applies to:** All Facebook & Instagram Reels (`scripts/reel_builder.py` + `scripts/ai_generator.py`).  
+> **Reference Sample:** `ai_with_aftab/sample_pro_motion_reel.mp4` (commit `4efa872`).  
+> **Hard Rule:** **EVERY future Reel MUST include clear, audible Pakistani Urdu voiceover** — silent Reels are blocked at runtime.
+
+### Technical Output
+- **Canvas:** `1080 × 1920 px` (`9:16`), `25 fps` CFR, `30–50 s` (`MAX_SECONDS = 54.0`)
+- **Video:** `H.264` (`libx264`, `yuv420p`, `-crf 24`, `+faststart`)
+- **Audio:** `AAC LC`, `44100 Hz`, stereo, `128 kb/s`, broadcast target **`-14 LUFS / -1.5 dBTP`**
+
+### Mandatory Audio Stack (Voiceover + Ducked Music + SFX)
+1. **Urdu Voiceover (Mandatory — Triple Fallback):**
+   - Primary: `gemini-3.1-flash-tts-preview` (`Charon`, single clean take, `45s` timeout)
+   - Secondary: `gemini-2.5-flash-preview-tts` (`Charon`)
+   - Safety fallback: `edge-tts` (`ur-PK-AsadNeural`)
+   - Clean Pakistani Urdu phonetics only (transliterate tech terms into Urdu script; zero raw Latin words in `urdu_voice`).
+2. **Runtime Audio Gate (Enforced in Code):**
+   - Rejects near-silent TTS audio (`RMS < 0.015`) and automatically triggers `edge-tts` fallback.
+   - Verifies final MP4 contains an active AAC audio stream (`ffprobe`) and `mean_volume > -38 dB` (`volumedetect`) before publishing.
+3. **Warm Ambient Music Bed + True Sidechain Ducking:**
+   - Synthesized warm Rhodes-style chord bed (`Fmaj7 → Dm7 → Bbmaj7 → C6`, low-pass filtered, zero harsh sine hum).
+   - RMS speech-activity envelope ducks music cleanly **~`-10 dB`** during speech and swells smoothly on pauses, transitions, Intro opening, and Outro tail.
+4. **Synced Motion-Graphics SFX:** `whoosh` (transitions), `pop` (card/bar/node entrances), `click` (connector arrows), `riser` (chart reveals), and `chime` (Key Takeaway & Outro CTA).
+
+### Visual Motion-Graphics System
+- **Alternating Dark/Light Executive Look:** Deep obsidian blueprint grid (`#070A12`) & clean light dot-grid (`#F5F8FD`).
+- **Rotating Scene Layouts (never repeat consecutive layouts):**
+  1. `intro` — Large transparent cutout (`22%` shoulder fade + cyan/gold rim glow + compact dark chest pill `AFTAB HUSSAIN | AI AGENT | AUTOMATION | CONSULTANT`), kinetic title highlight sweep, sub-bullets.
+  2. `flow_diagram` — Connected step nodes with self-drawing glowing arrows.
+  3. `bar_chart` — Eased growing bars, bold count-up numbers, curved callout arrow + `TOP PICK` pill, honest `ILLUSTRATIVE COMPARISON INDEX` label.
+  4. `comparison` — `OLD / MANUAL` vs `SMART / AI` split cards with bold `VS` arrow.
+  5. `line_trend` — Animated area curve, glowing tracking dot, `HIGHER LEVERAGE` pill, honest `CONCEPTUAL TREND` label.
+  6. `checklist` — Vertical glowing rail, animated checkmark chips, staggered cards.
+  7. `outro` — Official `1:1` contained circular logo (`assets/ai_with_aftab_logo.png`), pulsing `@aiwithaftab` follow CTA, bouncing arrow.
+- **Kinetic Accents & Safe Zones:** Animated keyword highlighter pill, underline sweep, 16-bar live voice-reactive equalizer strip, and 4 rotating `300ms` transitions (push slide, diagonal accent wipe, zoom-fade dissolve, cross-dissolve). Keep key text inside `x ≤ 990` and `y ∈ [110, 1650]`.
+- **Forbidden:** Mascots in Reels, cheesy clickbait labels (`"WAIT! 3-SEC HOOK"`, `"STOP & WATCH"`), fabricated stats/revenue, Contra references, or silent/no-voiceover exports.
