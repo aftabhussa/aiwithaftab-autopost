@@ -209,6 +209,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T01:45:18.274973+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 2,
+      "id": "ai_2026-12-26_02_ai_learning",
+      "pillar": "AI_LEARNING",
+      "layout": "tool_card",
+      "style": "founder_portrait",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "3-STEP AI WORKFLOW",
+      "highlight": "FOR SMALL BUSINESS",
+      "rel_image": "posts/2026-12-26/slot_02_ai_2026-12-26_02_ai_learning.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_02_ai_2026-12-26_02_ai_learning.jpg",
+      "full_caption": "Most small business owners try to automate everything at once and end up breaking their operations. Yeh approach ghalat hai. As an AI consultant, the formula is simple: fix the bottleneck, don't build a circus.\n\nHere is the exact 3-part blueprint I install for clients:\n\n1. Lead capture that filters unqualified prospects instantly.\n2. Support automation trained strictly on internal SOP documents.\n3. Executive reporting that pulls metrics into one dashboard.\n\nAutomation sirf tab kaam karti hai jab process pehle se clear ho. Don't automate a messy workflow—fix it first, then plug in the AI.\n\nWhat is your #1 operational bottleneck right now?\n\n#AILearning #LearnAI #AIwithAftab #PromptEngineering #FutureSkills #ArtificialIntelligence #TechEducation #AIForBeginners",
+      "results": {
+        "facebook": "558140044038859_122203592210694385",
+        "instagram": "18127605604979460"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T09:02:13.407957+05:00"
     }
   ],
   "bank_cursor": 2,
