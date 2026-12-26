@@ -330,16 +330,15 @@ def _draw_footer_bar(
     d.text((WIDTH - PAD_RIGHT - rw, ay + (av.height - rh) // 2 - 1), right_txt, font=f_r, fill=right_col)
 
 
-def _load_hero_cutout(target_h: int = 540) -> Image.Image:
+def _load_hero_cutout(target_h: int = 555, side_fade_ratio: float = 0.22, bottom_start_ratio: float = 0.66) -> Image.Image:
     """
     Load the pre-cut transparent-edge portrait (`assets/aftab_portrait_cutout.png`)
-    and apply a pure-Pillow soft radial + lower-edge fade so the blazer melts
+    and apply a pure-Pillow soft shoulder-side + lower-edge fade so the blazer melts
     smoothly into #050507 obsidian with ZERO hard frame/border and ZERO numpy dep.
     """
     if PORTRAIT_CUTOUT_PATH.exists():
         src = Image.open(PORTRAIT_CUTOUT_PATH).convert("RGBA")
     else:
-        # Safe fallback if cutout asset is ever missing: soft oval feather from portrait
         base = Image.open(PORTRAIT_PATH).convert("RGB")
         w0, h0 = base.size
         oval = Image.new("L", (w0, h0), 0)
@@ -352,34 +351,50 @@ def _load_hero_cutout(target_h: int = 540) -> Image.Image:
     tw = int(src.width * scale)
     resized = src.resize((tw, target_h), Image.Resampling.LANCZOS)
 
-    # Pure-Pillow soft radial + lower-edge fade mask (keeps face/hair/chest sharp!)
+    # Smooth shoulder-side fade (starts softer & wider across shoulders, stays full strength on face!)
     fade = Image.new("L", (tw, target_h), 255)
     fd = ImageDraw.Draw(fade)
-    # Soft outer-side feather (hides sleeve edges cleanly)
-    side_fade = int(tw * 0.14)
+    side_fade = int(tw * side_fade_ratio)
     for x in range(side_fade):
-        t = (x / max(side_fade, 1)) ** 1.6
+        t = (x / max(side_fade, 1)) ** 1.45
         val = int(255 * t)
         fd.line([(x, 0), (x, target_h)], fill=val)
         fd.line([(tw - 1 - x, 0), (tw - 1 - x, target_h)], fill=val)
 
-    # Smooth bottom fade from 68% height down to 100% (transparent at bottom edge)
-    bottom_start = int(target_h * 0.68)
+    # Smooth lower fade from bottom_start_ratio down to transparent at bottom edge
+    bottom_start = int(target_h * bottom_start_ratio)
     span = max(target_h - bottom_start, 1)
     bottom_ramp = Image.new("L", (tw, target_h), 255)
     bd = ImageDraw.Draw(bottom_ramp)
     for y in range(bottom_start, target_h):
         t = (y - bottom_start) / span
-        val = int(255 * (1.0 - (t ** 1.35)))
+        val = int(255 * (1.0 - (t ** 1.3)))
         bd.line([(0, y), (tw, y)], fill=val)
 
-    # Combine existing cutout alpha * side fade * bottom fade via pure Pillow math
     from PIL import ImageChops
     alpha = resized.getchannel("A")
     combined_mask = ImageChops.multiply(alpha, ImageChops.multiply(fade, bottom_ramp))
     out = resized.copy()
     out.putalpha(combined_mask)
     return out
+
+
+def _composite_header_portrait(canvas: Image.Image, target_h: int = 386, right_margin: int = 24, top_y: int = 22) -> Image.Image:
+    """
+    Composite Aftab's prominent transparent-edge cutout portrait on the right side
+    of any card header with soft shoulder-side fade + subtle cyan/gold rim glow.
+    Returns the updated canvas.
+    """
+    hero = _load_hero_cutout(target_h=target_h, side_fade_ratio=0.22, bottom_start_ratio=0.64)
+    hero_x = WIDTH - right_margin - hero.width
+    cx = hero_x + hero.width // 2
+
+    rim_cyan = _radial_glow_layer(cx - int(hero.width * 0.22), top_y + int(target_h * 0.44), int(target_h * 0.48), (*RIM_CYAN, 68))
+    rim_gold = _radial_glow_layer(cx + int(hero.width * 0.24), top_y + int(target_h * 0.48), int(target_h * 0.46), (*RIM_GOLD, 56))
+    canvas = Image.alpha_composite(canvas, rim_cyan)
+    canvas = Image.alpha_composite(canvas, rim_gold)
+    canvas.alpha_composite(hero, (hero_x, top_y))
+    return canvas
 
 
 # ==============================================================================
@@ -397,10 +412,10 @@ def render_portrait_brief(
     # Subtle top accent bar
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Large cutout/transparent-edge hero portrait: ~40% of 1350px height (540px), upper-middle
-    hero = _load_hero_cutout(target_h=540)
+    # Large cutout/transparent-edge hero portrait: ~41% of 1350px height (555px), upper-middle
+    hero = _load_hero_cutout(target_h=555, side_fade_ratio=0.22, bottom_start_ratio=0.66)
     hero_x = (WIDTH - hero.width) // 2
-    hero_y = 24
+    hero_y = 20
     cx = hero_x + hero.width // 2
 
     # Subtle cyan (#38BDF8) + warm gold (#FACC15) rim glow behind hero shoulders/head
@@ -541,32 +556,41 @@ def render_saas_framework(
     d = ImageDraw.Draw(canvas)
     d.rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Bold direct Archivo Black headline (no eyebrow pill, no slot counter)
-    t1 = to_ascii_clean(post.get("title", "")).upper()
-    t2 = to_ascii_clean(post.get("highlight", "")).upper()
-    f_t1 = _fit(d, t1, _archivo, 72, 42, CONTENT_W)
-    f_t2 = _fit(d, t2, _archivo, 60, 36, CONTENT_W)
-
-    y = PAD_TOP + 18
-    d.text((PAD_LEFT, y), t1, font=f_t1, fill=TEXT_WHITE)
-    y = d.textbbox((PAD_LEFT, y), t1, font=f_t1)[3] + 10
-    _draw_glow_text(canvas, (PAD_LEFT, y), t2, f_t2, ACCENT_CYAN, (41, 197, 230, 74))
-    y = ImageDraw.Draw(canvas).textbbox((PAD_LEFT, y), t2, font=f_t2)[3] + 24
+    # Prominent transparent-edge portrait hero on right side of header (soft shoulder-side fade!)
+    canvas = _composite_header_portrait(canvas, target_h=396, right_margin=16, top_y=18)
 
     d = ImageDraw.Draw(canvas)
-    d.rectangle((PAD_LEFT, y, PAD_LEFT + 150, y + 5), fill=ACCENT_CYAN)
-    y += 24
+    # Bold direct Archivo Black headline on left side clear of portrait face
+    left_max_w = 578
+    t1 = to_ascii_clean(post.get("title", "")).upper()
+    t2 = to_ascii_clean(post.get("highlight", "")).upper()
+    f_t1 = _fit(d, t1, _archivo, 62, 36, left_max_w)
+    f_t2 = _fit(d, t2, _archivo, 54, 32, left_max_w)
+
+    y = PAD_TOP + 18
+    for ln in _wrap(d, t1, f_t1, left_max_w)[:2]:
+        d.text((PAD_LEFT, y), ln, font=f_t1, fill=TEXT_WHITE)
+        y += f_t1.size + 6
+    y += 6
+    for ln in _wrap(d, t2, f_t2, left_max_w)[:2]:
+        _draw_glow_text(canvas, (PAD_LEFT, y), ln, f_t2, ACCENT_CYAN, (41, 197, 230, 74))
+        y += f_t2.size + 6
+
+    d = ImageDraw.Draw(canvas)
+    y += 14
+    d.rectangle((PAD_LEFT, y, PAD_LEFT + 130, y + 5), fill=ACCENT_CYAN)
+    y += 22
 
     sub = to_ascii_clean(post.get("subtitle", ""))
-    f_sub = _inter(28, weight="SemiBold")
-    for ln in _wrap(d, sub, f_sub, CONTENT_W)[:2]:
+    f_sub = _inter(24, weight="SemiBold")
+    for ln in _wrap(d, sub, f_sub, left_max_w)[:3]:
         d.text((PAD_LEFT, y), ln, font=f_sub, fill=TEXT_BODY)
-        y += 38
+        y += 32
 
     # Vertical connector rail (#0E9EF8 -> #29C5E6) + dark #0D141D cards
     items = _normalize_items(post)[:5]
     n = max(len(items), 1)
-    area_top = max(y + 32, 388)
+    area_top = max(y + 24, 412)
     area_bot = HEIGHT - PAD_BOTTOM - 108
     gap = 18 if n <= 4 else 14
     card_h = min(186 if n <= 3 else 154, (area_bot - area_top - gap * (n - 1)) // n)
@@ -632,7 +656,7 @@ def render_saas_framework(
 
         cy += card_h + gap
 
-    _draw_footer_bar(canvas, cta_text=post.get("cta", ""), handle=handle, show_portrait_avatar=True)
+    _draw_footer_bar(canvas, cta_text=post.get("cta", ""), handle=handle, show_portrait_avatar=False)
     return _save_jpeg(canvas, output_path)
 
 
@@ -650,23 +674,35 @@ def render_model_comparison(
     d = ImageDraw.Draw(canvas)
     d.rectangle((0, 0, WIDTH, 6), fill=ACCENT_YELLOW)
 
-    t1 = to_ascii_clean(post.get("title", "")).upper()
-    t2 = to_ascii_clean(post.get("highlight", "")).upper()
-    f_t1 = _fit(d, t1, _archivo, 70, 42, CONTENT_W)
-    f_t2 = _fit(d, t2, _archivo, 56, 34, CONTENT_W)
-
-    y = PAD_TOP + 16
-    d.text((PAD_LEFT, y), t1, font=f_t1, fill=TEXT_WHITE)
-    y = d.textbbox((PAD_LEFT, y), t1, font=f_t1)[3] + 8
-    _draw_glow_text(canvas, (PAD_LEFT, y), t2, f_t2, ACCENT_YELLOW, (249, 223, 80, 62))
-    y = ImageDraw.Draw(canvas).textbbox((PAD_LEFT, y), t2, font=f_t2)[3] + 20
+    # Prominent transparent-edge portrait hero on right side of header (soft shoulder-side fade!)
+    canvas = _composite_header_portrait(canvas, target_h=382, right_margin=16, top_y=16)
 
     d = ImageDraw.Draw(canvas)
+    left_max_w = 590
+    t1 = to_ascii_clean(post.get("title", "")).upper()
+    t2 = to_ascii_clean(post.get("highlight", "")).upper()
+    f_t1 = _fit(d, t1, _archivo, 62, 36, left_max_w)
+    f_t2 = _fit(d, t2, _archivo, 52, 32, left_max_w)
+
+    y = PAD_TOP + 22
+    for ln in _wrap(d, t1, f_t1, left_max_w)[:2]:
+        d.text((PAD_LEFT, y), ln, font=f_t1, fill=TEXT_WHITE)
+        y += f_t1.size + 6
+    y += 4
+    for ln in _wrap(d, t2, f_t2, left_max_w)[:2]:
+        _draw_glow_text(canvas, (PAD_LEFT, y), ln, f_t2, ACCENT_YELLOW, (249, 223, 80, 62))
+        y += f_t2.size + 6
+
+    d = ImageDraw.Draw(canvas)
+    y += 14
+    d.rectangle((PAD_LEFT, y, PAD_LEFT + 130, y + 5), fill=ACCENT_YELLOW)
+    y += 20
+
     sub = to_ascii_clean(post.get("subtitle", ""))
-    f_sub = _inter(26, weight="SemiBold")
-    for ln in _wrap(d, sub, f_sub, CONTENT_W)[:2]:
+    f_sub = _inter(23, weight="SemiBold")
+    for ln in _wrap(d, sub, f_sub, left_max_w)[:3]:
         d.text((PAD_LEFT, y), ln, font=f_sub, fill=TEXT_BODY)
-        y += 35
+        y += 30
 
     # Dark obsidian comparison matrix card (#0D141D, 22px radius, 2px cyan border)
     items = _normalize_items(post)[:5]
@@ -676,7 +712,7 @@ def render_model_comparison(
     h3 = to_ascii_clean(headers_raw[2]).upper()[:20] if len(headers_raw) >= 3 else "WATCHOUT"
 
     tbl_x1, tbl_x2 = PAD_LEFT, WIDTH - PAD_RIGHT
-    tbl_y1 = max(y + 30, 354)
+    tbl_y1 = max(y + 24, 398)
     tbl_y2 = HEIGHT - PAD_BOTTOM - 108
 
     _make_card_with_shadow(canvas, (tbl_x1, tbl_y1, tbl_x2, tbl_y2), radius=22, fill_rgb=SURFACE_CARD, border_rgba=BORDER_CYAN, border_w=2)
@@ -763,7 +799,7 @@ def render_model_comparison(
             d.text((col3_x, y3), ln, font=f_c3, fill=TEXT_BODY)
             y3 += lh3
 
-    _draw_footer_bar(canvas, cta_text=post.get("cta", ""), handle=handle, show_portrait_avatar=True)
+    _draw_footer_bar(canvas, cta_text=post.get("cta", ""), handle=handle, show_portrait_avatar=False)
     return _save_jpeg(canvas, output_path)
 
 
