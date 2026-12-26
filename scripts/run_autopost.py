@@ -77,6 +77,34 @@ STATE_DIR = ROOT / "state"
 HISTORY_FILE = STATE_DIR / "history.json"
 PENDING_FILE = STATE_DIR / "pending_post.json"
 INDEX_HTML = DOCS_DIR / "index.html"
+VOICE_QUEUE_DIR = ROOT / "assets" / "voice_queue"
+AUDIO_EXTS = (".wav", ".mp3", ".m4a", ".ogg", ".flac")
+
+
+def _pick_queued_voice(history: dict, date_str: str, slot: int) -> tuple[pathlib.Path | None, dict | None]:
+    """Find next unused Colab/OmniVoice (or real recorded) voiceover in assets/voice_queue/."""
+    if not VOICE_QUEUE_DIR.exists():
+        return None, None
+    used = set(history.get("used_voice_files", []))
+    candidates = sorted(
+        p for p in VOICE_QUEUE_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in AUDIO_EXTS and p.name not in used
+    )
+    if not candidates:
+        return None, None
+    # Prefer exact date+slot match first, otherwise take first unused file
+    exact_prefix = f"{date_str}_slot_{slot:02d}"
+    chosen = next((p for p in candidates if p.stem.startswith(exact_prefix)), candidates[0])
+    sidecar = chosen.with_suffix(".json")
+    script_data = None
+    if sidecar.exists():
+        try:
+            loaded = json.loads(sidecar.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and isinstance(loaded.get("scenes"), list) and len(loaded["scenes"]) >= 3:
+                script_data = loaded
+        except Exception as exc:
+            print(f"[voice_queue] Ignoring invalid script sidecar {sidecar.name}: {exc}")
+    return chosen, script_data
 
 
 def _load_dotenv() -> None:
@@ -306,18 +334,31 @@ def cmd_prepare_slot() -> None:
     day_dir = POSTS_DIR / date_str
     day_dir.mkdir(parents=True, exist_ok=True)
 
-    # DAILY ANIMATED URDU VOICEOVER REEL (<30s, 1080x1920 @25fps, strong 3-sec hook!)
+    # DAILY ANIMATED URDU VOICEOVER REEL (30-50s, 1080x1920 @25fps, locked motion-graphics style!)
     if style in ("reel_urdu_news", "reel_urdu_tip"):
-        article = None
-        if style == "reel_urdu_news":
-            article = fetch_latest_ai_news(set(history.get("news_urls", [])))
-            if article:
-                history.setdefault("news_urls", []).append(article["link"])
-                history["news_urls"] = history["news_urls"][-120:]
-        script = generate_urdu_reel_script(pillar, posted_today, date_str, news_article=article)
+        queued_voice, queued_script = _pick_queued_voice(history, date_str, slot)
+        used_voice_files = list(history.get("used_voice_files", []))
+        if queued_voice is not None and queued_script is not None:
+            script = queued_script
+            script.setdefault("id", f"cloned_{date_str}_{slot:02d}")
+            script.setdefault("source", f"voice_queue:{queued_voice.name}")
+            print(f"[voice_queue] Using queued voice + script: {queued_voice.name}")
+        else:
+            article = None
+            if style == "reel_urdu_news":
+                article = fetch_latest_ai_news(set(history.get("news_urls", [])))
+                if article:
+                    history.setdefault("news_urls", []).append(article["link"])
+                    history["news_urls"] = history["news_urls"][-120:]
+            script = generate_urdu_reel_script(pillar, posted_today, date_str, news_article=article)
+            if queued_voice is not None:
+                print(f"[voice_queue] Using queued voice with generated script: {queued_voice.name}")
+        if queued_voice is not None:
+            used_voice_files.append(queued_voice.name)
+            used_voice_files = used_voice_files[-200:]
         filename = f"slot_{slot:02d}_{script['id']}.mp4"
         out_path = day_dir / filename
-        _, duration = render_urdu_reel_mp4(script, out_path, handle=handle)
+        _, duration = render_urdu_reel_mp4(script, out_path, handle=handle, voice_audio_path=queued_voice)
         meta = PILLAR_META[pillar]
         full_caption = f"{_clean_caption_spacing(script['caption'].strip())}\n\n{meta['hashtags']} #UrduAI #AIReels #TechUrdu"
         pending = {
@@ -339,6 +380,7 @@ def cmd_prepare_slot() -> None:
             "source": script.get("source", "live_ai_reel"),
             "next_bank_cursor": history["bank_cursor"],
             "news_urls": history.get("news_urls", []),
+            "used_voice_files": used_voice_files,
             "prepared_at": now.isoformat(),
         }
         STATE_DIR.mkdir(parents=True, exist_ok=True)
@@ -437,6 +479,8 @@ def cmd_publish_pending() -> None:
     history["bank_cursor"] = pending.get("next_bank_cursor", history.get("bank_cursor", 0))
     if pending.get("news_urls"):
         history["news_urls"] = pending["news_urls"][-120:]
+    if pending.get("used_voice_files"):
+        history["used_voice_files"] = pending["used_voice_files"][-200:]
     record = {
         "date": pending["date"],
         "slot": pending["slot"],
@@ -477,16 +521,23 @@ def main() -> None:
     parser.add_argument("--no-ai", action="store_true", help="Force built-in content bank during --dry-run")
     parser.add_argument("--prepare-slot", action="store_true", help="Render next daily slot JPEG/MP4 for GitHub Pages")
     parser.add_argument("--publish-pending", action="store_true", help="Publish pending slot to FB + IG via Meta Graph API")
-    parser.add_argument("--test-reel", action="store_true", help="Render one sample <30s Urdu voiceover animated Reel locally")
+    parser.add_argument("--test-reel", action="store_true", help="Render one sample 30-50s Urdu voiceover animated Reel locally")
+    parser.add_argument("--voice-file", type=str, default="", help="Optional WAV/MP3/M4A voiceover file (OmniVoice cloned or recorded) for --test-reel")
+    parser.add_argument("--script-file", type=str, default="", help="Optional JSON Reel script sidecar for --test-reel")
     args = parser.parse_args()
 
     if args.test_reel:
         now = _now_local()
         date_str = now.strftime("%Y-%m-%d")
         handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
-        script = generate_urdu_reel_script("AI_AUTOMATION", 10, date_str, news_article=None)
+        if args.script_file:
+            script = json.loads(pathlib.Path(args.script_file).read_text(encoding="utf-8"))
+            script.setdefault("source", f"script_file:{pathlib.Path(args.script_file).name}")
+        else:
+            script = generate_urdu_reel_script("AI_AUTOMATION", 10, date_str, news_article=None)
+        voice_path = pathlib.Path(args.voice_file) if args.voice_file else None
         out = POSTS_DIR / date_str / "sample_pro_urdu_reel.mp4"
-        mp4, dur = render_urdu_reel_mp4(script, out, handle=handle)
+        mp4, dur = render_urdu_reel_mp4(script, out, handle=handle, voice_audio_path=voice_path)
         print(f"[test-reel] Rendered {mp4} | topic={script.get('topic')} | duration={dur:.2f}s | size={mp4.stat().st_size // 1024} KB | source={script['source']}")
     elif args.dry_run:
         cmd_dry_run(count=args.count, allow_ai=not args.no_ai)

@@ -1713,11 +1713,24 @@ def _verify_mp4_has_voiceover(mp4_path: pathlib.Path, min_mean_db: float = -38.0
     print(f"[reel_gate] Verified audible voiceover track ({mean_db:.1f} dB mean)")
 
 
+def _prepare_external_voice_wav(src_path: pathlib.Path, tmp_dir: pathlib.Path) -> pathlib.Path:
+    """Convert any phone recording or Colab OmniVoice WAV/MP3/M4A to clean mono 44.1kHz PCM WAV."""
+    if not src_path.exists():
+        raise FileNotFoundError(f"Voiceover file not found: {src_path}")
+    out_wav = tmp_dir / "voice_external.wav"
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", str(src_path), "-ar", str(SAMPLE_RATE), "-ac", "1", str(out_wav)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+    return out_wav
+
+
 def render_urdu_reel_mp4(
     script: dict,
     output_mp4: pathlib.Path,
     handle: str = "@aiwithaftab",
     voice: str = DEFAULT_URDU_VOICE,
+    voice_audio_path: Optional[pathlib.Path] = None,
 ) -> Tuple[pathlib.Path, float]:
     """Build a professionally edited 30-50s Urdu motion-graphics Reel MP4 (1080x1920 @ 25fps)."""
     scenes = script.get("scenes", [])
@@ -1727,17 +1740,26 @@ def render_urdu_reel_mp4(
     scene_visuals = _assign_scene_visuals(scenes, str(script.get("topic", "")))
     tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="aiwithaftab_reel_"))
     try:
-        gem = _synthesize_gemini_single_take(scenes, tmp_dir)
         raw_voice: Optional[pathlib.Path] = None
         raw_timings: List[Tuple[float, float]] = []
-        if gem is not None:
-            cand_voice, cand_timings = gem
-            try:
-                v_rms = _verify_voice_wav(cand_voice)
-                print(f"[reel_gate] Gemini voiceover OK (RMS={v_rms:.4f})")
-                raw_voice, raw_timings = cand_voice, cand_timings
-            except RuntimeError as exc:
-                print(f"[reel_gate] Gemini voiceover rejected ({exc}); falling back to edge-tts.")
+
+        if voice_audio_path is not None:
+            ext_wav = _prepare_external_voice_wav(pathlib.Path(voice_audio_path), tmp_dir)
+            v_rms = _verify_voice_wav(ext_wav)
+            dur = _probe_duration(ext_wav)
+            raw_voice = ext_wav
+            raw_timings = _compute_scene_timings(scenes, ext_wav, dur)
+            print(f"[reel_gate] External voiceover OK ({pathlib.Path(voice_audio_path).name}, {dur:.2f}s, RMS={v_rms:.4f})")
+        else:
+            gem = _synthesize_gemini_single_take(scenes, tmp_dir)
+            if gem is not None:
+                cand_voice, cand_timings = gem
+                try:
+                    v_rms = _verify_voice_wav(cand_voice)
+                    print(f"[reel_gate] Gemini voiceover OK (RMS={v_rms:.4f})")
+                    raw_voice, raw_timings = cand_voice, cand_timings
+                except RuntimeError as exc:
+                    print(f"[reel_gate] Gemini voiceover rejected ({exc}); falling back to edge-tts.")
 
         if raw_voice is None:
             print("[reel_tts] Falling back to edge-tts (mandatory voiceover).")
