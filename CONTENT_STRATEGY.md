@@ -1,6 +1,7 @@
 # High-End Social Media Content Strategy — Aftab Hussain (`@aiwithaftab`)
 
 **Positioning:** AI Expert · AI Consultant · Entrepreneur  
+**Visual Design System:** Strictly follow [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) (extracted from `ai_with_aftab_antigravity_5features_guide.pdf`: `#050507` obsidian blueprint grid, `#0D141D` cards, `#29C5E6` / `#0E9EF8` / `#F9DF50` / `#E5B82A` palette, `Archivo Black` + `Inter` + `JetBrains Mono` + `Instrument Serif Italic`, exact padding, borders, radii, shadows, and header/footer pagination specs).  
 **Goal:** Maximum followers, saves, shares, comments, and qualified consulting DMs on Facebook (`AI With Aftab`) & Instagram (`@aiwithaftab`) — powered **100% automatically for \$0/month**.
 
 ---
