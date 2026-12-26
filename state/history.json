@@ -451,9 +451,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-26T19:02:24.004113+05:00"
+    },
+    {
+      "date": "2026-12-26",
+      "slot": 13,
+      "id": "learn_02",
+      "pillar": "AI_LEARNING",
+      "layout": "prompt_box",
+      "style": "modern_guide",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "THE R-C-T-F",
+      "highlight": "PROMPT METHOD",
+      "rel_image": "posts/2026-12-26/slot_13_learn_02.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-26/slot_13_learn_02.jpg",
+      "full_caption": "Bad input = vague output. Great prompts aren't magic spells — they're just clear briefs. 🧠\n\nUse R-C-T-F:\n• Role — who should the AI think like?\n• Context — who is it for & what matters?\n• Task — what exact output do you need?\n• Format — bullets, table, script, or JSON?\n\nTry R-C-T-F on your very next prompt and compare the result! Save this. 📌\n\n#AILearning #LearnAI #AIwithAftab #PromptEngineering #FutureSkills #ArtificialIntelligence #TechEducation #AIForBeginners",
+      "results": {
+        "facebook": "558140044038859_122203638740694385",
+        "instagram": "17929087698526162"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-26T20:02:02.795987+05:00"
     }
   ],
-  "bank_cursor": 5,
+  "bank_cursor": 6,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
