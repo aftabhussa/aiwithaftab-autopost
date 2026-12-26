@@ -1,6 +1,7 @@
 # Executive LinkedIn Automation Strategy — Aftab Hussain (`@aiwithaftab`)
 
 **Positioning:** AI Expert · AI Consultant · Entrepreneur  
+**Visual Design System:** Strictly follow [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) (extracted from `ai_with_aftab_antigravity_5features_guide.pdf`: `#050507` obsidian blueprint grid, `#0D141D` cards, `#29C5E6` / `#0E9EF8` / `#1B6EC2` / `#F9DF50` / `#E5B82A` palette, `Archivo Black` + `Inter` + `JetBrains Mono` + `Instrument Serif Italic`, exact `1080×1350` padding, borders, radii, shadows, and header/footer pagination specs).  
 **Target:** Personal LinkedIn Profile (decision-makers, founders, SME operators, agency owners, and product leads)  
 **Total Operating Cost:** **$0/month forever** (Official LinkedIn Posts API + GitHub Actions + existing free-tier Gemini/Groq + free RSS feeds + Python/Pillow)
 
