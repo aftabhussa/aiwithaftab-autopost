@@ -32,6 +32,19 @@ GROWTH_ANGLES = [
 ]
 
 
+def _sanitize_brand_handle(text: str) -> str:
+    """Enforce exact @aiwithaftab handle everywhere (never @ai_with_aftab)."""
+    return re.sub(r"@?ai_with_aftab\b", "@aiwithaftab", text, flags=re.IGNORECASE)
+
+
+def _strip_raw_urls(text: str) -> str:
+    """Remove raw http/https URLs from captions (links move to first FB comment)."""
+    cleaned = re.sub(r"(?im)^(?:read more|source|link)\s*:\s*https?://\S+\s*$", "", text)
+    cleaned = re.sub(r"https?://\S+", "", cleaned)
+    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned).strip()
+    return cleaned
+
+
 def _pick_growth_angle(slot_index: int, date_str: str) -> tuple[str, str]:
     import datetime as _dt
     try:
@@ -84,7 +97,9 @@ Return ONLY a valid raw JSON object (NO markdown fences, NO commentary) with the
     * Final line: 1 specific question or A-vs-B prompt to spark real comments (NO hashtags — appended automatically).
 
 STRICT ANTI-GENERIC RULES:
-- BANNED cliché words/phrases: "In today's fast-paced world", "game-changer", "revolutionize", "unlock the power", "unleash", "delve", "let's dive in", "skyrocket", "secret hack".
+- BANNED cliché words/phrases: "In today's fast-paced world", "game-changer", "revolutionize", "unlock the power", "unleash", "delve", "let's dive in", "skyrocket", "secret hack", "Consultant reality:".
+- Do NOT write "@ai_with_aftab" — ALWAYS write "@aiwithaftab" (no underscores).
+- Do NOT include external http/https URLs inside "caption" (links go in the first comment).
 - Do NOT mention Contra or external freelancer marketplaces.
 - Do NOT invent fake revenue figures, fake client counts, fake testimonials, or unverified prices.
 - EXACT COUNT RULE: If "title", "highlight", or "subtitle" mentions ANY count (e.g. "3-part", "4 tips", "5 steps"), it MUST EXACTLY match the exact number of items in "items". Never write "4-part" when returning 3 items!
@@ -167,7 +182,7 @@ def _normalize_post(data: dict, pillar: str, slot_index: int, date_str: str) -> 
         "subtitle": _fix_mismatched_counts(str(data["subtitle"])[:110], count),
         "items": items,
         "cta": _fix_mismatched_counts(str(data["cta"]).upper()[:42], count),
-        "caption": str(data["caption"]).strip(),
+        "caption": _strip_raw_urls(_sanitize_brand_handle(str(data["caption"]).strip())),
         "source": "live_ai",
     }
 
@@ -279,9 +294,7 @@ BANNED clichés: "game-changer", "revolutionize", "unlock the power", "In today'
             continue
         if not all(data.get(k) for k in ("title", "highlight", "subtitle", "text_post")):
             continue
-        text_post = str(data["text_post"]).strip()
-        if link and link not in text_post:
-            text_post = f"{text_post}\n\nRead more: {link}"
+        text_post = _strip_raw_urls(_sanitize_brand_handle(str(data["text_post"]).strip()))
         return {
             "id": f"news_{date_str}_{slot_index + 1:02d}",
             "pillar": pillar,
@@ -306,8 +319,7 @@ BANNED clichés: "game-changer", "revolutionize", "unlock the power", "In today'
         f"Latest AI Update ({source}) 📰\n\n"
         f"{headline}\n\n"
         f"{summary[:280]}{'...' if len(summary) > 280 else ''}\n\n"
-        f"Read more: {link}\n\n"
-        f"How do you think this impacts creators and small businesses? Drop your take below! 👇"
+        f"Iska aap ke kaam par kya asar paray ga? Comment mein apni raaye batayein! 👇"
     )
     return {
         "id": f"news_{date_str}_{slot_index + 1:02d}",
@@ -376,7 +388,7 @@ def generate_urdu_reel_script(
     date_str: str,
     news_article: Optional[dict] = None,
 ) -> dict:
-    """Generate a professional 30-50 second (6-scene) educational Pakistani Urdu Reel script."""
+    """Generate a sharp, high-retention 18-28 second (4-scene) Pakistani Urdu Reel script."""
     meta = PILLAR_META[pillar]
     topic_label, topic_desc = _pick_reel_topic(date_str, slot_index, pillar=pillar)
 
@@ -393,7 +405,8 @@ def generate_urdu_reel_script(
         news_ctx = f"Focus topic: {topic_label} — {topic_desc}\n"
 
     prompt = f"""You are Aftab Hussain (@aiwithaftab), a calm, credible Pakistani AI educator.
-Write a PROFESSIONAL, informative vertical Reel script (32 to 48 SECONDS spoken — roughly 90 to 118 simple Urdu words TOTAL!).
+Write a PUNCHY, high-retention vertical Reel script (18 to 28 SECONDS spoken — roughly 48 to 68 simple Urdu words TOTAL!).
+Facebook data proves 15-30s Reels massively outperform longer videos — zero slow intro, straight to value!
 Date: {date_str}, Slot: {slot_index + 1}
 {news_ctx}
 
@@ -401,20 +414,16 @@ Return ONLY a valid raw JSON object (NO markdown fences) with these exact keys:
 - "topic": short uppercase category label (<= 18 chars, e.g. "{topic_label}", ASCII only, NO emojis)
 - "title": clear informative title (<= 26 chars, ASCII only, NO emojis, NO clickbait like "WAIT! 3-SEC HOOK")
 - "highlight": concise subtitle (<= 30 chars, ASCII only, NO emojis)
-- "caption": helpful FB/IG Reel caption (Roman Urdu + English mix, 350-600 chars, 2-3 tasteful emojis, ends with a practical question). No hashtags.
-- "scenes": EXACTLY 6 scene objects in this exact order (vary "visual" across scenes so the Reel looks professionally edited with charts, graphs, arrows, and comparisons — NEVER repeat the same visual twice in a row!):
-    1) {{"role": "intro", "label": "{topic_label}", "heading": "strong, direct 5-8 word opening statement (NO 'WAIT' or '3-SEC HOOK'!)", "highlight_word": "1 key word from heading", "bullets": ["concise context line <= 38 chars", "who this helps <= 38 chars"], "urdu_voice": "natural conversational Pakistani Urdu opening (14-18 words) that states the exact problem or update immediately"}}
-    2) {{"role": "point", "visual": "flow_diagram", "label": "HOW IT WORKS", "heading": "informative heading <= 28 chars", "highlight_word": "1 key word", "chart_data": [{{"label": "TRIGGER", "detail": "short step <= 34 chars"}}, {{"label": "AI MODEL", "detail": "short step <= 34 chars"}}, {{"label": "CHECK", "detail": "short step <= 34 chars"}}], "bullets": ["fallback tip <= 42 chars", "practical detail <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
-    3) {{"role": "point", "visual": "bar_chart", "label": "MODEL / TOOL FIT", "heading": "informative heading <= 28 chars", "highlight_word": "1 key word", "chart_data": [{{"label": "Option A", "value": 90, "note": "short reason <= 22 chars"}}, {{"label": "Option B", "value": 72, "note": "short reason <= 22 chars"}}, {{"label": "Option C", "value": 54, "note": "short reason <= 22 chars"}}], "chart_note": "ILLUSTRATIVE COMPARISON INDEX", "bullets": ["concrete tip/tool <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
-    4) {{"role": "point", "visual": "comparison", "label": "OLD VS SMART WAY", "heading": "informative heading <= 28 chars", "highlight_word": "1 key word", "chart_data": {{"left_title": "OLD / MANUAL", "left_points": ["specific pain <= 46 chars"], "right_title": "AI WORKFLOW", "right_points": ["specific fix <= 46 chars"]}}, "bullets": ["old way <= 42 chars", "smart way <= 42 chars"], "urdu_voice": "smooth, clear spoken Urdu explanation (18-24 words)"}}
-    5) {{"role": "point", "visual": "line_trend", "label": "KEY TAKEAWAY", "heading": "concise summary <= 28 chars", "highlight_word": "1 key word", "chart_data": {{"x_labels": ["DAY 1", "WK 1", "WK 2", "MO 1"], "values": [20, 45, 72, 90], "note": "CONCEPTUAL TREND"}}, "bullets": ["exact action to try today <= 42 chars", "cost/time reality <= 42 chars"], "urdu_voice": "practical summary in natural Urdu (15-20 words)"}}
-    6) {{"role": "outro", "label": "AI WITH AFTAB", "heading": "FOLLOW FOR DAILY AI GUIDES", "bullets": ["Tools · Models · Automation · Business"], "urdu_voice": "اگر یہ معلومات مفید لگی تو پیج فالو کر لیں اور اگلا موضوع کمنٹ میں ضرور بتائیں۔"}}
+- "caption": short FB/IG Reel caption in natural ROMAN URDU + English tech terms (220-420 chars, 1-2 tasteful emojis, ends with a practical question). NO hashtags and NO http/https URLs. ALWAYS use "@aiwithaftab" (never underscores!).
+- "scenes": EXACTLY 4 crisp scene objects in this exact order:
+    1) {{"role": "intro", "label": "{topic_label}", "heading": "sharp, direct 4-7 word opening hook (NO 'WAIT' or '3-SEC HOOK'!)", "highlight_word": "1 key word from heading", "bullets": ["why this matters right now <= 36 chars"], "urdu_voice": "direct punchy Pakistani Urdu hook (11-15 words) that opens with the exact problem or update"}}
+    2) {{"role": "point", "visual": "flow_diagram", "label": "KEY STEPS", "heading": "actionable heading <= 26 chars", "highlight_word": "1 key word", "chart_data": [{{"label": "STEP 1", "detail": "short step <= 32 chars"}}, {{"label": "STEP 2", "detail": "short step <= 32 chars"}}, {{"label": "STEP 3", "detail": "short step <= 32 chars"}}], "bullets": ["exact tool/rule <= 40 chars"], "urdu_voice": "tight, natural spoken Urdu explanation (14-18 words)"}}
+    3) {{"role": "point", "visual": "comparison", "label": "AVOID VS DO", "heading": "clear takeaway <= 26 chars", "highlight_word": "1 key word", "chart_data": {{"left_title": "OLD WAY", "left_points": ["common mistake <= 42 chars"], "right_title": "SMART WAY", "right_points": ["exact fix <= 42 chars"]}}, "bullets": ["avoid mistake <= 38 chars", "do this instead <= 38 chars"], "urdu_voice": "crisp practical Urdu tip (14-18 words)"}}
+    4) {{"role": "outro", "label": "AI WITH AFTAB", "heading": "FOLLOW @AIWITHAFTAB", "bullets": ["Daily AI Tools · Guardrails · Automation"], "urdu_voice": "مزید ایسے ہی پریکٹیکل اے آئی گائیڈز کے لیے @aiwithaftab فالو کریں اور اپنا سوال کمنٹ کریں۔"}}
 
 STRICT PRONUNCIATION & VISUAL RULES:
 - Every "label", "heading", "highlight_word", "chart_data", and "bullets" entry MUST be plain ASCII English (NO Urdu script on screen, NO emojis, NO hype words like "WAIT!", "STOP!", "3-SEC HOOK", or "SECRET!").
-- Every bar_chart/line_trend MUST be clearly marked as "ILLUSTRATIVE COMPARISON INDEX" or "CONCEPTUAL TREND" — never invent fake revenue numbers or unverified stats!
-- Every "urdu_voice" MUST be written in CLEAN, NATURAL, EVERYDAY PAKISTANI URDU SCRIPT (اردو) — transliterate common tech words phonetically into Urdu script so the voice pronounces EVERY word accurately and smoothly with zero glitches (examples: اے آئی, چیٹ جی پی ٹی, جیمنی, کلاڈ, آٹومیشن, ای کامرس, ویڈیو ایڈیٹنگ, ایجنٹ, ویب سائٹ, اسٹوڈنٹس, فری, ٹولز, ماڈل, بزنس). Do NOT mix raw Latin words inside "urdu_voice"!
-- Avoid stiff literal translations or robotic filler. Write how a knowledgeable Pakistani teacher actually talks calmly and clearly.
+- Every "urdu_voice" MUST be written in CLEAN, NATURAL, EVERYDAY PAKISTANI URDU SCRIPT (اردو) — transliterate common tech words phonetically into Urdu script (examples: اے آئی, چیٹ جی پی ٹی, جیمنی, کلاڈ, آٹومیشن, ای کامرس, ویڈیو ایڈیٹنگ, ایجنٹ, ویب سائٹ, اسٹوڈنٹس, فری, ٹولز, ماڈل, بزنس). Also spell handle cleanly as "اے آئی ود آفتاب" in urdu_voice!
 - Stick strictly to real facts for news stories — never invent fake prices or numbers.
 """
 
@@ -426,17 +435,21 @@ STRICT PRONUNCIATION & VISUAL RULES:
         if not data:
             continue
         scenes = data.get("scenes")
-        if isinstance(scenes, list) and len(scenes) >= 5 and all(
+        if isinstance(scenes, list) and len(scenes) >= 4 and all(
             isinstance(s, dict) and s.get("heading") and s.get("urdu_voice") for s in scenes
         ):
+            scenes = scenes[:4]
             scenes[0]["role"] = "intro"
             for i in range(1, len(scenes) - 1):
                 scenes[i]["role"] = "point"
             scenes[-1]["role"] = "outro"
+            for sc in scenes:
+                if "heading" in sc:
+                    sc["heading"] = _sanitize_brand_handle(str(sc["heading"]))
+                if "urdu_voice" in sc:
+                    sc["urdu_voice"] = _sanitize_brand_handle(str(sc["urdu_voice"])).replace("@aiwithaftab", "اے آئی ود آفتاب")
             link = (news_article or {}).get("link", "")
-            caption = str(data.get("caption", "")).strip()
-            if link and link not in caption:
-                caption = f"{caption}\n\nSource: {link}"
+            caption = _strip_raw_urls(_sanitize_brand_handle(str(data.get("caption", "")).strip()))
             return {
                 "id": f"reel_{date_str}_{slot_index + 1:02d}_{pillar.lower()}",
                 "pillar": pillar,
@@ -444,14 +457,14 @@ STRICT PRONUNCIATION & VISUAL RULES:
                 "is_news": bool(news_article),
                 "news_url": link,
                 "series_label": f"{str(data.get('topic', topic_label)).upper()[:20]} · @AIWITHAFTAB",
-                "title": str(data.get("title", topic_label)).upper()[:28],
-                "highlight": str(data.get("highlight", "PRACTICAL GUIDE")).upper()[:30],
+                "title": _sanitize_brand_handle(str(data.get("title", topic_label)).upper()[:28]),
+                "highlight": _sanitize_brand_handle(str(data.get("highlight", "PRACTICAL GUIDE")).upper()[:30]),
                 "caption": caption,
-                "scenes": scenes[:6],
+                "scenes": scenes,
                 "source": "live_ai_reel",
             }
 
-    # Professional Urdu fallback Reel script (clean Urdu phonetics, ~36s!)
+    # Short 22-26s Pakistani Urdu fallback Reel script (4 crisp scenes!)
     return {
         "id": f"reel_{date_str}_{slot_index + 1:02d}_guide_fb",
         "pillar": pillar,
@@ -460,81 +473,52 @@ STRICT PRONUNCIATION & VISUAL RULES:
         "news_url": (news_article or {}).get("link", ""),
         "series_label": "MODEL GUIDE · @AIWITHAFTAB",
         "title": "WHICH AI MODEL TO USE",
-        "highlight": "AND WHEN TO SWITCH",
-        "caption": "Har kaam ke liye ek hi AI model use karne se behtar hai sahi model pick karein. Save karein aur comment karein aapko kis topic par agla guide chahiye!",
+        "highlight": "PICK RIGHT IN 20 SECONDS",
+        "caption": "Har kaam ke liye ek hi AI model mat use karein — sahi model select karein aur time bachayein. Aap sab se zyada konsa model use karte hain? Comment karein!",
         "scenes": [
             {
                 "role": "intro",
                 "label": "MODEL GUIDE",
                 "heading": "Which AI Model Should You Use?",
                 "highlight_word": "Model",
-                "bullets": ["Match the model to the exact task", "Save time & avoid wasted plans"],
-                "urdu_voice": "ہر کام کے لیے ایک ہی اے آئی ماڈل استعمال کرنا ضروری نہیں ہوتا۔ آئیے جانتے ہیں کون سا ماڈل کس کام کے لیے بہتر ہے۔",
-            },
-            {
-                "role": "point",
-                "visual": "bar_chart",
-                "label": "TASK FIT INDEX",
-                "heading": "Strengths by Core Task",
-                "highlight_word": "Strengths",
-                "chart_data": [
-                    {"label": "Claude", "value": 92, "note": "Writing & coding"},
-                    {"label": "Gemini", "value": 84, "note": "Docs & Workspace"},
-                    {"label": "Perplexity", "value": 78, "note": "Cited research"},
-                ],
-                "chart_note": "ILLUSTRATIVE COMPARISON INDEX",
-                "bullets": ["Claude: clean writing & code editing", "Test free tier before upgrading"],
-                "urdu_voice": "صاف ستھری تحریر اور کوڈنگ کے لیے کلاڈ بہترین سمجھا جاتا ہے، خاص طور پر لمبے اور پیچیدہ ڈرافٹس کے لیے۔",
+                "bullets": ["Match the tool to the exact task"],
+                "urdu_voice": "ہر کام کے لیے ایک ہی اے آئی ماڈل استعمال کرنا بند کریں۔ بیس سیکنڈ میں صحیح انتخاب سیکھیں۔",
             },
             {
                 "role": "point",
                 "visual": "flow_diagram",
-                "label": "DECISION FLOW",
+                "label": "TASK FLOW",
                 "heading": "Pick the Right Tool Fast",
                 "highlight_word": "Right",
                 "chart_data": [
-                    {"label": "RESEARCH", "detail": "Perplexity for cited live answers"},
-                    {"label": "LONG FILES", "detail": "Gemini for PDFs & Workspace"},
-                    {"label": "DRAFTING", "detail": "Claude or ChatGPT for clean polish"},
+                    {"label": "RESEARCH", "detail": "Perplexity for cited answers"},
+                    {"label": "LONG FILES", "detail": "Gemini for PDFs & Docs"},
+                    {"label": "WRITING", "detail": "Claude or ChatGPT for drafts"},
                 ],
-                "bullets": ["Perplexity: cited web sources", "Gemini: Google docs & long context"],
-                "urdu_voice": "مستند تحقیق اور تازہ معلومات کے لیے پرپلیکسٹی استعمال کریں، جبکہ لمبی فائلز اور گوگل ورک اسپیس کے لیے جیمنی بہت مددگار ہے۔",
+                "bullets": ["Start free before upgrading"],
+                "urdu_voice": "تحقیق کے لیے پرپلیکسٹی، لمبی فائلز کے لیے جیمنی، اور لکھائی یا کوڈ کے لیے کلاڈ یا چیٹ جی پی ٹی بہترین ہیں۔",
             },
             {
                 "role": "point",
                 "visual": "comparison",
-                "label": "OLD VS SMART WAY",
+                "label": "AVOID VS DO",
                 "heading": "Stop Paying for Overlap",
                 "highlight_word": "Overlap",
                 "chart_data": {
-                    "left_title": "RANDOM SUBSCRIPTIONS",
-                    "left_points": ["Using one tool for everything & paying extra"],
-                    "right_title": "FOCUSED STACK",
-                    "right_points": ["Master 2 free tiers, upgrade only 1 bottleneck"],
+                    "left_title": "OLD WAY",
+                    "left_points": ["Buying 3 paid tools blindly"],
+                    "right_title": "SMART WAY",
+                    "right_points": ["Master 2 free tiers first"],
                 },
-                "bullets": ["Random plans waste money", "Focused stack saves hours"],
-                "urdu_voice": "روزمرہ پلاننگ، آئیڈیاز اور عام سوالات کے لیے چیٹ جی پی ٹی ایک متوازن اور آسان آپشن رہتا ہے۔",
-            },
-            {
-                "role": "point",
-                "visual": "line_trend",
-                "label": "KEY TAKEAWAY",
-                "heading": "Start Free, Scale With ROI",
-                "highlight_word": "ROI",
-                "chart_data": {
-                    "x_labels": ["DAY 1", "WK 1", "WK 2", "MO 1"],
-                    "values": [20, 44, 70, 90],
-                    "note": "CONCEPTUAL PRODUCTIVITY TREND",
-                },
-                "bullets": ["Master 2 free tools first", "Upgrade only your main bottleneck"],
-                "urdu_voice": "پہلے دو مفت ٹولز اچھی طرح سیکھیں۔ پیسے صرف اسی وقت خرچ کریں جب کوئی ٹول واقعی آپ کا وقت یا کاروبار بچا رہا ہو۔",
+                "bullets": ["Free tiers cover most needs"],
+                "urdu_voice": "تین پیڈ پلانز لینے کے بجائے پہلے دو فری ٹولز اچھی طرح سیکھیں۔",
             },
             {
                 "role": "outro",
                 "label": "AI WITH AFTAB",
-                "heading": "Follow for Daily AI Guides",
-                "bullets": ["Tools · Models · Automation · Business"],
-                "urdu_voice": "اگر یہ رہنمائی مفید لگی تو پیج فالو کر لیں اور کمنٹ میں بتائیں اگلی ویڈیو کس موضوع پر بنائی جائے۔",
+                "heading": "Follow @aiwithaftab",
+                "bullets": ["Daily AI Tools · Guardrails · Automation"],
+                "urdu_voice": "مزید ایسے ہی پریکٹیکل اے آئی گائیڈز کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ میں سوال پوچھیں۔",
             },
         ],
         "source": "fallback_guide_reel",

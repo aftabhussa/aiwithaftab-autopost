@@ -1,15 +1,15 @@
-name: Daily AI Autopost (15 Posts/Day - Free)
+name: Daily AI Autopost (4 Growth Posts/Day - Free)
 
 on:
-  # 15 hourly slots from ~09:23 AM to 11:23 PM Asia/Karachi (UTC+5)
-  # Offset off :00 reduces GitHub Actions top-of-hour queue drops/delays
+  # 4 peak-engagement slots/day: 11:23 AM, 2:23 PM, 6:23 PM, 9:23 PM Asia/Karachi (UTC+5)
+  # Stops hourly spam cannibalizing reach while prioritizing 15-30s cloned-voice Reels + approved photo fades
   schedule:
-    - cron: "23 4-18 * * *"
+    - cron: "23 6,9,13,16 * * *"
   # Allows one-click manual test runs from the GitHub Actions tab
   workflow_dispatch:
     inputs:
       mode:
-        description: "live = post to FB+IG, dry-run = render 15 preview images only"
+        description: "live = post to FB+IG, dry-run = render 4 preview images only"
         required: true
         default: "live"
         type: choice
@@ -46,15 +46,16 @@ jobs:
       - name: Install lightweight free dependencies
         run: pip install -r requirements.txt
 
-      - name: Dry-run preview batch (15 branded posts)
+      - name: Dry-run preview batch (4 branded posts)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
-          POSTS_PER_DAY: "15"
-        run: python scripts/run_autopost.py --dry-run --count 15
+          POSTS_PER_DAY: "4"
+          REQUIRE_CLONED_VOICE: "true"
+        run: python scripts/run_autopost.py --dry-run --count 4
 
       - name: Commit dry-run gallery to GitHub Pages
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mode == 'dry-run' }}
@@ -67,14 +68,15 @@ jobs:
             git push
           fi
 
-      - name: Step 1 — Render next hourly post JPEG
+      - name: Step 1 — Render next daily growth slot (JPEG/MP4)
         if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
-          POSTS_PER_DAY: "15"
+          POSTS_PER_DAY: "4"
+          REQUIRE_CLONED_VOICE: "true"
         run: python scripts/run_autopost.py --prepare-slot
 
       - name: Step 2 — Push JPEG to GitHub Pages (free HTTPS hosting for Meta API)
@@ -100,7 +102,8 @@ jobs:
           PUBLIC_BASE_URL: ${{ secrets.PUBLIC_BASE_URL }}
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
-          POSTS_PER_DAY: "15"
+          POSTS_PER_DAY: "4"
+          REQUIRE_CLONED_VOICE: "true"
         run: python scripts/run_autopost.py --publish-pending
 
       - name: Step 4 — Commit updated history & public gallery

@@ -172,6 +172,24 @@ def publish_facebook_video(fb_page_id: str, access_token: str, video_url: str, t
     return {"platform": "facebook", "mode": "video", "post_id": data.get("id"), "raw": data}
 
 
+def post_facebook_comment(fb_page_id: str, access_token: str, post_id: str, message: str) -> Optional[dict]:
+    """Post a clean first comment (e.g. source URL) on a published Facebook post/video to avoid caption link penalties."""
+    msg = message.strip()
+    if not (post_id and msg):
+        return None
+    page_token = _resolve_page_access_token(fb_page_id, access_token)
+    url = f"{_graph_base()}/{post_id}/comments"
+    try:
+        resp = requests.post(url, data={"message": msg, "access_token": page_token}, timeout=30)
+        if resp.status_code != 200:
+            print(f"[meta] First-comment warning on {post_id}: {_format_error(resp)}")
+            return None
+        return resp.json()
+    except Exception as exc:
+        print(f"[meta] First-comment skipped on {post_id}: {exc}")
+        return None
+
+
 def publish_instagram_reel(
     ig_user_id: str,
     access_token: str,

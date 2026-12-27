@@ -34,6 +34,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ai_generator import generate_live_post, generate_news_post, generate_urdu_reel_script  # noqa: E402
 from content_bank import PILLAR_META, PILLAR_ORDER, get_pillar_balanced_order  # noqa: E402
 from meta_publisher import (  # noqa: E402
+    post_facebook_comment,
     publish_facebook_photo,
     publish_facebook_text,
     publish_facebook_video,
@@ -45,29 +46,56 @@ from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from reel_builder import render_urdu_reel_mp4  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# Balanced 15-slot daily variety mix (exact 4 approved themes, BIG fonts, tight spacing):
-#   - Avatar/portrait ONLY on 2 hero posts/day: Slot 02 (dark-suit arms-crossed) + Slot 09 (3D blue hoodie)!
-#   - All other 8 image posts: FULL-WIDTH, BIG-FONT, TIGHT-SPACING typographic/UI cards (NO avatar!).
-#   - Pillars : AI_GUARDRAILS (6/15), AI_CAREER_INCOME (3 images + 1 MANDATORY Reel = 4/15),
-#               AI_BUSINESS (2/15), AI_TOOLS (1/15), AI_LEARNING (1/15), AI_AUTOMATION (1/15)
-#   - ZERO consecutive identical styles, ZERO consecutive identical pillars!
+# HIGH-RETENTION 4-POST/DAY GROWTH SCHEDULE (Peak PKT hours: 11:23, 14:23, 18:23, 21:23):
+#   - Cuts spammy 15/day hourly cadence that destroyed per-post reach (0-3 views/post)
+#   - Prioritizes 15-30s Roman-Urdu/Urdu Reels (Meta insight: +166% format, +485% length!)
+#   - STRICT CLONED VOICE GATE: When REQUIRE_CLONED_VOICE=true and assets/voice_queue/ is empty,
+#     Reel slots gracefully swap to your approved real-photo fade cards (ZERO fake/stock voice!).
+#   - Rotating unique hashtag pools (4-5 crisp tags/post — zero duplicate hashtag blocks!).
+#   - External URLs stripped from FB captions & posted in the FIRST COMMENT automatically!
 SLOT_SCHEDULE = [
-    ("electric_blue_hud_photo",   "AI_GUARDRAILS"),     # 01 · 09:23 PKT ★ PHOTO 1/4 (polo arms crossed fade)
-    ("dark_gold_executive_hero",  "AI_CAREER_INCOME"),  # 02 · 10:23 PKT ★ PHOTO 2/4 (navy kurta & watch fade)
-    ("breaking_news_text",        "AI_GUARDRAILS"),     # 03 · 11:23 PKT (Live RSS News -> Guardrails!)
-    ("royal_blue_tech",           "AI_AUTOMATION"),     # 04 · 12:23 PKT (no photo — big-font card)
-    ("isometric_emerald_photo",   "AI_CAREER_INCOME"),  # 05 · 13:23 PKT ★ PHOTO 3/4 (mustard shirt + laptop fade)
-    ("reel_urdu_news",            "AI_GUARDRAILS"),     # 06 · 14:23 PKT (Urdu Reel #1)
-    ("electric_blue_hud",         "AI_TOOLS"),          # 07 · 15:23 PKT (no photo — big HUD card)
-    ("breaking_news_text",        "AI_BUSINESS"),       # 08 · 16:23 PKT (Live RSS News -> Business!)
-    ("royal_blue_tech_photo",     "AI_GUARDRAILS"),     # 09 · 17:23 PKT ★ PHOTO 4/4 (black kurta hands folded fade)
-    ("dark_gold_executive",       "AI_LEARNING"),       # 10 · 18:23 PKT (no photo — dark gold rows)
-    ("reel_urdu_tip",             "AI_CAREER_INCOME"),  # 11 · 19:23 PKT ★ MANDATORY Reel #2 (AI Income / 2027)
-    ("breaking_news_text",        "AI_GUARDRAILS"),     # 12 · 20:23 PKT (Live RSS News -> Guardrails!)
-    ("isometric_emerald_light",   "AI_BUSINESS"),       # 13 · 21:23 PKT (no photo — emerald/gold cards)
-    ("dark_gold_executive",       "AI_GUARDRAILS"),     # 14 · 22:23 PKT (no photo — dark gold rows)
-    ("royal_blue_tech",           "AI_CAREER_INCOME"),  # 15 · 23:23 PKT (no photo — big-font card)
+    ("reel_urdu_tip",             "AI_CAREER_INCOME"),  # 01 · 11:23 PKT ★ 15-30s Cloned-Voice Reel #1 (fallback: electric_blue_hud_photo)
+    ("dark_gold_executive_hero",  "AI_GUARDRAILS"),     # 02 · 14:23 PKT ★ Approved Navy Kurta & Watch fade
+    ("isometric_emerald_photo",   "AI_CAREER_INCOME"),  # 03 · 18:23 PKT ★ Approved Mustard Shirt + Laptop fade
+    ("reel_urdu_news",            "AI_GUARDRAILS"),     # 04 · 21:23 PKT ★ 15-30s Cloned-Voice Reel #2 (fallback: royal_blue_tech_photo)
 ]
+
+REEL_FALLBACK_STYLES = {
+    "reel_urdu_tip": "electric_blue_hud_photo",
+    "reel_urdu_news": "royal_blue_tech_photo",
+}
+
+# 4-5 crisp rotating niche hashtags per pillar (prevents Meta duplicate-hashtag spam suppression!)
+HASHTAG_POOLS: Dict[str, List[str]] = {
+    "AI_GUARDRAILS": [
+        "#AIGuardrails #AIAgents #AIwithAftab #TechPakistan",
+        "#AISafety #ProductionAI #AIwithAftab #Automation",
+        "#ResponsibleAI #LLMWorkflow #AIwithAftab #UrduTech",
+        "#AIGovernance #BusinessAI #AIwithAftab #AIBuilder",
+    ],
+    "AI_CAREER_INCOME": [
+        "#AISkills #Career2027 #AIwithAftab #PakistanTech",
+        "#FreelanceWithAI #AIAutomation #AIwithAftab #FutureSkills",
+        "#BuildWithAI #TechCareers #AIwithAftab #UrduAI",
+        "#AIIncomePath #DigitalSkills #AIwithAftab #LearnAI",
+    ],
+    "AI_TOOLS": [
+        "#AITools #Productivity #AIwithAftab #FreeAITools",
+        "#AIWorkflow #TechTips #AIwithAftab #UrduTech",
+    ],
+    "AI_LEARNING": [
+        "#LearnAI #PromptEngineering #AIwithAftab #StudentsPK",
+        "#AIEducation #FutureOfWork #AIwithAftab #UrduAI",
+    ],
+    "AI_BUSINESS": [
+        "#AIForBusiness #SMEAutomation #AIwithAftab #StartupPK",
+        "#BusinessGrowth #WorkSmarter #AIwithAftab #AIAdvisor",
+    ],
+    "AI_AUTOMATION": [
+        "#AIAutomation #NoCode #AIwithAftab #AIAgents",
+        "#WorkflowAutomation #BuildWithAI #AIwithAftab #UrduTech",
+    ],
+}
 
 DOCS_DIR = ROOT / "docs"
 POSTS_DIR = DOCS_DIR / "posts"
@@ -159,14 +187,34 @@ def _clean_caption_spacing(text: str) -> str:
     return text
 
 
-def _format_caption(post: dict, handle: str) -> str:
-    meta = PILLAR_META[post["pillar"]]
-    caption = _clean_caption_spacing(post["caption"].strip().replace("@aiwithaftab", handle))
-    return f"{caption}\n\n{meta['hashtags']}"
+def _sanitize_handle_and_links(text: str, handle: str) -> str:
+    """Force exact @aiwithaftab handle and strip raw URLs (posted in first FB comment)."""
+    text = re.sub(r"@?ai_with_aftab\b", handle, text, flags=re.IGNORECASE)
+    text = text.replace("@aiwithaftab", handle)
+    text = re.sub(r"(?im)^(?:read more|source|link)\s*:\s*https?://\S+\s*$", "", text)
+    text = re.sub(r"https?://\S+", "", text)
+    return _clean_caption_spacing(text)
 
 
-def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: bool = True) -> dict:
+def _pick_hashtags(pillar: str, date_str: str, slot_index: int) -> str:
+    pool = HASHTAG_POOLS.get(pillar) or [PILLAR_META[pillar]["hashtags"]]
+    try:
+        day_num = dt.date.fromisoformat(date_str).toordinal()
+    except ValueError:
+        day_num = 1
+    return pool[(day_num + slot_index) % len(pool)]
+
+
+def _format_caption(post: dict, handle: str, date_str: str = "", slot_index: int = 0) -> str:
+    caption = _sanitize_handle_and_links(post["caption"].strip(), handle)
+    tags = _pick_hashtags(post["pillar"], date_str, slot_index)
+    return f"{caption}\n\n{tags}"
+
+
+def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: bool = True, override_style: str | None = None) -> dict:
     style, pillar = SLOT_SCHEDULE[slot_index % len(SLOT_SCHEDULE)]
+    if override_style:
+        style = override_style
 
     # Live AI News slot (fetches REAL fresh RSS news — posts native TEXT on FB + News Card on IG!)
     if style == "breaking_news_text" and allow_ai:
@@ -316,7 +364,8 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
 def cmd_prepare_slot() -> None:
     now = _now_local()
     date_str = now.strftime("%Y-%m-%d")
-    posts_per_day = int(os.getenv("POSTS_PER_DAY", "15"))
+    posts_per_day = int(os.getenv("POSTS_PER_DAY", "4"))
+    require_cloned = os.getenv("REQUIRE_CLONED_VOICE", "true").strip().lower() in ("1", "true", "yes")
     handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
 
     history = _load_history()
@@ -331,62 +380,72 @@ def cmd_prepare_slot() -> None:
     style, pillar = SLOT_SCHEDULE[posted_today % len(SLOT_SCHEDULE)]
     day_dir = POSTS_DIR / date_str
     day_dir.mkdir(parents=True, exist_ok=True)
+    override_style: str | None = None
 
-    # DAILY ANIMATED URDU VOICEOVER REEL (30-50s, 1080x1920 @25fps, locked motion-graphics style!)
+    # DAILY 15-30s ANIMATED URDU REEL (STRICT CLONED VOICE WHEN REQUIRE_CLONED_VOICE=true!)
     if style in ("reel_urdu_news", "reel_urdu_tip"):
         queued_voice, queued_script = _pick_queued_voice(history, date_str, slot)
-        used_voice_files = list(history.get("used_voice_files", []))
-        if queued_voice is not None and queued_script is not None:
-            script = queued_script
-            script.setdefault("id", f"cloned_{date_str}_{slot:02d}")
-            script.setdefault("source", f"voice_queue:{queued_voice.name}")
-            print(f"[voice_queue] Using queued voice + script: {queued_voice.name}")
+        if queued_voice is None and require_cloned:
+            override_style = REEL_FALLBACK_STYLES.get(style, "electric_blue_hud_photo")
+            print(
+                f"[voice_queue] EMPTY — REQUIRE_CLONED_VOICE=true prevents synthetic voice Reels! "
+                f"Upload OmniVoice WAVs to assets/voice_queue/ for cloned-voice Reels. "
+                f"Swapping slot {slot:02d} cleanly to approved fade-photo card: {override_style}."
+            )
         else:
-            article = None
-            if style == "reel_urdu_news":
-                article = fetch_latest_ai_news(set(history.get("news_urls", [])))
-                if article:
-                    history.setdefault("news_urls", []).append(article["link"])
-                    history["news_urls"] = history["news_urls"][-120:]
-            script = generate_urdu_reel_script(pillar, posted_today, date_str, news_article=article)
+            used_voice_files = list(history.get("used_voice_files", []))
+            if queued_voice is not None and queued_script is not None:
+                script = queued_script
+                script.setdefault("id", f"cloned_{date_str}_{slot:02d}")
+                script.setdefault("source", f"voice_queue:{queued_voice.name}")
+                print(f"[voice_queue] Using queued CLONED voice + script: {queued_voice.name}")
+            else:
+                article = None
+                if style == "reel_urdu_news":
+                    article = fetch_latest_ai_news(set(history.get("news_urls", [])))
+                    if article:
+                        history.setdefault("news_urls", []).append(article["link"])
+                        history["news_urls"] = history["news_urls"][-120:]
+                script = generate_urdu_reel_script(pillar, posted_today, date_str, news_article=article)
+                if queued_voice is not None:
+                    print(f"[voice_queue] Using queued CLONED voice with generated script: {queued_voice.name}")
             if queued_voice is not None:
-                print(f"[voice_queue] Using queued voice with generated script: {queued_voice.name}")
-        if queued_voice is not None:
-            used_voice_files.append(queued_voice.name)
-            used_voice_files = used_voice_files[-200:]
-        filename = f"slot_{slot:02d}_{script['id']}.mp4"
-        out_path = day_dir / filename
-        _, duration = render_urdu_reel_mp4(script, out_path, handle=handle, voice_audio_path=queued_voice)
-        meta = PILLAR_META[pillar]
-        full_caption = f"{_clean_caption_spacing(script['caption'].strip())}\n\n{meta['hashtags']} #UrduAI #AIReels #TechUrdu"
-        pending = {
-            "date": date_str,
-            "slot": slot,
-            "posts_per_day": posts_per_day,
-            "id": script["id"],
-            "pillar": pillar,
-            "layout": "reel",
-            "style": style,
-            "media_type": "reel",
-            "fb_mode": "video",
-            "duration_sec": round(duration, 2),
-            "news_url": script.get("news_url", ""),
-            "title": script["title"],
-            "highlight": script["highlight"],
-            "rel_image": f"posts/{date_str}/{filename}",
-            "full_caption": full_caption,
-            "source": script.get("source", "live_ai_reel"),
-            "next_bank_cursor": history["bank_cursor"],
-            "news_urls": history.get("news_urls", []),
-            "used_voice_files": used_voice_files,
-            "prepared_at": now.isoformat(),
-        }
-        STATE_DIR.mkdir(parents=True, exist_ok=True)
-        PENDING_FILE.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(f"[prepare] Ready REEL slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({duration:.1f}s / {script['source']})")
-        return
+                used_voice_files.append(queued_voice.name)
+                used_voice_files = used_voice_files[-200:]
+            filename = f"slot_{slot:02d}_{script['id']}.mp4"
+            out_path = day_dir / filename
+            _, duration = render_urdu_reel_mp4(script, out_path, handle=handle, voice_audio_path=queued_voice)
+            clean_cap = _sanitize_handle_and_links(script["caption"].strip(), handle)
+            tags = _pick_hashtags(pillar, date_str, posted_today)
+            full_caption = f"{clean_cap}\n\n{tags} #UrduAI"
+            pending = {
+                "date": date_str,
+                "slot": slot,
+                "posts_per_day": posts_per_day,
+                "id": script["id"],
+                "pillar": pillar,
+                "layout": "reel",
+                "style": style,
+                "media_type": "reel",
+                "fb_mode": "video",
+                "duration_sec": round(duration, 2),
+                "news_url": script.get("news_url", ""),
+                "title": script["title"],
+                "highlight": script["highlight"],
+                "rel_image": f"posts/{date_str}/{filename}",
+                "full_caption": full_caption,
+                "source": script.get("source", "live_ai_reel"),
+                "next_bank_cursor": history["bank_cursor"],
+                "news_urls": history.get("news_urls", []),
+                "used_voice_files": used_voice_files,
+                "prepared_at": now.isoformat(),
+            }
+            STATE_DIR.mkdir(parents=True, exist_ok=True)
+            PENDING_FILE.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(f"[prepare] Ready REEL slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({duration:.1f}s / {script['source']})")
+            return
 
-    post = _pick_next_post(history, date_str, posted_today, allow_ai=True)
+    post = _pick_next_post(history, date_str, posted_today, allow_ai=True, override_style=override_style)
     filename = f"slot_{slot:02d}_{post['id']}.jpg"
     out_path = day_dir / filename
     render_post_jpeg(post, out_path, slot_num=slot, total_slots=posts_per_day, handle=handle)
@@ -404,7 +463,7 @@ def cmd_prepare_slot() -> None:
         "title": post["title"],
         "highlight": post["highlight"],
         "rel_image": f"posts/{date_str}/{filename}",
-        "full_caption": _format_caption(post, handle),
+        "full_caption": _format_caption(post, handle, date_str=date_str, slot_index=posted_today),
         "source": post.get("source", "content_bank"),
         "next_bank_cursor": history["bank_cursor"],
         "news_urls": history.get("news_urls", []),
@@ -443,17 +502,25 @@ def cmd_publish_pending() -> None:
     is_reel = pending.get("media_type") == "reel"
     if fb_page_id:
         try:
+            fb_cap = _sanitize_handle_and_links(pending["full_caption"], handle)
             if is_reel:
                 results["facebook"] = publish_facebook_video(
-                    fb_page_id, token, image_url, pending["title"], pending["full_caption"]
+                    fb_page_id, token, image_url, pending["title"], fb_cap
                 )
                 print(f"[publish] Facebook REEL/VIDEO OK -> {results['facebook']['post_id']}")
             elif pending.get("fb_mode") == "text":
-                results["facebook"] = publish_facebook_text(fb_page_id, token, pending["full_caption"])
+                results["facebook"] = publish_facebook_text(fb_page_id, token, fb_cap)
                 print(f"[publish] Facebook TEXT OK -> {results['facebook']['post_id']}")
             else:
-                results["facebook"] = publish_facebook_photo(fb_page_id, token, image_url, pending["full_caption"])
+                results["facebook"] = publish_facebook_photo(fb_page_id, token, image_url, fb_cap)
                 print(f"[publish] Facebook OK -> {results['facebook']['post_id']}")
+            # Put any source URL in the FIRST COMMENT so Facebook doesn't suppress post reach!
+            news_url = str(pending.get("news_url", "")).strip()
+            fb_post_id = str(results["facebook"].get("post_id", ""))
+            if news_url and fb_post_id:
+                cm = post_facebook_comment(fb_page_id, token, fb_post_id, f"Source: {news_url}")
+                if cm:
+                    print(f"[publish] Facebook first comment added with source URL on {fb_post_id}")
         except Exception as exc:
             errors.append(str(exc))
             print(f"[publish] ERROR {exc}")

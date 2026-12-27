@@ -24,27 +24,23 @@ All remaining **6 image slots/day** stay full-width, big-font, tight-spacing car
 
 ---
 
-## 2. Daily 15-Post Algorithm & Authority Architecture (`9:00 AM–11:00 PM PKT`)
+## 2. Daily 4-Post Growth Architecture (`11:23 AM – 9:23 PM PKT`) *(Updated 2026-12-28 After Meta Insights Audit)*
 
-Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MAGNET`, `AUTHORITY_TAKE`, `COST_REALITY`, `CLIENT_BLUEPRINT`, `SHARE_WORTHY_INSIGHT`, `DEBATE_HOOK`) so every slot drives a distinct algorithm signal:
+Cutting from `15/day` (hourly spam that dropped static post reach to `0–3` views) → **`4` high-impact posts/day** spaced `3–4 hours` apart at peak Pakistan windows:
 
 | Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
 | --- | --- | --- | --- |
-| **01** (`09:23`) | `electric_blue_hud_photo` *(★ Photo 1/4: polo fade)* | **AI Guardrails** | **Saves** |
-| **02** (`10:23`) | `dark_gold_executive_hero` *(★ Photo 2/4: navy kurta)* | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
-| **03** (`11:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Shares & Reach** |
-| **04** (`12:23`) | `royal_blue_tech` (big-font card, no photo) | AI Automation | **Saves** |
-| **05** (`13:23`) | `isometric_emerald_photo` *(★ Photo 3/4: mustard laptop)* | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
-| **06** (`14:23`) | **Urdu Voiceover Reel #1** *(voice queue / Gemini)* | **AI Guardrails** | **Discovery / Reach** |
-| **07** (`15:23`) | `electric_blue_hud` (big-font HUD, no photo) | AI Tools | **Saves & Shares** |
-| **08** (`16:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | AI Business | **Comments & Reach** |
-| **09** (`17:23`) | `royal_blue_tech_photo` *(★ Photo 4/4: black kurta)* | **AI Guardrails** | **Shares (broad reach)** |
-| **10** (`18:23`) | `dark_gold_executive` (big-font gold rows, no photo) | AI Learning | **Follows & Leads** |
-| **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Income & 2027** *(mandatory Reel!)* | **Discovery / Followers** |
-| **12** (`20:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Debate Comments** |
-| **13** (`21:23`) | `isometric_emerald_light` (big-font emerald, no photo) | AI Business | **Saves** |
-| **14** (`22:23`) | `dark_gold_executive` (big-font gold rows, no photo) | **AI Guardrails** | **Credibility & Saves** |
-| **15** (`23:23`) | `royal_blue_tech` (big-font card, no photo) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
+| **01** (`11:23`) | **`15–30s` Cloned-Voice Urdu Reel #1** *(if queue empty → `electric_blue_hud_photo`)* | **AI Income & 2027** | **Discovery / Reach (`+485%` length)** |
+| **02** (`14:23`) | `dark_gold_executive_hero` *(approved navy kurta & watch fade)* | **AI Guardrails** | **Authority & Follows** |
+| **03** (`18:23`) | `isometric_emerald_photo` *(approved mustard shirt + laptop fade)* | **AI Income & 2027** | **Saves & DMs** |
+| **04** (`21:23`) | **`15–30s` Cloned-Voice Urdu Reel #2** *(if queue empty → `royal_blue_tech_photo`)* | **AI Guardrails** | **Shares & Reach** |
+
+### Growth Rules Enforced in Code (`REQUIRE_CLONED_VOICE=true`)
+- **Strict Cloned-Voice Gate:** Reels ONLY publish when unused OmniVoice cloned WAVs exist in `assets/voice_queue/`. If the queue is empty, the slot gracefully posts your approved faded-photo card instead of a synthetic/stock voice!
+- **Rotating Hashtag Pools:** `4–5` unique niche tags per post (no repeated 8-tag blocks across posts).
+- **Zero Outbound URLs in Captions:** External news URLs are automatically stripped from FB/IG captions and posted as the **first Facebook comment**.
+- **Exact Handle Lock:** `@ai_with_aftab` is automatically sanitized to **`@aiwithaftab`** everywhere.
+- **Short High-Retention Reels:** `4` crisp scenes, **`18–28s` spoken** (`48–68` simple Urdu words), matching Meta's `+485%` winning `15–30s` length.
 
 ---
 
