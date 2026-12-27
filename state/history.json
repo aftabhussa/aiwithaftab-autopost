@@ -693,6 +693,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T15:01:55.130697+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 9,
+      "id": "ai_2026-12-27_09_ai_guardrails",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "prompt_box",
+      "style": "pastel_mascot",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "GUARDRAILS VS TRUST",
+      "highlight": "THE BIG MISTAKE",
+      "rel_image": "posts/2026-12-27/slot_09_ai_2026-12-27_09_ai_guardrails.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-27/slot_09_ai_2026-12-27_09_ai_guardrails.jpg",
+      "full_caption": "Most business owners deploy raw LLM workflows and pray nothing breaks. Yeh sabse bari ghalti hai. When your automation hallucinates a customer discount or leaks private data, blind trust destroys your brand reputation instantly. Yahi wajah hai ke production systems ko strict guardrails ki zaroorat hoti hai.\n\n1. Never let unvalidated strings execute directly in your database\n2. Always enforce strict JSON output formatting on every API call\n3. Set hard cost and step caps so runaway loops don't drain your budget\n\nEk taraf apka simple agent hai jo fast chalta hai lekin vulnerable hai. Dusri taraf ek hardened system hai jo thoda slow hai magar 100 percent secure hai. As an automation consultant, I always choose the latter for production.\n\nTeam A: Pure speed and simple workflows.\nTeam B: Guardrails and strict validation.\n\nWhich approach is currently running your business?\n\n#AIGuardrails #AISafety #ResponsibleAI #AIGovernance #AIwithAftab #AIAgents #EnterpriseAI #AIAutomation",
+      "results": {
+        "facebook": "558140044038859_122203734350694385",
+        "instagram": "18126631715319223"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-27T16:02:11.402446+05:00"
     }
   ],
   "bank_cursor": 8,
