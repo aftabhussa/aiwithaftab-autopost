@@ -847,6 +847,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T21:01:50.243218+05:00"
+    },
+    {
+      "date": "2026-12-28",
+      "slot": 1,
+      "id": "ai_2026-12-28_01_ai_career_income",
+      "pillar": "AI_CAREER_INCOME",
+      "layout": "checklist",
+      "style": "electric_blue_hud_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "4 STEP 2027 AI ROADMAP",
+      "highlight": "BUILD REAL SKILLS NOW",
+      "rel_image": "posts/2026-12-28/slot_01_ai_2026-12-28_01_ai_career_income.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-28/slot_01_ai_2026-12-28_01_ai_career_income.jpg",
+      "full_caption": "Most people trying to make money with AI in 2027 are still chasing basic prompt tricks that any client can do themselves. Agar actual high-ticket revenue generate karni hai, toh aapko foundational engineering aur business workflow integration par focus karna hoga. Here is how you build a real AI consulting practice:\n\n1. Master local RAG and vector database setups for secure enterprise data handling\n2. Build reliable webhooks and multi-step agent pipelines using n8n or Python\n3. Package these solutions into clear monthly retainer models for local businesses\n4. Continuously run rigorous evals to ensure zero hallucination in production\n\nReal earning potential depends entirely on your technical execution, niche selection, and the operational value you deliver—never on empty hype. \n\nKya aap abhi basic prompting tak limited hain ya backend systems seekh rahe hain? Let me know below.\n\n#BuildWithAI #TechCareers #AIwithAftab #UrduAI",
+      "results": {
+        "facebook": "558140044038859_122203809140694385",
+        "instagram": "18133993045804292"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-28T01:43:38.880954+05:00"
     }
   ],
   "bank_cursor": 8,
