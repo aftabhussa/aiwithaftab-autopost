@@ -1,8 +1,9 @@
 """
-Flagship 4-Theme + 1 Hero-Portrait + News Card dispatcher (1080x1350 sRGB JPEG) for @aiwithaftab.
-Avatar/portrait appears on ONLY 1 daily hero slot (exact saved suit portrait — NEVER generates new ones, 3D hoodie retired!):
-  - dark_gold_executive_hero  -> Exact arms-crossed dark-suit portrait (Slot 02)
-All other image slots (9/day) use full-width, big-font, tight-spacing cards in the exact same 4 themes.
+Flagship Hiring Cyan+Gold & Electric-Blue HUD Dispatcher (1080x1350 sRGB JPEG) for @aiwithaftab.
+Uses ONLY exact user-uploaded real portraits (NEVER generates any new avatar; 3D blue hoodie retired!):
+  - hiring_cyan_gold_hero  -> Exact Hiring Post portrait (`assets/avatars/aftab_hiring_suit.png`)
+  - electric_blue_hud_hero -> Exact smiling blazer+phone HUD portrait (`assets/avatars/aftab_hud_phone.png`)
+  - hiring_cyan_gold / electric_blue_hud / dark_gold_executive / isometric_emerald_light -> No-avatar big-font cards
 """
 
 from __future__ import annotations
@@ -10,11 +11,13 @@ from __future__ import annotations
 import pathlib
 
 from render_styles import (  # noqa: F401
-    render_avatar_3d_royal_blue_hero,
     render_breaking_news_card,
     render_dark_gold_executive,
     render_dark_gold_executive_hero,
     render_electric_blue_hud,
+    render_electric_blue_hud_hero,
+    render_hiring_cyan_gold,
+    render_hiring_cyan_gold_hero,
     render_isometric_emerald_light,
     render_royal_blue_tech,
 )
@@ -28,7 +31,13 @@ def render_post_jpeg(
     handle: str = "@aiwithaftab",
 ) -> pathlib.Path:
     """Dispatch each slot to its matching flagship visual theme."""
-    style = post.get("style", "electric_blue_hud")
+    style = post.get("style", "hiring_cyan_gold")
+    if style == "hiring_cyan_gold_hero":
+        return render_hiring_cyan_gold_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style == "hiring_cyan_gold":
+        return render_hiring_cyan_gold(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style == "electric_blue_hud_hero":
+        return render_electric_blue_hud_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style == "dark_gold_executive_hero":
         return render_dark_gold_executive_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style in ("dark_gold_executive", "founder_portrait"):
