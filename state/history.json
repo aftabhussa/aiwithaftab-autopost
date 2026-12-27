@@ -539,6 +539,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T02:00:29.553617+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 2,
+      "id": "ai_2026-12-27_02_ai_guardrails",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "tool_card",
+      "style": "founder_portrait",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "AI GUARDRAILS 101",
+      "highlight": "STOP SILENT FAILURES",
+      "rel_image": "posts/2026-12-27/slot_02_ai_2026-12-27_02_ai_guardrails.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-27/slot_02_ai_2026-12-27_02_ai_guardrails.jpg",
+      "full_caption": "Most automation builders deploy AI agents without safety checks, and it costs them dearly when a prompt injection goes live.\n\nAftab Hussain idhar. Agar aap chahte hain ke aapka AI system bina kisi unexpected failure ke chale, toh yeh 3 guardrails zaroori hain:\n\n1. PII Redaction: Client ka confidential data aur personal info model tak pohchne se pehle strip karein.\n2. Strict JSON Validation: Model ke output ko code schema ke sath rigidly bind karein taake automation break na ho.\n3. Cost & Step Caps: Endless agent loops aur massive API bills ko rokne ke liye hard limits set karein.\n\nProduction-grade systems reliability par chalte hain, sirf hype par nahi. Agar aapne abhi tak apne flows mein guardrails add nahi kiye, toh aap risk par hain.\n\nAap apne current AI workflow mein pehle kis guardrail ko implement karenge?\n\n#AIGuardrails #AISafety #ResponsibleAI #AIGovernance #AIwithAftab #AIAgents #EnterpriseAI #AIAutomation",
+      "results": {
+        "facebook": "558140044038859_122203705244694385",
+        "instagram": "18124139770999986"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-27T09:02:04.844415+05:00"
     }
   ],
   "bank_cursor": 6,
