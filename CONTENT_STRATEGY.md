@@ -25,21 +25,21 @@ Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MA
 
 | Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
 | --- | --- | --- | --- |
-| **01** (`09:23`) | `modern_guide` (clean SaaS card) | **AI Guardrails** | **Saves** |
-| **02** (`10:23`) | `founder_portrait` (faded cutout) | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
+| **01** (`09:23`) | `electric_blue_hud` (Aftab + sharp phone HUD) | **AI Guardrails** | **Saves** |
+| **02** (`10:23`) | `dark_gold_executive` (dark gold portrait) | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
 | **03** (`11:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Shares & Reach** |
-| **04** (`12:23`) | `dark_grid_tech` (obsidian card) | AI Automation | **Saves** |
-| **05** (`13:23`) | `modern_guide` (clean SaaS card) | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
+| **04** (`12:23`) | `avatar_3d_royal_blue` (3D avatar + 2×2 icon grid) | AI Automation | **Saves** |
+| **05** (`13:23`) | `isometric_emerald_light` (3D climbing light card) | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
 | **06** (`14:23`) | **Urdu Voiceover Reel #1** *(voice queue / Gemini)* | **AI Guardrails** | **Discovery / Reach** |
-| **07** (`15:23`) | `split_editorial` (cream notebook) | AI Tools | **Saves & Shares** |
+| **07** (`15:23`) | `electric_blue_hud` (Aftab + sharp phone HUD) | AI Tools | **Saves & Shares** |
 | **08** (`16:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | AI Business | **Comments & Reach** |
-| **09** (`17:23`) | `pastel_mascot` *(only 1/day)* | **AI Guardrails** | **Shares (broad reach)** |
-| **10** (`18:23`) | `founder_portrait` (faded cutout) | AI Learning | **Follows & Leads** |
+| **09** (`17:23`) | `avatar_3d_royal_blue` (3D avatar + 2×2 icon grid) | **AI Guardrails** | **Shares (broad reach)** |
+| **10** (`18:23`) | `dark_gold_executive` (dark gold portrait) | AI Learning | **Follows & Leads** |
 | **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Income & 2027** *(mandatory Reel!)* | **Discovery / Followers** |
 | **12** (`20:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Debate Comments** |
-| **13** (`21:23`) | `modern_guide` (clean SaaS card) | AI Business | **Saves** |
-| **14** (`22:23`) | `dark_grid_tech` (obsidian card) | **AI Guardrails** | **Credibility & Saves** |
-| **15** (`23:23`) | `split_editorial` (cream notebook) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
+| **13** (`21:23`) | `isometric_emerald_light` (3D climbing light card) | AI Business | **Saves** |
+| **14** (`22:23`) | `dark_gold_executive` (dark gold portrait) | **AI Guardrails** | **Credibility & Saves** |
+| **15** (`23:23`) | `avatar_3d_royal_blue` (3D avatar + 2×2 icon grid) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
 
 ---
 
