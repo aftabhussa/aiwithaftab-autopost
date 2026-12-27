@@ -715,6 +715,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T16:02:11.402446+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 10,
+      "id": "ai_2026-12-27_10_ai_learning",
+      "pillar": "AI_LEARNING",
+      "layout": "stat_tip",
+      "style": "founder_portrait",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "3 AI GUARDRAILS",
+      "highlight": "STOP UNCHECKED OUTPUTS",
+      "rel_image": "posts/2026-12-27/slot_10_ai_2026-12-27_10_ai_learning.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-27/slot_10_ai_2026-12-27_10_ai_learning.jpg",
+      "full_caption": "Most business workflows break because people deploy AI without proper guardrails. AI is powerful, par agar limits set na karo, toh ek chota sa hallucination bara nuksaan kar sakta hai. Stop crossing your fingersaur systems ko secure banao.\n\nHere is a reliable 3-step framework to lock down your AI outputs:\n1. Define strict negative prompt boundaries to block off-topic queries\n2. Insert a validation layer to catch hallucinations before final output\n3. Enforce human review triggers on all high-risk automated transactions\n\nConsultant mindset: Treat every LLM like an intern who needs strict supervision, not a autonomous manager. Build the safety net first, scale the automation second.\n\nSave this post so you don't forget these guardrails when building your next automation. What is your biggest fear when deploying AI in production?\n\n#AILearning #LearnAI #AIwithAftab #PromptEngineering #FutureSkills #ArtificialIntelligence #TechEducation #AIForBeginners",
+      "results": {
+        "facebook": "558140044038859_122203735490694385",
+        "instagram": "18141330754852412"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-27T16:18:59.611211+05:00"
     }
   ],
   "bank_cursor": 8,
