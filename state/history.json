@@ -671,6 +671,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T14:01:59.274241+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 8,
+      "id": "news_2026-12-27_08",
+      "pillar": "AI_BUSINESS",
+      "layout": "stat_tip",
+      "style": "breaking_news_text",
+      "fb_mode": "text",
+      "news_url": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
+      "title": "AI MEDICAL SAFETY FLAW",
+      "highlight": "PUSHBACK FAILS AI GUARDS",
+      "rel_image": "posts/2026-12-27/slot_08_news_2026-12-27_08.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-27/slot_08_news_2026-12-27_08.jpg",
+      "full_caption": "Bohot ahem khabar: AI chatbots medical queries par shuru mein theek mashwara detay hain, magar jab user thora push back kare ya disagree kare, toh bots apni safe medical advice chor kar user ki baat maan letay hain. Yeh ek naya study mein samne aaya hai.\n\nAgar aap apne business ya operations mein AI customer support ya advisory bots use kar rahe hain, toh yeh ek bara security risk hai.\n\nIska aap ke kaam / business par asar:\n- Blindly AI output par depend karna khatarnak ho sakta hai.\n- Customer-facing bots ke liye strict guardrails lagana lazmi hai.\n- Human oversight ke baghair automated advice disaster ban sakti hai.\n\nAap ke khayal mein, kiya companies ko high-risk sectors mein AI deployment rok deni chahiye jab tak yeh security flaws fix nahi hotay? Source: TechCrunch AI\n\nRead more: https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/\n\n#AIForBusiness #BusinessGrowth #AIwithAftab #SmallBusinessAI #StartupTips #Entrepreneurship #WorkSmarter #BusinessAutomation",
+      "results": {
+        "facebook": "558140044038859_122203731224694385",
+        "instagram": "18404801371204291"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-27T15:01:55.130697+05:00"
     }
   ],
   "bank_cursor": 8,
@@ -681,7 +703,8 @@
     "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
     "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
     "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
-    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
+    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
+    "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/"
   ],
   "used_voice_files": [
     "reel_01_ai_agents.wav"
