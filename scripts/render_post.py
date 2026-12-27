@@ -1,10 +1,9 @@
 """
-Approved 4-Style + News Card 1080x1350 (4:5 sRGB JPEG) dispatcher for @aiwithaftab:
-  1. "dark_gold_executive"     -> Obsidian charcoal-navy + brushed gold + real Aftab cutout
-  2. "avatar_3d_royal_blue"    -> Deep royal-blue + 3D Aftab blue-hoodie avatar + 2x2 glowing grid
-  3. "isometric_emerald_light" -> Clean white/emerald studio + 3D climbing Aftab avatar
-  4. "electric_blue_hud"       -> Vivid electric-blue + Aftab portrait + sharp vector phone HUD
-  5. "breaking_news_text"      -> Clean white editorial AI News Brief (circular headshot on white)
+Flagship 4-Theme + 2 Hero-Avatar + News Card dispatcher (1080x1350 sRGB JPEG) for @aiwithaftab.
+Avatar appears on ONLY 2 daily hero slots (exact saved user portraits — NEVER generates new ones!):
+  - dark_gold_executive_hero  -> Exact arms-crossed dark-suit portrait
+  - avatar_3d_royal_blue_hero -> Exact 3D blue-hoodie avatar
+All other image slots use full-width, big-font, tight-spacing cards in the exact same 4 themes.
 """
 
 from __future__ import annotations
@@ -12,11 +11,13 @@ from __future__ import annotations
 import pathlib
 
 from render_styles import (  # noqa: F401
-    render_avatar_3d_royal_blue,
+    render_avatar_3d_royal_blue_hero,
     render_breaking_news_card,
     render_dark_gold_executive,
+    render_dark_gold_executive_hero,
     render_electric_blue_hud,
     render_isometric_emerald_light,
+    render_royal_blue_tech,
 )
 
 
@@ -27,12 +28,16 @@ def render_post_jpeg(
     total_slots: int = 15,
     handle: str = "@aiwithaftab",
 ) -> pathlib.Path:
-    """Dispatch each slot to its approved flagship visual style and save RGB JPEG."""
+    """Dispatch each slot to its matching flagship visual theme."""
     style = post.get("style", "electric_blue_hud")
+    if style == "dark_gold_executive_hero":
+        return render_dark_gold_executive_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style in ("avatar_3d_royal_blue_hero", "avatar_3d_royal_blue"):
+        return render_avatar_3d_royal_blue_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style in ("dark_gold_executive", "founder_portrait"):
         return render_dark_gold_executive(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
-    if style in ("avatar_3d_royal_blue", "dark_grid_tech", "pastel_mascot"):
-        return render_avatar_3d_royal_blue(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style in ("royal_blue_tech", "dark_grid_tech", "pastel_mascot"):
+        return render_royal_blue_tech(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style in ("isometric_emerald_light", "split_editorial"):
         return render_isometric_emerald_light(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style == "breaking_news_text":

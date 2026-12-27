@@ -25,21 +25,21 @@ Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MA
 
 | Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
 | --- | --- | --- | --- |
-| **01** (`09:23`) | `electric_blue_hud` (Aftab + sharp phone HUD) | **AI Guardrails** | **Saves** |
-| **02** (`10:23`) | `dark_gold_executive` (dark gold portrait) | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
+| **01** (`09:23`) | `electric_blue_hud` (big-font HUD, no avatar) | **AI Guardrails** | **Saves** |
+| **02** (`10:23`) | `dark_gold_executive_hero` *(Avatar #1: suit)* | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
 | **03** (`11:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Shares & Reach** |
-| **04** (`12:23`) | `avatar_3d_royal_blue` (3D avatar + 2×2 icon grid) | AI Automation | **Saves** |
-| **05** (`13:23`) | `isometric_emerald_light` (3D climbing light card) | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
+| **04** (`12:23`) | `royal_blue_tech` (big-font 2×2 grid, no avatar) | AI Automation | **Saves** |
+| **05** (`13:23`) | `isometric_emerald_light` (big-font emerald, no avatar) | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
 | **06** (`14:23`) | **Urdu Voiceover Reel #1** *(voice queue / Gemini)* | **AI Guardrails** | **Discovery / Reach** |
-| **07** (`15:23`) | `electric_blue_hud` (Aftab + sharp phone HUD) | AI Tools | **Saves & Shares** |
+| **07** (`15:23`) | `electric_blue_hud` (big-font HUD, no avatar) | AI Tools | **Saves & Shares** |
 | **08** (`16:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | AI Business | **Comments & Reach** |
-| **09** (`17:23`) | `avatar_3d_royal_blue` (3D avatar + 2×2 icon grid) | **AI Guardrails** | **Shares (broad reach)** |
-| **10** (`18:23`) | `dark_gold_executive` (dark gold portrait) | AI Learning | **Follows & Leads** |
+| **09** (`17:23`) | `avatar_3d_royal_blue_hero` *(Avatar #2: 3D hoodie)* | **AI Guardrails** | **Shares (broad reach)** |
+| **10** (`18:23`) | `dark_gold_executive` (big-font gold rows, no avatar) | AI Learning | **Follows & Leads** |
 | **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Income & 2027** *(mandatory Reel!)* | **Discovery / Followers** |
 | **12** (`20:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Debate Comments** |
-| **13** (`21:23`) | `isometric_emerald_light` (3D climbing light card) | AI Business | **Saves** |
-| **14** (`22:23`) | `dark_gold_executive` (dark gold portrait) | **AI Guardrails** | **Credibility & Saves** |
-| **15** (`23:23`) | `avatar_3d_royal_blue` (3D avatar + 2×2 icon grid) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
+| **13** (`21:23`) | `isometric_emerald_light` (big-font emerald, no avatar) | AI Business | **Saves** |
+| **14** (`22:23`) | `dark_gold_executive` (big-font gold rows, no avatar) | **AI Guardrails** | **Credibility & Saves** |
+| **15** (`23:23`) | `royal_blue_tech` (big-font 2×2 grid, no avatar) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
 
 ---
 

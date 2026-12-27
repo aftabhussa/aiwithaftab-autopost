@@ -45,28 +45,28 @@ from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from reel_builder import render_urdu_reel_mp4  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# Balanced 15-slot daily variety mix using the 4 APPROVED flagship styles + news + 2 Reels:
-#   - Styles  : 3x dark_gold_executive, 3x avatar_3d_royal_blue, 2x isometric_emerald_light,
-#               2x electric_blue_hud, 3x breaking_news_text, 2x Urdu Reels
+# Balanced 15-slot daily variety mix (exact 4 approved themes, BIG fonts, tight spacing):
+#   - Avatar/portrait ONLY on 2 hero posts/day: Slot 02 (dark-suit arms-crossed) + Slot 09 (3D blue hoodie)!
+#   - All other 8 image posts: FULL-WIDTH, BIG-FONT, TIGHT-SPACING typographic/UI cards (NO avatar!).
 #   - Pillars : AI_GUARDRAILS (6/15), AI_CAREER_INCOME (3 images + 1 MANDATORY Reel = 4/15),
 #               AI_BUSINESS (2/15), AI_TOOLS (1/15), AI_LEARNING (1/15), AI_AUTOMATION (1/15)
 #   - ZERO consecutive identical styles, ZERO consecutive identical pillars!
 SLOT_SCHEDULE = [
-    ("electric_blue_hud",       "AI_GUARDRAILS"),     # 01 · 09:23 PKT
-    ("dark_gold_executive",     "AI_CAREER_INCOME"),  # 02 · 10:23 PKT (Mandatory AI Income / 2027 #1)
-    ("breaking_news_text",      "AI_GUARDRAILS"),     # 03 · 11:23 PKT (Live RSS News -> Guardrails!)
-    ("avatar_3d_royal_blue",    "AI_AUTOMATION"),     # 04 · 12:23 PKT
-    ("isometric_emerald_light", "AI_CAREER_INCOME"),  # 05 · 13:23 PKT (Mandatory AI Income / 2027 #2)
-    ("reel_urdu_news",          "AI_GUARDRAILS"),     # 06 · 14:23 PKT (Urdu Reel #1 — Guardrails / Voice Queue!)
-    ("electric_blue_hud",       "AI_TOOLS"),          # 07 · 15:23 PKT
-    ("breaking_news_text",      "AI_BUSINESS"),       # 08 · 16:23 PKT (Live RSS News -> Business!)
-    ("avatar_3d_royal_blue",    "AI_GUARDRAILS"),     # 09 · 17:23 PKT
-    ("dark_gold_executive",     "AI_LEARNING"),       # 10 · 18:23 PKT
-    ("reel_urdu_tip",           "AI_CAREER_INCOME"),  # 11 · 19:23 PKT (MANDATORY Urdu Reel #2 — Make Money / 2027!)
-    ("breaking_news_text",      "AI_GUARDRAILS"),     # 12 · 20:23 PKT (Live RSS News -> Guardrails!)
-    ("isometric_emerald_light", "AI_BUSINESS"),       # 13 · 21:23 PKT
-    ("dark_gold_executive",     "AI_GUARDRAILS"),     # 14 · 22:23 PKT
-    ("avatar_3d_royal_blue",    "AI_CAREER_INCOME"),  # 15 · 23:23 PKT (Mandatory AI Income / 2027 #3)
+    ("electric_blue_hud",         "AI_GUARDRAILS"),     # 01 · 09:23 PKT (no avatar — big HUD card)
+    ("dark_gold_executive_hero",  "AI_CAREER_INCOME"),  # 02 · 10:23 PKT ★ AVATAR #1 (arms-crossed suit)
+    ("breaking_news_text",        "AI_GUARDRAILS"),     # 03 · 11:23 PKT (Live RSS News -> Guardrails!)
+    ("royal_blue_tech",           "AI_AUTOMATION"),     # 04 · 12:23 PKT (no avatar — 2x2 glowing grid)
+    ("isometric_emerald_light",   "AI_CAREER_INCOME"),  # 05 · 13:23 PKT (no avatar — emerald/gold cards)
+    ("reel_urdu_news",            "AI_GUARDRAILS"),     # 06 · 14:23 PKT (Urdu Reel #1)
+    ("electric_blue_hud",         "AI_TOOLS"),          # 07 · 15:23 PKT (no avatar — big HUD card)
+    ("breaking_news_text",        "AI_BUSINESS"),       # 08 · 16:23 PKT (Live RSS News -> Business!)
+    ("avatar_3d_royal_blue_hero", "AI_GUARDRAILS"),     # 09 · 17:23 PKT ★ AVATAR #2 (3D blue hoodie)
+    ("dark_gold_executive",       "AI_LEARNING"),       # 10 · 18:23 PKT (no avatar — dark gold rows)
+    ("reel_urdu_tip",             "AI_CAREER_INCOME"),  # 11 · 19:23 PKT ★ MANDATORY Reel #2 (AI Income / 2027)
+    ("breaking_news_text",        "AI_GUARDRAILS"),     # 12 · 20:23 PKT (Live RSS News -> Guardrails!)
+    ("isometric_emerald_light",   "AI_BUSINESS"),       # 13 · 21:23 PKT (no avatar — emerald/gold cards)
+    ("dark_gold_executive",       "AI_GUARDRAILS"),     # 14 · 22:23 PKT (no avatar — dark gold rows)
+    ("royal_blue_tech",           "AI_CAREER_INCOME"),  # 15 · 23:23 PKT (no avatar — 2x2 glowing grid)
 ]
 
 DOCS_DIR = ROOT / "docs"
