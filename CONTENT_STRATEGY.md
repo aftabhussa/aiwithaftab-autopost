@@ -1,7 +1,7 @@
 # High-End Social Media Content Strategy — Aftab Hussain (`@aiwithaftab`)
 
 **Positioning:** AI Agent, Automation & Consultant (`AI AGENT | AUTOMATION | CONSULTANT`)  
-**Visual Design System (PERMANENT — Locked 2026-12-27, commit `a0b490e`):** Strictly use the **4 approved `@aiwithaftab` themes** at `1080×1350` (`4:5`) implemented in `scripts/render_styles.py`: `dark_gold_executive`, `royal_blue_tech`, `isometric_emerald_light`, `electric_blue_hud` (+ clean white `breaking_news_text` brief with circular headshot). **Avatar rule:** NEVER generate any new avatar — reuse ONLY the exact extracted portraits (`assets/avatars/aftab_exec_suit_arms.png` on **Slot 02** and `assets/avatars/avatar_3d_royal_blue.png` on **Slot 09**, max **2 avatar hero posts/day**). All other **8 image posts/day** are **full-width, big-font, tight-spacing** cards (`_fit_big_rows()` auto-scales up to `42/34` to eliminate dead whitespace). Zero Contra references.  
+**Visual Design System (PERMANENT — Locked 2026-12-27):** Strictly use the **4 approved `@aiwithaftab` themes** at `1080×1350` (`4:5`) implemented in `scripts/render_styles.py`: `dark_gold_executive`, `royal_blue_tech`, `isometric_emerald_light`, `electric_blue_hud` (+ clean white `breaking_news_text` brief with circular headshot). **Portrait rule:** NEVER generate any new avatar and **do NOT use `avatar_3d_royal_blue.png`** — reuse ONLY the exact extracted suit portrait (`assets/avatars/aftab_exec_suit_arms.png`) on **Slot 02** (**1 hero portrait post/day**). All other **9 image posts/day** are **full-width, big-font, tight-spacing** cards (`_fit_big_rows()` auto-scales up to `42/34` to eliminate dead whitespace). Zero Contra references.  
 **Goal:** Maximum followers, saves, shares, comments, and qualified consulting DMs on Facebook (`AI With Aftab`) & Instagram (`@aiwithaftab`) — powered **100% automatically for \$0/month**.
 
 ---
@@ -33,7 +33,7 @@ Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MA
 | **06** (`14:23`) | **Urdu Voiceover Reel #1** *(voice queue / Gemini)* | **AI Guardrails** | **Discovery / Reach** |
 | **07** (`15:23`) | `electric_blue_hud` (big-font HUD, no avatar) | AI Tools | **Saves & Shares** |
 | **08** (`16:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | AI Business | **Comments & Reach** |
-| **09** (`17:23`) | `avatar_3d_royal_blue_hero` *(Avatar #2: 3D hoodie)* | **AI Guardrails** | **Shares (broad reach)** |
+| **09** (`17:23`) | `royal_blue_tech` (big-font 2×2 grid, no avatar) | **AI Guardrails** | **Shares (broad reach)** |
 | **10** (`18:23`) | `dark_gold_executive` (big-font gold rows, no avatar) | AI Learning | **Follows & Leads** |
 | **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Income & 2027** *(mandatory Reel!)* | **Discovery / Followers** |
 | **12** (`20:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Debate Comments** |
@@ -48,14 +48,14 @@ Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MA
 - **Zero fabricated stats** (no fake revenue numbers, client counts, or invented testimonials).
 - **Exact count integrity** (`_fix_mismatched_counts` ensures headings like `"3-part framework"` always match card count).
 - **Clean mobile readability:** short 1–2 line paragraphs, strong line-1 hook, sharp A-vs-B / opinion question at the end.
-- **Permanent visual lock:** Reuse ONLY the exact extracted portraits (`aftab_exec_suit_arms.png`, `avatar_3d_royal_blue.png`) on **at most 2 hero posts/day** (`Slot 02` & `Slot 09`). Never generate new avatars; keep tight spacing and large fonts across all non-avatar cards.
+- **Permanent visual lock:** Reuse ONLY the exact extracted suit portrait (`aftab_exec_suit_arms.png`) on **1 hero post/day** (`Slot 02`). Do **NOT** use `avatar_3d_royal_blue.png` and never generate new avatars; keep tight spacing and large fonts across all 9 non-avatar cards.
 - **No spam:** 15 distinct staggered hourly slots driven by **`cron-job.org` (`0 9-23 * * *` `Asia/Karachi`)**, with **0** repeated RSS news URLs and **0** repeated consecutive styles.
 
 ---
 
 ## 4. High-ROI Weekly Human Habits (15 Minutes/Week)
 Automation brings **consistency & reach** — **your real presence converts followers into clients:**
-1. **Reply to every comment** inside the first 60 minutes on your two daily Reels (`2:23 PM` & `7:23 PM PKT`) and your two hero-avatar posts (`10:23 AM` & `5:23 PM PKT`).
+1. **Reply to every comment** inside the first 60 minutes on your two daily Reels (`2:23 PM` & `7:23 PM PKT`) and your hero-portrait post (`10:23 AM PKT`).
 2. **Pin 3 anchor posts** on both FB & IG:
    - *Who I am & how I help businesses with AI*
    - *Best free AI stack / starting roadmap*

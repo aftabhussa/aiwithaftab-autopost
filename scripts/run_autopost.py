@@ -60,7 +60,7 @@ SLOT_SCHEDULE = [
     ("reel_urdu_news",            "AI_GUARDRAILS"),     # 06 · 14:23 PKT (Urdu Reel #1)
     ("electric_blue_hud",         "AI_TOOLS"),          # 07 · 15:23 PKT (no avatar — big HUD card)
     ("breaking_news_text",        "AI_BUSINESS"),       # 08 · 16:23 PKT (Live RSS News -> Business!)
-    ("avatar_3d_royal_blue_hero", "AI_GUARDRAILS"),     # 09 · 17:23 PKT ★ AVATAR #2 (3D blue hoodie)
+    ("royal_blue_tech",           "AI_GUARDRAILS"),     # 09 · 17:23 PKT (no avatar — 2x2 glowing grid)
     ("dark_gold_executive",       "AI_LEARNING"),       # 10 · 18:23 PKT (no avatar — dark gold rows)
     ("reel_urdu_tip",             "AI_CAREER_INCOME"),  # 11 · 19:23 PKT ★ MANDATORY Reel #2 (AI Income / 2027)
     ("breaking_news_text",        "AI_GUARDRAILS"),     # 12 · 20:23 PKT (Live RSS News -> Guardrails!)

@@ -1,9 +1,8 @@
 """
-Flagship 4-Theme + 2 Hero-Avatar + News Card dispatcher (1080x1350 sRGB JPEG) for @aiwithaftab.
-Avatar appears on ONLY 2 daily hero slots (exact saved user portraits — NEVER generates new ones!):
-  - dark_gold_executive_hero  -> Exact arms-crossed dark-suit portrait
-  - avatar_3d_royal_blue_hero -> Exact 3D blue-hoodie avatar
-All other image slots use full-width, big-font, tight-spacing cards in the exact same 4 themes.
+Flagship 4-Theme + 1 Hero-Portrait + News Card dispatcher (1080x1350 sRGB JPEG) for @aiwithaftab.
+Avatar/portrait appears on ONLY 1 daily hero slot (exact saved suit portrait — NEVER generates new ones, 3D hoodie retired!):
+  - dark_gold_executive_hero  -> Exact arms-crossed dark-suit portrait (Slot 02)
+All other image slots (9/day) use full-width, big-font, tight-spacing cards in the exact same 4 themes.
 """
 
 from __future__ import annotations
@@ -32,11 +31,9 @@ def render_post_jpeg(
     style = post.get("style", "electric_blue_hud")
     if style == "dark_gold_executive_hero":
         return render_dark_gold_executive_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
-    if style in ("avatar_3d_royal_blue_hero", "avatar_3d_royal_blue"):
-        return render_avatar_3d_royal_blue_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style in ("dark_gold_executive", "founder_portrait"):
         return render_dark_gold_executive(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
-    if style in ("royal_blue_tech", "dark_grid_tech", "pastel_mascot"):
+    if style in ("royal_blue_tech", "dark_grid_tech", "pastel_mascot", "avatar_3d_royal_blue_hero", "avatar_3d_royal_blue"):
         return render_royal_blue_tech(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style in ("isometric_emerald_light", "split_editorial"):
         return render_isometric_emerald_light(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)

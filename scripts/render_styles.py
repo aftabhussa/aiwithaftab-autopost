@@ -620,7 +620,7 @@ def render_royal_blue_tech(post: dict, output_path: pathlib.Path, slot_num: int 
                 ty += lh
             cy += row_h + gap
 
-    cta = _short_cta(str(post.get("cta", "")), max_chars=30, fallback="SAVE THIS 2027 GUIDE  ->")
+    cta = _short_cta(str(post.get("cta", "")), max_chars=30, fallback="SAVE THIS 2027 GUIDE").rstrip("->").strip()
     bx1, by1, bx2, by2 = PAD_X, 1178, WIDTH - PAD_X, 1254
     bw, bh = bx2 - bx1, by2 - by1
     t = np.linspace(0.0, 1.0, bw, dtype=np.float32)[:, None]
@@ -630,9 +630,13 @@ def render_royal_blue_tech(post: dict, output_path: pathlib.Path, slot_num: int 
     ImageDraw.Draw(mask).rounded_rectangle((0, 0, bw - 1, bh - 1), radius=bh // 2, fill=255)
     btn.putalpha(mask)
     canvas.alpha_composite(btn, (bx1, by1))
-    f_cta = _fit(d, cta, _archivo, 27, 18, bw - 60)
+    f_cta = _fit(d, cta, _archivo, 28, 18, bw - 96)
     tw, th = _text_size(d, cta, f_cta)
-    d.text((bx1 + (bw - tw) // 2, by1 + (bh - th) // 2 - 2), cta, font=f_cta, fill=INK_DARK)
+    tx_c = bx1 + (bw - tw - 28) // 2
+    d.text((tx_c, by1 + (bh - th) // 2 - 2), cta, font=f_cta, fill=INK_DARK)
+    ax, ay = tx_c + tw + 16, by1 + bh // 2
+    d.line([(ax, ay), (ax + 18, ay)], fill=INK_DARK, width=4)
+    d.line([(ax + 10, ay - 8), (ax + 19, ay), (ax + 10, ay + 8)], fill=INK_DARK, width=4)
 
     d.line([(PAD_X, 1278), (WIDTH - PAD_X, 1278)], fill=(*CYAN, 88), width=2)
     foot = f"{EXPERTISE_SHORT}  ·  {handle}"
