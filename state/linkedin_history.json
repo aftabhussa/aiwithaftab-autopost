@@ -67,8 +67,27 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-26T19:31:03.137320+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 1,
+      "id": "li_ai_2026-12-27_01_model_guid",
+      "pillar": "MODEL_GUIDANCE",
+      "card_style": "model_comparison",
+      "title": "CHOOSE WISELY",
+      "highlight": "3 MODEL RULES",
+      "rel_image": "2026-12-27/li_slot_01_li_ai_2026-12-27_01_model_guid.jpg",
+      "full_text": "AI models are not all the same, and picking the wrong one wastes time and money.\n\nRecent news shows attackers using AI for smart social engineering. Business owners need to know which model fits which task safely.\n\n1. Use ChatGPT for fast daily drafts and simple emails.\n2. Use Claude for long reports and deep writing tasks.\n3. Use Perplexity when you need fast facts from the web.\n\nMatch your task to the right tool to keep work accurate and secure.\n\nWhat is your go-to AI model for daily tasks?\n\nSource (TechCrunch AI): https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/\n\n#AIModels #AIStrategy #LLMs #TechLeadership",
+      "post_urn": "urn:li:share:7542809196874854401",
+      "image_urn": "urn:li:image:D4D10AQHnhBHwxqYbAw",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-27T09:30:49.128649+05:00"
     }
   ],
   "bank_cursor": 1,
-  "news_urls": []
+  "news_urls": [
+    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
+  ]
 }
