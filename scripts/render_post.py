@@ -1,8 +1,11 @@
 """
-Flagship 4-Theme + 1 Hero-Portrait + News Card dispatcher (1080x1350 sRGB JPEG) for @aiwithaftab.
-Avatar/portrait appears on ONLY 1 daily hero slot (exact saved suit portrait — NEVER generates new ones, 3D hoodie retired!):
-  - dark_gold_executive_hero  -> Exact arms-crossed dark-suit portrait (Slot 02)
-All other image slots (9/day) use full-width, big-font, tight-spacing cards in the exact same 4 themes.
+Flagship 4-Theme + 4 Approved Fade-Photo Slots + News Card dispatcher (1080x1350 sRGB JPEG) for @aiwithaftab.
+Shows Aftab's 4 real transparent portraits faded into their matching theme on 4 slots/day (1 unique photo per theme):
+  - electric_blue_hud_photo  -> Slot 01 (polo arms crossed)
+  - dark_gold_executive_hero -> Slot 02 (dark navy kurta & watch)
+  - isometric_emerald_photo  -> Slot 05 (mustard shirt at laptop)
+  - royal_blue_tech_photo    -> Slot 09 (black kurta, hands folded)
+All other 6 image slots use full-width, big-font, tight-spacing cards in the exact same 4 themes (3D hoodie retired!).
 """
 
 from __future__ import annotations
@@ -10,13 +13,15 @@ from __future__ import annotations
 import pathlib
 
 from render_styles import (  # noqa: F401
-    render_avatar_3d_royal_blue_hero,
     render_breaking_news_card,
     render_dark_gold_executive,
     render_dark_gold_executive_hero,
     render_electric_blue_hud,
+    render_electric_blue_hud_photo,
     render_isometric_emerald_light,
+    render_isometric_emerald_photo,
     render_royal_blue_tech,
+    render_royal_blue_tech_photo,
 )
 
 
@@ -31,6 +36,12 @@ def render_post_jpeg(
     style = post.get("style", "electric_blue_hud")
     if style == "dark_gold_executive_hero":
         return render_dark_gold_executive_hero(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style == "royal_blue_tech_photo":
+        return render_royal_blue_tech_photo(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style == "isometric_emerald_photo":
+        return render_isometric_emerald_photo(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
+    if style == "electric_blue_hud_photo":
+        return render_electric_blue_hud_photo(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style in ("dark_gold_executive", "founder_portrait"):
         return render_dark_gold_executive(post, output_path, slot_num=slot_num, total_slots=total_slots, handle=handle)
     if style in ("royal_blue_tech", "dark_grid_tech", "pastel_mascot", "avatar_3d_royal_blue_hero", "avatar_3d_royal_blue"):

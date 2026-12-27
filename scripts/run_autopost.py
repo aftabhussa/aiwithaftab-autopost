@@ -52,21 +52,21 @@ from render_post import render_post_jpeg  # noqa: E402
 #               AI_BUSINESS (2/15), AI_TOOLS (1/15), AI_LEARNING (1/15), AI_AUTOMATION (1/15)
 #   - ZERO consecutive identical styles, ZERO consecutive identical pillars!
 SLOT_SCHEDULE = [
-    ("electric_blue_hud",         "AI_GUARDRAILS"),     # 01 · 09:23 PKT (no avatar — big HUD card)
-    ("dark_gold_executive_hero",  "AI_CAREER_INCOME"),  # 02 · 10:23 PKT ★ AVATAR #1 (arms-crossed suit)
+    ("electric_blue_hud_photo",   "AI_GUARDRAILS"),     # 01 · 09:23 PKT ★ PHOTO 1/4 (polo arms crossed fade)
+    ("dark_gold_executive_hero",  "AI_CAREER_INCOME"),  # 02 · 10:23 PKT ★ PHOTO 2/4 (navy kurta & watch fade)
     ("breaking_news_text",        "AI_GUARDRAILS"),     # 03 · 11:23 PKT (Live RSS News -> Guardrails!)
-    ("royal_blue_tech",           "AI_AUTOMATION"),     # 04 · 12:23 PKT (no avatar — 2x2 glowing grid)
-    ("isometric_emerald_light",   "AI_CAREER_INCOME"),  # 05 · 13:23 PKT (no avatar — emerald/gold cards)
+    ("royal_blue_tech",           "AI_AUTOMATION"),     # 04 · 12:23 PKT (no photo — big-font card)
+    ("isometric_emerald_photo",   "AI_CAREER_INCOME"),  # 05 · 13:23 PKT ★ PHOTO 3/4 (mustard shirt + laptop fade)
     ("reel_urdu_news",            "AI_GUARDRAILS"),     # 06 · 14:23 PKT (Urdu Reel #1)
-    ("electric_blue_hud",         "AI_TOOLS"),          # 07 · 15:23 PKT (no avatar — big HUD card)
+    ("electric_blue_hud",         "AI_TOOLS"),          # 07 · 15:23 PKT (no photo — big HUD card)
     ("breaking_news_text",        "AI_BUSINESS"),       # 08 · 16:23 PKT (Live RSS News -> Business!)
-    ("royal_blue_tech",           "AI_GUARDRAILS"),     # 09 · 17:23 PKT (no avatar — 2x2 glowing grid)
-    ("dark_gold_executive",       "AI_LEARNING"),       # 10 · 18:23 PKT (no avatar — dark gold rows)
+    ("royal_blue_tech_photo",     "AI_GUARDRAILS"),     # 09 · 17:23 PKT ★ PHOTO 4/4 (black kurta hands folded fade)
+    ("dark_gold_executive",       "AI_LEARNING"),       # 10 · 18:23 PKT (no photo — dark gold rows)
     ("reel_urdu_tip",             "AI_CAREER_INCOME"),  # 11 · 19:23 PKT ★ MANDATORY Reel #2 (AI Income / 2027)
     ("breaking_news_text",        "AI_GUARDRAILS"),     # 12 · 20:23 PKT (Live RSS News -> Guardrails!)
-    ("isometric_emerald_light",   "AI_BUSINESS"),       # 13 · 21:23 PKT (no avatar — emerald/gold cards)
-    ("dark_gold_executive",       "AI_GUARDRAILS"),     # 14 · 22:23 PKT (no avatar — dark gold rows)
-    ("royal_blue_tech",           "AI_CAREER_INCOME"),  # 15 · 23:23 PKT (no avatar — 2x2 glowing grid)
+    ("isometric_emerald_light",   "AI_BUSINESS"),       # 13 · 21:23 PKT (no photo — emerald/gold cards)
+    ("dark_gold_executive",       "AI_GUARDRAILS"),     # 14 · 22:23 PKT (no photo — dark gold rows)
+    ("royal_blue_tech",           "AI_CAREER_INCOME"),  # 15 · 23:23 PKT (no photo — big-font card)
 ]
 
 DOCS_DIR = ROOT / "docs"
