@@ -22,7 +22,7 @@ from __future__ import annotations
 import pathlib
 from typing import List, Tuple
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 from linkedin_content_bank import to_ascii_clean
 
@@ -32,6 +32,16 @@ FONTS_DIR = ASSETS_DIR / "fonts"
 LOGO_PATH = ASSETS_DIR / "ai_with_aftab_logo.png"
 PORTRAIT_PATH = ASSETS_DIR / "aftab_portrait.jpg"
 PORTRAIT_CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
+AVATARS_DIR = ASSETS_DIR / "avatars"
+
+# Approved 5-pose avatar rotation: (path, crop_bottom_ratio, brightness)
+AVATAR_ROTATION = [
+    (AVATARS_DIR / "aftab_avatar_01_kurta_standing.png", 0.58, 0.96),
+    (AVATARS_DIR / "aftab_avatar_02_laptop_notes.png", 0.94, 0.90),
+    (AVATARS_DIR / "aftab_avatar_03_polo_thinking.png", 0.70, 0.93),
+    (AVATARS_DIR / "aftab_avatar_04_kurta_confident.png", 0.96, 0.96),
+    (PORTRAIT_CUTOUT_PATH, 1.00, 0.96),
+]
 
 WIDTH = 1080
 MIN_HEIGHT = 1080
@@ -252,8 +262,34 @@ def _circular_logo_avatar(size: int = 44, ring_rgb: Tuple[int, int, int] = ACCEN
     return out
 
 
-def _load_hero_cutout(target_h: int = 340, side_fade_ratio: float = 0.22, bottom_start_ratio: float = 0.65) -> Image.Image:
-    if PORTRAIT_CUTOUT_PATH.exists():
+def _pick_avatar_spec(post: dict, slot_num: int = 1) -> Tuple[pathlib.Path, float, float]:
+    """Deterministically rotate across all 5 approved real avatars (4 new + formal suit)."""
+    import hashlib
+    available = [spec for spec in AVATAR_ROTATION if spec[0].exists()]
+    if not available:
+        return (PORTRAIT_PATH, 1.0, 0.96)
+    key = f"{post.get('id', '')}_{slot_num}"
+    idx = int(hashlib.md5(key.encode("utf-8")).hexdigest(), 16) % len(available)
+    return available[idx]
+
+
+def _load_hero_cutout(
+    target_h: int = 420,
+    side_fade_ratio: float = 0.20,
+    bottom_start_ratio: float = 0.60,
+    avatar_spec: Tuple[pathlib.Path, float, float] | None = None,
+) -> Image.Image:
+    """
+    Load an approved RGBA avatar (rotating across all 5 poses), harmonize slightly
+    with #050507 obsidian, add a soft lower obsidian mist gradient, and apply smooth
+    side/shoulder + bottom fades so every avatar merges seamlessly into the design.
+    """
+    av_path, crop_bottom, brightness = avatar_spec or (PORTRAIT_CUTOUT_PATH, 1.0, 0.96)
+    if av_path.exists() and av_path.suffix.lower() == ".png":
+        src = Image.open(av_path).convert("RGBA")
+        if crop_bottom < 1.0:
+            src = src.crop((0, 0, src.width, int(src.height * crop_bottom)))
+    elif PORTRAIT_CUTOUT_PATH.exists():
         src = Image.open(PORTRAIT_CUTOUT_PATH).convert("RGBA")
     else:
         base = Image.open(PORTRAIT_PATH).convert("RGB")
@@ -268,11 +304,28 @@ def _load_hero_cutout(target_h: int = 340, side_fade_ratio: float = 0.22, bottom
     tw = int(src.width * scale)
     resized = src.resize((tw, target_h), Image.Resampling.LANCZOS)
 
+    # Gentle obsidian harmonization so garments/skin blend naturally with #050507
+    alpha = resized.getchannel("A")
+    rgb = resized.convert("RGB")
+    rgb = ImageEnhance.Brightness(rgb).enhance(brightness)
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.06)
+    rgb = ImageEnhance.Color(rgb).enhance(0.94)
+    harmonized = rgb.convert("RGBA")
+
+    # Soft bottom obsidian mist wash so lower garment fades smoothly into background
+    mist = Image.new("RGBA", (tw, target_h), (0, 0, 0, 0))
+    md = ImageDraw.Draw(mist)
+    mist_start = int(target_h * max(0.35, bottom_start_ratio - 0.14))
+    for y in range(mist_start, target_h):
+        t = (y - mist_start) / max(target_h - mist_start, 1)
+        md.line([(0, y), (tw, y)], fill=(5, 5, 7, int(155 * (t ** 1.6))))
+    harmonized = Image.alpha_composite(harmonized, mist)
+
     fade = Image.new("L", (tw, target_h), 255)
     fd = ImageDraw.Draw(fade)
     side_fade = int(tw * side_fade_ratio)
     for x in range(side_fade):
-        t = (x / max(side_fade, 1)) ** 1.45
+        t = (x / max(side_fade, 1)) ** 1.5
         val = int(255 * t)
         fd.line([(x, 0), (x, target_h)], fill=val)
         fd.line([(tw - 1 - x, 0), (tw - 1 - x, target_h)], fill=val)
@@ -283,23 +336,27 @@ def _load_hero_cutout(target_h: int = 340, side_fade_ratio: float = 0.22, bottom
     bd = ImageDraw.Draw(bottom_ramp)
     for y in range(bottom_start, target_h):
         t = (y - bottom_start) / span
-        val = int(255 * (1.0 - (t ** 1.3)))
+        val = int(255 * (1.0 - (t ** 1.25)))
         bd.line([(0, y), (tw, y)], fill=val)
 
-    alpha = resized.getchannel("A")
-    out = resized.copy()
-    out.putalpha(ImageChops.multiply(alpha, ImageChops.multiply(fade, bottom_ramp)))
-    return out
+    harmonized.putalpha(ImageChops.multiply(alpha, ImageChops.multiply(fade, bottom_ramp)))
+    return harmonized
 
 
-def _composite_header_portrait(canvas: Image.Image, target_h: int = 240, right_margin: int = 18, top_y: int = 8) -> Image.Image:
+def _composite_header_portrait(
+    canvas: Image.Image,
+    target_h: int = 286,
+    right_margin: int = 12,
+    top_y: int = 8,
+    avatar_spec: Tuple[pathlib.Path, float, float] | None = None,
+) -> Image.Image:
     w, h = canvas.size
-    hero = _load_hero_cutout(target_h=target_h, side_fade_ratio=0.22, bottom_start_ratio=0.64)
+    hero = _load_hero_cutout(target_h=target_h, side_fade_ratio=0.18, bottom_start_ratio=0.58, avatar_spec=avatar_spec)
     hero_x = w - right_margin - hero.width
     cx = hero_x + hero.width // 2
 
-    rim_cyan = _radial_glow_layer(w, h, cx - int(hero.width * 0.22), top_y + int(target_h * 0.44), int(target_h * 0.48), (*RIM_CYAN, 68))
-    rim_gold = _radial_glow_layer(w, h, cx + int(hero.width * 0.24), top_y + int(target_h * 0.48), int(target_h * 0.46), (*RIM_GOLD, 56))
+    rim_cyan = _radial_glow_layer(w, h, cx - int(hero.width * 0.20), top_y + int(target_h * 0.42), int(target_h * 0.52), (*RIM_CYAN, 74))
+    rim_gold = _radial_glow_layer(w, h, cx + int(hero.width * 0.24), top_y + int(target_h * 0.46), int(target_h * 0.48), (*RIM_GOLD, 62))
     canvas = Image.alpha_composite(canvas, rim_cyan)
     canvas = Image.alpha_composite(canvas, rim_gold)
     canvas.alpha_composite(hero, (hero_x, top_y))
@@ -404,8 +461,9 @@ def render_portrait_brief(
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Large cutout/transparent-edge hero (~39-43% of canvas height!)
-    hero = _load_hero_cutout(target_h=hero_h, side_fade_ratio=0.22, bottom_start_ratio=0.66)
+    # Large rotating cutout/transparent-edge hero: 420px (38.9% of min 1080px height)
+    avatar_spec = _pick_avatar_spec(post, slot_num=slot_num)
+    hero = _load_hero_cutout(target_h=hero_h, side_fade_ratio=0.16, bottom_start_ratio=0.60, avatar_spec=avatar_spec)
     hero_x = (WIDTH - hero.width) // 2
     cx = hero_x + hero.width // 2
 
@@ -529,8 +587,9 @@ def render_saas_framework(
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Prominent portrait cutout on right — flush above Card 01!
-    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=18, top_y=8)
+    # Prominent rotating portrait cutout on right — flush above Card 01!
+    avatar_spec = _pick_avatar_spec(post, slot_num=slot_num)
+    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=12, top_y=8, avatar_spec=avatar_spec)
 
     d = ImageDraw.Draw(canvas)
     y = PAD_TOP + 6
@@ -657,7 +716,9 @@ def render_model_comparison(
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_YELLOW)
 
-    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=18, top_y=8)
+    # Prominent rotating portrait cutout on right — flush above table!
+    avatar_spec = _pick_avatar_spec(post, slot_num=slot_num)
+    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=12, top_y=8, avatar_spec=avatar_spec)
 
     d = ImageDraw.Draw(canvas)
     y = PAD_TOP + 6
