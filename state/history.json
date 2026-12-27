@@ -737,6 +737,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T16:18:59.611211+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 11,
+      "id": "reel_2026-12-27_11_guide_fb",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "reel",
+      "style": "reel_urdu_tip",
+      "fb_mode": "video",
+      "news_url": "",
+      "title": "WHICH AI MODEL TO USE",
+      "highlight": "AND WHEN TO SWITCH",
+      "rel_image": "posts/2026-12-27/slot_11_reel_2026-12-27_11_guide_fb.mp4",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-27/slot_11_reel_2026-12-27_11_guide_fb.mp4",
+      "full_caption": "Har kaam ke liye ek hi AI model use karne se behtar hai sahi model pick karein. Save karein aur comment karein aapko kis topic par agla guide chahiye!\n\n#AIGuardrails #AISafety #ResponsibleAI #AIGovernance #AIwithAftab #AIAgents #EnterpriseAI #AIAutomation #UrduAI #AIReels #TechUrdu",
+      "results": {
+        "facebook": "1992738825034972",
+        "instagram": "17923634973467763"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-27T17:04:05.471585+05:00"
     }
   ],
   "bank_cursor": 8,
