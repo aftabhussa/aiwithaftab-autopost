@@ -627,6 +627,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T12:02:41.894506+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 6,
+      "id": "cloned_ai_agents_01",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "reel",
+      "style": "reel_urdu_news",
+      "fb_mode": "video",
+      "news_url": "",
+      "title": "HOW RELIABLE AI AGENTS WORK",
+      "highlight": "TRIGGER TO SAFE ACTION",
+      "rel_image": "posts/2026-12-27/slot_06_cloned_ai_agents_01.mp4",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-27/slot_06_cloned_ai_agents_01.mp4",
+      "full_caption": "Simple rules make AI agents reliable for small businesses. Save this 4-step workflow and comment what you want to automate first!\n\n#AIGuardrails #AISafety #ResponsibleAI #AIGovernance #AIwithAftab #AIAgents #EnterpriseAI #AIAutomation #UrduAI #AIReels #TechUrdu",
+      "results": {
+        "facebook": "2168578023802516",
+        "instagram": "18137855297500778"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-27T13:03:32.515863+05:00"
     }
   ],
   "bank_cursor": 7,
@@ -638,5 +660,8 @@
     "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
     "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
     "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
+  ],
+  "used_voice_files": [
+    "reel_01_ai_agents.wav"
   ]
 }
