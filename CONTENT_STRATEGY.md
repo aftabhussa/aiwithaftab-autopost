@@ -1,11 +1,7 @@
 # High-End Social Media Content Strategy — Aftab Hussain (`@aiwithaftab`)
 
 **Positioning:** AI Agent, Automation & Consultant (`AI AGENT | AUTOMATION | CONSULTANT`)  
-**Visual Design System (PERMANENT — Updated 2026-12-27):** Daily feed is **mostly built on Aftab's 2 flagship styles** at `1080×1350` (`4:5`) in `scripts/render_styles.py`:
-- **5/10 image slots — Hiring Cyan+Gold Circuit theme** (`hiring_cyan_gold_hero` with exact suit portrait `assets/avatars/aftab_hiring_suit.png` on **Slot 02**, plus 4 full-width no-avatar `hiring_cyan_gold` cards).
-- **3/10 image slots — Electric-Blue HUD theme** (`electric_blue_hud_hero` with exact smiling blazer+phone portrait `assets/avatars/aftab_hud_phone.png` on **Slot 07**, plus 2 full-width no-avatar `electric_blue_hud` cards).
-- **2/10 contrast slots:** `dark_gold_executive` (no avatar, Slot 10) + `isometric_emerald_light` (no avatar, Slot 15) + **3** white `breaking_news_text` briefs + **2** Urdu Reels.
-**Portrait rule:** NEVER generate any new avatar and **do NOT use `avatar_3d_royal_blue.png`**. Reuse ONLY Aftab's exact uploaded portraits. All no-avatar cards use `_fit_big_rows()` (up to `42/34`) with tight spacing and crisp borders. Zero Contra references.  
+**Visual Design System (PERMANENT — Locked 2026-12-27):** Strictly use the **4 approved `@aiwithaftab` themes** at `1080×1350` (`4:5`) implemented in `scripts/render_styles.py`: `dark_gold_executive`, `royal_blue_tech`, `isometric_emerald_light`, `electric_blue_hud` (+ clean white `breaking_news_text` brief with circular headshot). **Portrait rule:** NEVER generate any new avatar and **do NOT use `avatar_3d_royal_blue.png`** — reuse ONLY the exact extracted suit portrait (`assets/avatars/aftab_exec_suit_arms.png`) on **Slot 02** (**1 hero portrait post/day**). All other **9 image posts/day** are **full-width, big-font, tight-spacing** cards (`_fit_big_rows()` auto-scales up to `42/34` to eliminate dead whitespace). Zero Contra references.  
 **Goal:** Maximum followers, saves, shares, comments, and qualified consulting DMs on Facebook (`AI With Aftab`) & Instagram (`@aiwithaftab`) — powered **100% automatically for \$0/month**.
 
 ---
@@ -29,21 +25,21 @@ Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MA
 
 | Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
 | --- | --- | --- | --- |
-| **01** (`09:23`) | `hiring_cyan_gold` (no avatar — cyan+gold circuit) | **AI Guardrails** | **Saves** |
-| **02** (`10:23`) | `hiring_cyan_gold_hero` *(★ Hiring Post + suit portrait)* | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
+| **01** (`09:23`) | `electric_blue_hud` (big-font HUD, no avatar) | **AI Guardrails** | **Saves** |
+| **02** (`10:23`) | `dark_gold_executive_hero` *(Avatar #1: suit)* | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
 | **03** (`11:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Shares & Reach** |
-| **04** (`12:23`) | `electric_blue_hud` (no avatar — electric-blue HUD) | AI Automation | **Saves** |
-| **05** (`13:23`) | `hiring_cyan_gold` (no avatar — cyan+gold circuit) | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
+| **04** (`12:23`) | `royal_blue_tech` (big-font 2×2 grid, no avatar) | AI Automation | **Saves** |
+| **05** (`13:23`) | `isometric_emerald_light` (big-font emerald, no avatar) | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
 | **06** (`14:23`) | **Urdu Voiceover Reel #1** *(voice queue / Gemini)* | **AI Guardrails** | **Discovery / Reach** |
-| **07** (`15:23`) | `electric_blue_hud_hero` *(★ HUD Post + blazer/phone)* | AI Tools | **Saves & Shares** |
+| **07** (`15:23`) | `electric_blue_hud` (big-font HUD, no avatar) | AI Tools | **Saves & Shares** |
 | **08** (`16:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | AI Business | **Comments & Reach** |
-| **09** (`17:23`) | `hiring_cyan_gold` (no avatar — cyan+gold circuit) | **AI Guardrails** | **Shares (broad reach)** |
-| **10** (`18:23`) | `dark_gold_executive` (no avatar — dark gold variety) | AI Learning | **Follows & Leads** |
+| **09** (`17:23`) | `royal_blue_tech` (big-font 2×2 grid, no avatar) | **AI Guardrails** | **Shares (broad reach)** |
+| **10** (`18:23`) | `dark_gold_executive` (big-font gold rows, no avatar) | AI Learning | **Follows & Leads** |
 | **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Income & 2027** *(mandatory Reel!)* | **Discovery / Followers** |
 | **12** (`20:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Debate Comments** |
-| **13** (`21:23`) | `electric_blue_hud` (no avatar — electric-blue HUD) | AI Business | **Saves** |
-| **14** (`22:23`) | `hiring_cyan_gold` (no avatar — cyan+gold circuit) | **AI Guardrails** | **Credibility & Saves** |
-| **15** (`23:23`) | `isometric_emerald_light` (no avatar — emerald contrast) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
+| **13** (`21:23`) | `isometric_emerald_light` (big-font emerald, no avatar) | AI Business | **Saves** |
+| **14** (`22:23`) | `dark_gold_executive` (big-font gold rows, no avatar) | **AI Guardrails** | **Credibility & Saves** |
+| **15** (`23:23`) | `royal_blue_tech` (big-font 2×2 grid, no avatar) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
 
 ---
 
@@ -52,14 +48,14 @@ Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MA
 - **Zero fabricated stats** (no fake revenue numbers, client counts, or invented testimonials).
 - **Exact count integrity** (`_fix_mismatched_counts` ensures headings like `"3-part framework"` always match card count).
 - **Clean mobile readability:** short 1–2 line paragraphs, strong line-1 hook, sharp A-vs-B / opinion question at the end.
-- **Permanent visual lock:** Mostly **Hiring Cyan+Gold Circuit (`5/10` image slots)** + **Electric-Blue HUD (`3/10` image slots)** using ONLY exact uploaded portraits (`aftab_hiring_suit.png` Slot 02, `aftab_hud_phone.png` Slot 07). Do **NOT** use `avatar_3d_royal_blue.png` and never generate new avatars.
+- **Permanent visual lock:** Reuse ONLY the exact extracted suit portrait (`aftab_exec_suit_arms.png`) on **1 hero post/day** (`Slot 02`). Do **NOT** use `avatar_3d_royal_blue.png` and never generate new avatars; keep tight spacing and large fonts across all 9 non-avatar cards.
 - **No spam:** 15 distinct staggered hourly slots driven by **`cron-job.org` (`0 9-23 * * *` `Asia/Karachi`)**, with **0** repeated RSS news URLs and **0** repeated consecutive styles.
 
 ---
 
 ## 4. High-ROI Weekly Human Habits (15 Minutes/Week)
 Automation brings **consistency & reach** — **your real presence converts followers into clients:**
-1. **Reply to every comment** inside the first 60 minutes on your two daily Reels (`2:23 PM` & `7:23 PM PKT`) and your two flagship portrait posts (`10:23 AM` & `3:23 PM PKT`).
+1. **Reply to every comment** inside the first 60 minutes on your two daily Reels (`2:23 PM` & `7:23 PM PKT`) and your hero-portrait post (`10:23 AM PKT`).
 2. **Pin 3 anchor posts** on both FB & IG:
    - *Who I am & how I help businesses with AI*
    - *Best free AI stack / starting roadmap*
