@@ -45,30 +45,28 @@ from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from reel_builder import render_urdu_reel_mp4  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# Balanced 15-slot daily variety mix weighted heavily toward AI GUARDRAILS (8/15 = ~53%!):
-#   3x modern_guide        (clean royal-blue/white SaaS editorial cards — zero mascot)
-#   2x founder_portrait    (Aftab's REAL headshot executive insight card)
-#   3x breaking_news_text  (REAL live RSS AI news — FB native TEXT post + IG news brief card!)
-#   2x dark_grid_tech      (obsidian #050507 + cyan/gold cards)
-#   2x split_editorial     (warm #F7F6F2 paper-grid notebook card — NO photo)
-#   1x pastel_mascot       (optional variety — bright pastel grid + mascot!)
-#   2x reel_urdu           (locked motion-graphics Urdu voiceover Reels — mandatory voiceover!)
+# Balanced 15-slot daily variety mix:
+#   - AI_GUARDRAILS    : 6/15 (primary topic — images, news text, Reel #1)
+#   - AI_CAREER_INCOME : 4/15 MANDATORY DAILY (3 image posts + 1 Urdu voiceover Reel #2!)
+#                        Covers: How to Make Money with AI, Get Into AI in 2027, Earning Potential (NO 100% claims!)
+#   - Saved pillars    : 5/15 (AI_BUSINESS x2, AI_TOOLS x1, AI_LEARNING x1, AI_AUTOMATION x1)
+#   - ZERO consecutive identical styles, ZERO consecutive identical pillars!
 SLOT_SCHEDULE = [
-    ("modern_guide",       "AI_GUARDRAILS"),  # 01 · 09:23 PKT (Primary topic!)
-    ("founder_portrait",   "AI_GUARDRAILS"),  # 02 · 10:23 PKT (Primary topic!)
-    ("breaking_news_text", "AI_GUARDRAILS"),  # 03 · 11:23 PKT (Live AI News -> Guardrails angle!)
-    ("dark_grid_tech",     "AI_AUTOMATION"),  # 04 · 12:23 PKT (Saved pillar)
-    ("modern_guide",       "AI_GUARDRAILS"),  # 05 · 13:23 PKT (Primary topic!)
-    ("reel_urdu_news",     "AI_GUARDRAILS"),  # 06 · 14:23 PKT (Urdu Reel #1 — Guardrails / Voice Queue!)
-    ("split_editorial",    "AI_TOOLS"),       # 07 · 15:23 PKT (Saved pillar)
-    ("breaking_news_text", "AI_BUSINESS"),    # 08 · 16:23 PKT (Live AI News — Business angle!)
-    ("pastel_mascot",      "AI_GUARDRAILS"),  # 09 · 17:23 PKT (Primary topic — 1 playful card/day)
-    ("founder_portrait",   "AI_LEARNING"),    # 10 · 18:23 PKT (Saved pillar)
-    ("reel_urdu_tip",      "AI_GUARDRAILS"),  # 11 · 19:23 PKT (Urdu Reel #2 — Guardrails / Automation!)
-    ("breaking_news_text", "AI_GUARDRAILS"),  # 12 · 20:23 PKT (Live AI News -> Guardrails angle!)
-    ("modern_guide",       "AI_TOOLS"),       # 13 · 21:23 PKT (Saved pillar)
-    ("dark_grid_tech",     "AI_BUSINESS"),    # 14 · 22:23 PKT (Saved pillar)
-    ("split_editorial",    "AI_AUTOMATION"),  # 15 · 23:23 PKT (Saved pillar)
+    ("modern_guide",       "AI_GUARDRAILS"),     # 01 · 09:23 PKT
+    ("founder_portrait",   "AI_CAREER_INCOME"),  # 02 · 10:23 PKT (Mandatory AI Income / 2027 #1)
+    ("breaking_news_text", "AI_GUARDRAILS"),     # 03 · 11:23 PKT (Live RSS News -> Guardrails!)
+    ("dark_grid_tech",     "AI_AUTOMATION"),     # 04 · 12:23 PKT
+    ("modern_guide",       "AI_CAREER_INCOME"),  # 05 · 13:23 PKT (Mandatory AI Income / 2027 #2)
+    ("reel_urdu_news",     "AI_GUARDRAILS"),     # 06 · 14:23 PKT (Urdu Reel #1 — Guardrails / Voice Queue!)
+    ("split_editorial",    "AI_TOOLS"),          # 07 · 15:23 PKT
+    ("breaking_news_text", "AI_BUSINESS"),       # 08 · 16:23 PKT (Live RSS News -> Business!)
+    ("pastel_mascot",      "AI_GUARDRAILS"),     # 09 · 17:23 PKT (1 playful card/day)
+    ("founder_portrait",   "AI_LEARNING"),       # 10 · 18:23 PKT
+    ("reel_urdu_tip",      "AI_CAREER_INCOME"),  # 11 · 19:23 PKT (MANDATORY Urdu Reel #2 — Make Money / 2027 / Earning Potential!)
+    ("breaking_news_text", "AI_GUARDRAILS"),     # 12 · 20:23 PKT (Live RSS News -> Guardrails!)
+    ("modern_guide",       "AI_BUSINESS"),       # 13 · 21:23 PKT
+    ("dark_grid_tech",     "AI_GUARDRAILS"),     # 14 · 22:23 PKT
+    ("split_editorial",    "AI_CAREER_INCOME"),  # 15 · 23:23 PKT (Mandatory AI Income / 2027 #3)
 ]
 
 DOCS_DIR = ROOT / "docs"

@@ -10,11 +10,12 @@
 
 | Pillar | Weight | What You Own | Audience Benefit |
 | --- | :---: | --- | --- |
-| **AI Guardrails** *(Primary)* | **~53% (8/15/day)** | Prompt injection, RAG grounding, PII privacy, human-in-the-loop, JSON validation, cost caps, evals, audit logs | Builds executive trust & positions you as a production AI Consultant |
-| **AI Tools & Models** | ~13% | Practical picks, free vs paid reality, which model & when | Stops tool overwhelm & wasted subscriptions |
-| **AI Learning** | ~7% | Frameworks, prompting, RAG, evals, roadmaps for students & pros | Turns viewers into confident builders |
-| **AI for Business** | ~13% | Lead capture, support triage, SOPs, sales ops, real ROI | Attracts founders & consulting clients |
-| **AI Automation Skills** | ~13% | Webhooks, APIs, JSON, AI agents, zero-budget cloud bots | Proves hands-on engineering credibility |
+| **AI Guardrails** *(Primary)* | **40% (6/15/day)** | Prompt injection, RAG grounding, PII privacy, human-in-the-loop, JSON validation, cost caps, evals, audit logs | Builds executive trust & positions you as a production AI Consultant |
+| **AI Income & 2027** *(Mandatory)* | **27% (3 posts + 1 Reel/day)** | Step-by-step ways to make money with AI, how to get into AI in 2027, realistic earning potential ladder *(NO 100% claims!)* | Drives highest saves, shares & discovery reach honestly |
+| **AI for Business** | 13% (2/15) | Lead capture, support triage, SOPs, sales ops, real ROI | Attracts founders & consulting clients |
+| **AI Tools & Models** | 7% (1/15) | Practical picks, free vs paid reality, which model & when | Stops tool overwhelm & wasted subscriptions |
+| **AI Learning** | 7% (1/15) | Frameworks, prompting, RAG, evals, roadmaps for students & pros | Turns viewers into confident builders |
+| **AI Automation Skills** | 7% (1/15) | Webhooks, APIs, JSON, AI agents, zero-budget cloud bots | Proves hands-on engineering credibility |
 
 ---
 
@@ -25,20 +26,20 @@ Each post rotates both **visual style** AND **strategic growth angle** (`SAVE_MA
 | Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
 | --- | --- | --- | --- |
 | **01** (`09:23`) | `modern_guide` (clean SaaS card) | **AI Guardrails** | **Saves** |
-| **02** (`10:23`) | `founder_portrait` (faded cutout) | **AI Guardrails** | **Follows & Trust** |
+| **02** (`10:23`) | `founder_portrait` (faded cutout) | **AI Income & 2027** *(post #1)* | **Follows & Trust** |
 | **03** (`11:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Shares & Reach** |
 | **04** (`12:23`) | `dark_grid_tech` (obsidian card) | AI Automation | **Saves** |
-| **05** (`13:23`) | `modern_guide` (clean SaaS card) | **AI Guardrails** | **Saves & DMs** |
+| **05** (`13:23`) | `modern_guide` (clean SaaS card) | **AI Income & 2027** *(post #2)* | **Saves & DMs** |
 | **06** (`14:23`) | **Urdu Voiceover Reel #1** *(voice queue / Gemini)* | **AI Guardrails** | **Discovery / Reach** |
 | **07** (`15:23`) | `split_editorial` (cream notebook) | AI Tools | **Saves & Shares** |
 | **08** (`16:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | AI Business | **Comments & Reach** |
 | **09** (`17:23`) | `pastel_mascot` *(only 1/day)* | **AI Guardrails** | **Shares (broad reach)** |
 | **10** (`18:23`) | `founder_portrait` (faded cutout) | AI Learning | **Follows & Leads** |
-| **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Guardrails** | **Discovery / Followers** |
+| **11** (`19:23`) | **Urdu Voiceover Reel #2** *(locked pro style)* | **AI Income & 2027** *(mandatory Reel!)* | **Discovery / Followers** |
 | **12** (`20:23`) | `breaking_news_text` (Roman Urdu FB text + IG News Card) | **AI Guardrails** | **Debate Comments** |
-| **13** (`21:23`) | `modern_guide` (clean SaaS card) | AI Tools | **Saves** |
-| **14** (`22:23`) | `dark_grid_tech` (obsidian card) | AI Business | **Credibility & Saves** |
-| **15** (`23:23`) | `split_editorial` (cream notebook) | AI Automation | **Saves & Follows** |
+| **13** (`21:23`) | `modern_guide` (clean SaaS card) | AI Business | **Saves** |
+| **14** (`22:23`) | `dark_grid_tech` (obsidian card) | **AI Guardrails** | **Credibility & Saves** |
+| **15** (`23:23`) | `split_editorial` (cream notebook) | **AI Income & 2027** *(post #3)* | **Saves & Follows** |
 
 ---
 

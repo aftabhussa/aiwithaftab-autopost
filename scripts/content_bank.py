@@ -1,7 +1,8 @@
 """
 Built-in 100% FREE educational content bank for @aiwithaftab.
-75 unique, high-value posts (15 per pillar):
-  - AI Guardrails (PRIMARY focus — majority of daily posts!)
+90 unique, high-value posts (15 per pillar):
+  - AI Guardrails (PRIMARY focus)
+  - AI Income & 2027 (MANDATORY daily 3 posts + 1 Reel — honest step-by-step, NO 100% claims!)
   - AI Tools
   - AI Learning
   - AI for Businesses
@@ -15,7 +16,7 @@ from __future__ import annotations
 
 from typing import Dict, List
 
-PILLAR_ORDER = ["AI_GUARDRAILS", "AI_TOOLS", "AI_LEARNING", "AI_BUSINESS", "AI_AUTOMATION"]
+PILLAR_ORDER = ["AI_GUARDRAILS", "AI_CAREER_INCOME", "AI_TOOLS", "AI_LEARNING", "AI_BUSINESS", "AI_AUTOMATION"]
 
 PILLAR_META: Dict[str, dict] = {
     "AI_GUARDRAILS": {
@@ -23,6 +24,12 @@ PILLAR_META: Dict[str, dict] = {
         "accent": "#29C5E6",
         "accent_soft": "#0B2C3B",
         "hashtags": "#AIGuardrails #AISafety #ResponsibleAI #AIGovernance #AIwithAftab #AIAgents #EnterpriseAI #AIAutomation",
+    },
+    "AI_CAREER_INCOME": {
+        "label": "AI INCOME & 2027",
+        "accent": "#E5B82A",
+        "accent_soft": "#3D310A",
+        "hashtags": "#MakeMoneyWithAI #AICareer2027 #AIwithAftab #AIEarningPotential #AISkills #FreelanceWithAI #FutureOfWork #AIAutomation",
     },
     "AI_TOOLS": {
         "label": "AI TOOLS",
@@ -1290,19 +1297,264 @@ POSTS: List[dict] = [
         "cta": "SAVE THIS WEEKLY HABIT",
         "caption": "Set-and-forget AI slowly drifts. A 15-minute weekly review keeps your automations sharp:\n\n1. Read 10 real outputs for accuracy & tone\n2. Fix the #1 recurring fallback or error\n3. Add every caught mistake to your permanent test list\n\nSmall weekly discipline makes AI systems genuinely dependable. Save this!",
     },
+    # =========================================================
+    # PILLAR 6: AI INCOME & 2027 ROADMAP (15 posts — NO 100% claims!)
+    # =========================================================
+    {
+        "id": "income_01",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "checklist",
+        "badge": "AI INCOME PATH",
+        "title": "4 REALISTIC WAYS",
+        "highlight": "TO EARN WITH AI",
+        "subtitle": "Step-by-step service paths with real business demand — no fake guarantees.",
+        "items": [
+            "Workflow setup — connect forms, sheets, email & AI summaries for SMEs",
+            "Support assistant — build FAQ bots grounded in a shop's own policies",
+            "Content ops — turn long podcasts/blogs into edited Reels & carousels",
+            "Team training — teach small offices safe, practical daily AI workflows",
+        ],
+        "cta": "RESULTS DEPEND ON SKILL & EFFORT",
+        "caption": "There is NO guaranteed shortcut to making money with AI — ignore anyone promising 100% overnight income.\n\nReal earning potential comes from solving boring, repeated business problems:\n1. Simple lead/report automation setups\n2. Grounded customer FAQ assistants\n3. Faster content & video editing pipelines\n4. Hands-on team AI workshops\n\nPick ONE path, build 2 working demos, and reach out to local or global small businesses. Which path fits your current skill best?",
+    },
+    {
+        "id": "income_02",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "tool_card",
+        "badge": "2027 ROADMAP",
+        "title": "HOW TO GET INTO",
+        "highlight": "AI IN 2027",
+        "subtitle": "You do not need a PhD — focus on building real solutions step by step.",
+        "items": [
+            ("MONTH 1: BASICS", "Master prompting, structured JSON outputs, and choosing the right model."),
+            ("MONTH 2: BUILD", "Ship 3 real demos: RAG Q&A, lead workflow, and automated reporting."),
+            ("MONTH 3: POSITION", "Document your demos publicly and pitch 1 niche (e-com, clinics, agencies)."),
+        ],
+        "cta": "CONSISTENCY > HYPE COURSES",
+        "caption": "Trying to enter AI in 2027 without a Computer Science degree? Start practical, not theoretical:\n\n1. Month 1: Learn prompting, JSON formatting, and basic API/webhook thinking\n2. Month 2: Build 3 working portfolio demos using free tiers\n3. Month 3: Pick one industry problem and share real case walkthroughs\n\nNo certificate beats a working demo you can show in 60 seconds. Where are you on this 3-month path?",
+    },
+    {
+        "id": "income_03",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "myth_fact",
+        "badge": "REALITY CHECK",
+        "title": "AI INCOME MYTHS",
+        "highlight": "VS REAL POTENTIAL",
+        "subtitle": "Treat AI as leverage for real skills — never as a magic money button.",
+        "items": [
+            ("HYPE CLAIM", "Copy one secret prompt today and earn passive income automatically 100% guaranteed."),
+            ("REAL WORLD", "Combine AI + domain skill + outreach to sell reliable outcomes that save teams real time."),
+        ],
+        "cta": "REAL SKILLS CREATE REAL INCOME",
+        "caption": "Let's be honest: AI does NOT guarantee 100% income by itself.\n\nWhat actually builds earning potential:\n• Understanding one real business bottleneck\n• Using AI to solve it faster and cleaner\n• Adding guardrails so it works reliably\n• Showing up consistently with clear demos\n\nAI multiplies effort — it doesn't replace it. Agree or disagree?",
+    },
+    {
+        "id": "income_04",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "checklist",
+        "badge": "STEP BY STEP",
+        "title": "BUILD A FIRST",
+        "highlight": "AI SERVICE OFFER",
+        "subtitle": "Clients buy one clear solved problem — not a vague list of 20 AI tools.",
+        "items": [
+            "Pick 1 audience — e-commerce stores, real estate, coaches, or clinics",
+            "Spot 1 slow task — lead follow-up, FAQ replies, quotes, or weekly reports",
+            "Build a free working prototype using sample data first",
+            "Record a 60-sec walkthrough & offer a small low-risk pilot project",
+        ],
+        "cta": "START NARROW. DELIVER CLEANLY.",
+        "caption": "Saying 'I do everything with AI' confuses clients.\n\nTry this 4-step service offer instead:\n1. Choose 1 specific niche\n2. Solve 1 expensive time-waster\n3. Prototype it cleanly with free tools\n4. Share a 60-second demo and test a small pilot\n\nEarning potential grows once one workflow proves reliable value. Which niche would you pick first?",
+    },
+    {
+        "id": "income_05",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "stat_tip",
+        "badge": "EARNING LADDER",
+        "title": "AI EARNING",
+        "highlight": "POTENTIAL LADDER",
+        "subtitle": "Income potential typically scales with trust, reliability, and scope — not hype.",
+        "items": [
+            "Level 1 (Tasks) — AI-assisted writing, research, video editing, or cleanup",
+            "Level 2 (Systems) — one-time setup of repeatable workflows & FAQ bots",
+            "Level 3 (Advisory) — retainers, guardrails, audits, and team training",
+        ],
+        "cta": "NO GUARANTEES — SKILL SETS VALUE",
+        "caption": "Not all AI work pays the same — and nothing is guaranteed.\n\nThe practical value ladder looks like this:\n1. Level 1: Faster individual tasks (crowded, lower margin)\n2. Level 2: Complete reliable automation setups (stronger demand)\n3. Level 3: Ongoing retainers, safety guardrails & consulting (highest trust)\n\nEach step takes real practice and proof of delivery. Which level are you aiming to reach in 2027?",
+    },
+    {
+        "id": "income_06",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "prompt_box",
+        "badge": "OFFER TEMPLATE",
+        "title": "TURN A SKILL",
+        "highlight": "INTO A CLEAR PITCH",
+        "subtitle": "Use this simple structure when showing your AI demo to a prospect.",
+        "items": [
+            "Problem: 'I noticed [task] takes manual effort daily.'",
+            "Demo: 'I built a quick 60-sec sample using AI.'",
+            "Guardrail: 'Includes human check before sending.'",
+            "Next step: 'Happy to test a small pilot if useful.'",
+        ],
+        "cta": "HELP FIRST. PITCH SECOND.",
+        "caption": "Cold pitching 'Buy my AI services' rarely works.\n\nUse this 4-line value-first structure instead:\n1. Name one real bottleneck honestly\n2. Show a short working sample\n3. Highlight built-in safety/human review\n4. Offer a small low-risk trial\n\nNo fake promises, no spam — just clear practical value. Save this template!",
+    },
+    {
+        "id": "income_07",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "tool_card",
+        "badge": "FREE STACK 2027",
+        "title": "START AI WITH",
+        "highlight": "ZERO BUDGET FIRST",
+        "subtitle": "Learn and prove value before paying for expensive subscriptions.",
+        "items": [
+            ("BUILD & LOGIC", "Python + Google AI Studio free tier + GitHub Actions for bots."),
+            ("RESEARCH & DOCS", "NotebookLM & Perplexity free tiers for clean study & client prep."),
+            ("CONTENT & DEMOS", "Canva free + screen recording to present working proofs clearly."),
+        ],
+        "cta": "PROVE DEMAND BEFORE SPENDING",
+        "caption": "You don't need expensive courses or $200/month tool stacks to start learning AI in 2027.\n\nStart free:\n1. Free LLM tiers + Python for automation logic\n2. NotebookLM + Perplexity for structured research\n3. Clean screen-recorded demos to prove your work\n\nOnly pay for upgrades once a real project justifies the cost.",
+    },
+    {
+        "id": "income_08",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "checklist",
+        "badge": "ECOMMERCE INCOME",
+        "title": "AI SERVICES FOR",
+        "highlight": "ONLINE SHOPS",
+        "subtitle": "E-commerce stores have clear, repeatable tasks suitable for AI support.",
+        "items": [
+            "Product copy — clean titles, specs & FAQs from raw supplier lists",
+            "Order replies — draft fast WhatsApp/DM answers with policy guardrails",
+            "Review insights — summarize weekly customer complaints into action items",
+            "Catalog visuals — consistent resized graphics & clean descriptions",
+        ],
+        "cta": "SOLVE 1 SHOP BOTTLENECK FIRST",
+        "caption": "Online stores don't need buzzwords — they need faster replies, cleaner listings, and clearer feedback.\n\n4 practical AI services you can learn and offer:\n1. Standardized product descriptions\n2. Policy-grounded support reply drafts\n3. Weekly review complaint summaries\n4. Repeatable catalog formatting\n\nStart with 1 store sample and refine your delivery.",
+    },
+    {
+        "id": "income_09",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "myth_fact",
+        "badge": "CAREER 2027",
+        "title": "CODING VS",
+        "highlight": "NO-CODE IN 2027",
+        "subtitle": "Both paths have earning potential — knowing basic logic unlocks both.",
+        "items": [
+            ("OLD VIEW", "Either become a deep ML researcher or you cannot build anything useful in AI."),
+            ("2027 REALITY", "Applied builders who mix APIs, webhooks, light Python & guardrails ship fast for real teams."),
+        ],
+        "cta": "LEARN LOGIC + APIS + SAFETY",
+        "caption": "You don't need to train a foundation model from scratch to build a career in AI in 2027.\n\nStrong demand exists for practical applied builders who understand:\n• APIs, webhooks & JSON\n• Basic Python or workflow tools\n• Prompting + RAG grounding\n• Testing & AI guardrails\n\nStart with small working projects and build depth over time.",
+    },
+    {
+        "id": "income_10",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "stat_tip",
+        "badge": "CONTENT INCOME",
+        "title": "MONETIZE AI",
+        "highlight": "CONTENT THE RIGHT WAY",
+        "subtitle": "Original insight and editing discipline beat mass-spammed AI slop.",
+        "items": [
+            "Pick 1 helpful niche & share real demos, breakdowns, or tutorials",
+            "Use AI to speed up scripting, captions & editing — keep YOUR voice",
+            "Earning potential comes from trust: sponsorships, services, or guides",
+        ],
+        "cta": "AUDIENCE TRUST = LONG-TERM ASSET",
+        "caption": "Posting generic copy-paste AI spam rarely builds lasting income.\n\nHow creators responsibly turn AI content into long-term potential:\n1. Teach one practical niche clearly\n2. Use AI for faster editing & structure — keep human judgment\n3. Earn through services, workshops, templates, or honest partnerships over time\n\nSlow trust beats viral fluff every time.",
+    },
+    {
+        "id": "income_11",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "checklist",
+        "badge": "PORTFOLIO BUILD",
+        "title": "3 PORTFOLIO",
+        "highlight": "DEMOS THAT SELL",
+        "subtitle": "Build these on free tools so prospects can see real proof before hiring.",
+        "items": [
+            "Lead intake bot — captures form data, qualifies intent & drafts alert",
+            "Document Q&A — answers strictly from a PDF with page citations",
+            "Weekly ops digest — summarizes spreadsheet metrics cleanly on schedule",
+        ],
+        "cta": "SHOW PROOF, NOT PROMISES",
+        "caption": "Before pitching freelance AI work, build 3 small working demos on sample data:\n\n1. Lead intake + summary alert\n2. Cited PDF Q&A assistant\n3. Scheduled weekly ops report\n\nRecord a short 60-second walkthrough for each. Real proof builds credibility far faster than long resumes.",
+    },
+    {
+        "id": "income_12",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "tool_card",
+        "badge": "RETAINER PATH",
+        "title": "FROM ONE-OFF",
+        "highlight": "GIGS TO RETAINERS",
+        "subtitle": "Ongoing maintenance and safety reviews create steadier client value.",
+        "items": [
+            ("MONITOR LOGS", "Spot API errors, broken prompts, or failed webhooks before clients do."),
+            ("UPDATE RULES", "Refine knowledge docs, FAQs & guardrails as the business evolves."),
+            ("MONTHLY REVIEW", "Share a crisp 1-page summary of time saved, risks caught & next win."),
+        ],
+        "cta": "RELIABILITY EARNS REPEAT WORK",
+        "caption": "A one-time bot setup stops working the moment a website changes or a prompt drifts.\n\nOffering ongoing care builds real retainer potential:\n1. Error & uptime monitoring\n2. Knowledge & guardrail updates\n3. Simple monthly improvement review\n\nClients stay when systems stay dependable.",
+    },
+    {
+        "id": "income_13",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "checklist",
+        "badge": "STUDENTS 2027",
+        "title": "STUDENTS: START",
+        "highlight": "BUILDING IN 2027",
+        "subtitle": "Turn study hours into marketable applied AI skills before graduation.",
+        "items": [
+            "Use AI as a tutor (ask for quizzes & hints), never blind copy-paste",
+            "Automate 1 boring college task (notes, flashcard decks, summaries)",
+            "Publish 1 short walkthrough per week documenting what you built",
+            "Collaborate with 1 small local business for a real portfolio case",
+        ],
+        "cta": "START EARLY. LEARN BY BUILDING.",
+        "caption": "If you're a student entering 2027, the biggest advantage isn't memorizing buzzwords — it's building real habits early:\n\n1. Use AI to understand deeper, not skip thinking\n2. Automate one real study task\n3. Share weekly build logs publicly\n4. Help one small local business test a simple workflow\n\nSkills compound fast when you practice on real problems.",
+    },
+    {
+        "id": "income_14",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "myth_fact",
+        "badge": "PRICING HONESTY",
+        "title": "DON'T SELL TOOLS.",
+        "highlight": "SELL OUTCOMES.",
+        "subtitle": "Businesses care about hours saved and fewer errors — not model names.",
+        "items": [
+            ("WEAK PITCH", "Selling 'a GPT-powered multi-agent wrapper' with technical jargon nobody trusts."),
+            ("STRONG PITCH", "Offering 'faster quote drafts with human approval and clean error logs'."),
+        ],
+        "cta": "CLARITY CONVERTS BETTER THAN HYPE",
+        "caption": "Small business owners rarely care which LLM runs under the hood.\n\nThey care about:\n• Less manual admin work\n• Fewer missed inquiries\n• Safe outputs that won't embarrass the brand\n\nFrame your AI service around real outcomes — earning potential follows real business value.",
+    },
+    {
+        "id": "income_15",
+        "pillar": "AI_CAREER_INCOME",
+        "layout": "stat_tip",
+        "badge": "WEEKLY ACTION",
+        "title": "90-DAY AI SKILL",
+        "highlight": "EXECUTION PLAN",
+        "subtitle": "Simple daily habits beat jumping between 15 new tools every week.",
+        "items": [
+            "Days 1-30 — learn 2 core tools, JSON formatting & basic prompt checks",
+            "Days 31-60 — ship 2-3 small automated workflows with safety guardrails",
+            "Days 61-90 — share demos publicly & talk to real prospective users",
+        ],
+        "cta": "SAVE THIS 2027 EXECUTION PLAN",
+        "caption": "Real progress in AI takes focused weeks, not overnight hype:\n\n• Days 1–30: Core tools + structured outputs + guardrails\n• Days 31–60: Ship 2–3 tiny working demos\n• Days 61–90: Teach publicly + gather real user feedback\n\nNo 100% promises — just a repeatable path that actually builds real earning potential. Save this for your 2027 plan!",
+    },
 ]
 
 
 def get_pillar_balanced_order(posts: List[dict] | None = None) -> List[dict]:
-    """Weight AI_GUARDRAILS as the majority pillar (~50%), interleaved with all 4 saved pillars."""
+    """Keep AI_GUARDRAILS & AI_CAREER_INCOME as core pillars interleaved with all 4 saved pillars."""
     source = posts if posts is not None else POSTS
     buckets: Dict[str, List[dict]] = {p: [] for p in PILLAR_ORDER}
     for post in source:
         buckets.setdefault(post["pillar"], []).append(post)
 
-    primary = "AI_GUARDRAILS"
-    others = [p for p in PILLAR_ORDER if p != primary]
-    primary_list = buckets.get(primary, [])
+    primary = buckets.get("AI_GUARDRAILS", [])
+    income = buckets.get("AI_CAREER_INCOME", [])
+    others = [p for p in PILLAR_ORDER if p not in ("AI_GUARDRAILS", "AI_CAREER_INCOME")]
     other_queue: List[dict] = []
     max_other = max((len(buckets.get(p, [])) for p in others), default=0)
     for i in range(max_other):
@@ -1310,13 +1562,18 @@ def get_pillar_balanced_order(posts: List[dict] | None = None) -> List[dict]:
             if i < len(buckets.get(p, [])):
                 other_queue.append(buckets[p][i])
 
+    # Cycle: Guardrails -> Income/2027 -> Guardrails -> Saved Pillar -> Income/2027 ...
     ordered: List[dict] = []
-    pi = oi = 0
-    while pi < len(primary_list) or oi < len(other_queue):
-        if pi < len(primary_list):
-            ordered.append(primary_list[pi])
-            pi += 1
-        if oi < len(other_queue):
-            ordered.append(other_queue[oi])
-            oi += 1
+    gi = ii = oi = 0
+    while gi < len(primary) or ii < len(income) or oi < len(other_queue):
+        for src_list, idx_name in ((primary, "g"), (income, "i"), (primary, "g"), (other_queue, "o")):
+            if idx_name == "g" and gi < len(primary):
+                ordered.append(primary[gi])
+                gi += 1
+            elif idx_name == "i" and ii < len(income):
+                ordered.append(income[ii])
+                ii += 1
+            elif idx_name == "o" and oi < len(other_queue):
+                ordered.append(other_queue[oi])
+                oi += 1
     return ordered

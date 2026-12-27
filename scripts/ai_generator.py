@@ -53,15 +53,20 @@ def _build_prompt(pillar: str, slot_index: int, date_str: str) -> str:
         "stat_tip": '"items": ["point 1 <= 75 chars", "point 2 <= 75 chars", "point 3 <= 75 chars"] (3 strings)',
     }[layout]
 
-    guardrail_hint = (
-        "\nPRIMARY TOPIC LENS (AI GUARDRAILS): Focus deeply on practical AI safety, reliability, hallucinations/RAG citations, prompt injection defense, data privacy/PII redaction, human-in-the-loop approvals, strict JSON/output validation, cost/step caps, shadow AI policies, audit logs, or eval loops."
-        if pillar == "AI_GUARDRAILS"
-        else ""
-    )
+    guardrail_hint = ""
+    if pillar == "AI_GUARDRAILS":
+        guardrail_hint = (
+            "\nPRIMARY TOPIC LENS (AI GUARDRAILS): Focus deeply on practical AI safety, reliability, hallucinations/RAG citations, prompt injection defense, data privacy/PII redaction, human-in-the-loop approvals, strict JSON/output validation, cost/step caps, shadow AI policies, audit logs, or eval loops."
+        )
+    elif pillar == "AI_CAREER_INCOME":
+        guardrail_hint = (
+            "\nPRIMARY TOPIC LENS (HOW TO MAKE MONEY WITH AI / 2027 ROADMAP / EARNING POTENTIAL): Give concrete, step-by-step realistic paths (automation setups, FAQ assistants, content ops, consulting, freelancing, student starter paths, value-ladder earning potential).\n"
+            "CRITICAL HONESTY RULE: NEVER claim 100% guaranteed income, overnight passive riches, or fabricated dollar amounts! Explicitly frame as realistic earning potential that depends on skill, niche, execution, and market demand."
+        )
     return f"""You are Aftab Hussain (@aiwithaftab), an AI Agent, Automation & Consultant educator and entrepreneur.
 Write ONE high-authority, high-engagement educational social media post designed to grow real followers, saves, comments, and shares.
 Date: {date_str}, Slot: {slot_index + 1}
-Pillar: {meta['label']} (primary focus: AI Guardrails; plus AI tools, AI learning, AI for businesses, AI automation skills).{guardrail_hint}
+Pillar: {meta['label']} (core focus: AI Guardrails + How to Make Money with AI / 2027 Roadmap; plus AI tools, AI learning, AI for businesses, AI automation skills).{guardrail_hint}
 Strategic Growth Angle: {angle_name} — {angle_rule}
 Layout: {layout}
 
@@ -345,12 +350,22 @@ REEL_TOPICS = [
 ]
 
 
-def _pick_reel_topic(date_str: str, slot_index: int) -> tuple[str, str]:
+INCOME_REEL_TOPICS = [
+    ("AI INCOME GUIDE", "Step-by-step realistic ways to make money with AI: workflow automation setups, grounded FAQ assistants, content pipelines, and team workshops. NEVER claim 100% guaranteed income!"),
+    ("AI IN 2027", "How to get into AI in 2027 without a CS degree: Month 1 basics (prompting & JSON), Month 2 building 3 working demos, Month 3 picking 1 niche and pitching."),
+    ("EARNING POTENTIAL", "Honest AI earning potential ladder: Level 1 individual tasks, Level 2 complete automation setups, Level 3 retainers/guardrails/consulting. Zero fake dollar guarantees!"),
+    ("FIRST AI OFFER", "How to turn an AI skill into a practical freelance offer: pick 1 niche, solve 1 slow task, record a 60-second demo with human-in-the-loop guardrails, offer a small pilot."),
+]
+
+
+def _pick_reel_topic(date_str: str, slot_index: int, pillar: str = "") -> tuple[str, str]:
     import datetime as _dt
     try:
         day_num = _dt.date.fromisoformat(date_str).toordinal()
     except ValueError:
         day_num = 1
+    if pillar == "AI_CAREER_INCOME":
+        return INCOME_REEL_TOPICS[(day_num + slot_index) % len(INCOME_REEL_TOPICS)]
     idx = (day_num * 2 + slot_index) % len(REEL_TOPICS)
     return REEL_TOPICS[idx]
 
@@ -363,7 +378,7 @@ def generate_urdu_reel_script(
 ) -> dict:
     """Generate a professional 30-50 second (6-scene) educational Pakistani Urdu Reel script."""
     meta = PILLAR_META[pillar]
-    topic_label, topic_desc = _pick_reel_topic(date_str, slot_index)
+    topic_label, topic_desc = _pick_reel_topic(date_str, slot_index, pillar=pillar)
 
     if news_article:
         topic_label = "AI NEWS UPDATE"

@@ -45,6 +45,14 @@ MYTH_TILE = ((208, 34, 62), (138, 14, 34), (255, 112, 132))
 FACT_TILE = ((14, 164, 84), (6, 108, 52), (96, 232, 156))
 
 PILLAR_THEME: Dict[str, dict] = {
+    "AI_CAREER_INCOME": {
+        "bg": (255, 250, 235),
+        "grid": (244, 226, 182),
+        "accent": (180, 120, 12),
+        "brush": (229, 184, 42),
+        "mascot_bg": (252, 238, 198),
+        "mascot_file": "AI_BUSINESS.jpg",
+    },
     "AI_GUARDRAILS": {
         "bg": (232, 248, 252),
         "grid": (196, 228, 240),
