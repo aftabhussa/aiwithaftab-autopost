@@ -33,9 +33,45 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-27T00:54:38.559994+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "AI NEWS UPDATE",
+      "title": "CRYPTO HACKS POWERED BY AI",
+      "yt_title": "Crypto Hacks Powered By AI: Security Alert For Tech Teams #Shorts",
+      "description": "North Korean hackers ab AI aur social engineering ki madad se crypto exchanges aur workers ko target kar rahay hain. Yeh aik bara security warning hai students aur businesses ke liye jo digital assets ya remote work par depend karte hain. Aap apni company mein AI-driven phishing attacks se bachne ke liye kya steps le rahay hain? 🛡️💻\n\n- Aftab Hussain (@aiwithaftab)\n\nSource: https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/\n\nKey Takeaways:\n• Social Engineering Workflow\n• Risk Analysis By Sector\n• Security Verification Shift\n• Protecting Remote Workforces\nSource: https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "AI News Update",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
+      "duration_sec": 38.32,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "",
+      "source": "live_ai_reel",
+      "video_id": "hjreA4MA1lk",
+      "url": "https://youtube.com/shorts/hjreA4MA1lk",
+      "studio_url": "https://studio.youtube.com/video/hjreA4MA1lk/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2026-12-27T21:33:29.640779+05:00"
     }
   ],
-  "news_urls": [],
+  "news_urls": [
+    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
+  ],
   "used_voice_files": [
     "reel_01_ai_agents.wav"
   ],
