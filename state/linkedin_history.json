@@ -101,6 +101,23 @@
       "source": "content_bank",
       "status": "LIVE",
       "published_at": "2026-12-27T14:30:39.844164+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 3,
+      "id": "li_ai_2026-12-27_03_ai_guardra",
+      "pillar": "AI_GUARDRAILS",
+      "card_style": "portrait_brief",
+      "title": "STOP BAD INPUTS",
+      "highlight": "3 SAFEGUARDS",
+      "rel_image": "2026-12-27/li_slot_03_li_ai_2026-12-27_03_ai_guardra.jpg",
+      "full_text": "Running AI tools without guardrails is like leaving your car keys with a toddler.\nOne weird email or messy prompt can break your workflow, leak private data, or run up a massive API bill overnight.\nHere are 3 simple ways to keep your business automations safe and reliable.\n1. Filter incoming data so sneaky prompts never reach your main model.\n2. Use strict JSON formats so the AI only replies with clean, expected code.\n3. Put daily spend caps on your API keys to prevent runaway costs.\nA secure setup saves you stress and keeps your daily operations running smoothly.\nWhat safety check are you adding to your AI tools this week?\n\n#AIGuardrails #AISafety #AIAgents #AIAutomation",
+      "post_urn": "urn:li:share:7542960188086059011",
+      "image_urn": "urn:li:image:D4D10AQGcTum09Yb17Q",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-27T19:30:47.503325+05:00"
     }
   ],
   "bank_cursor": 3,
