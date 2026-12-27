@@ -583,9 +583,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-27T10:02:20.441973+05:00"
+    },
+    {
+      "date": "2026-12-27",
+      "slot": 4,
+      "id": "guard_04",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "prompt_box",
+      "style": "dark_grid_tech",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "LOCK OUTPUTS",
+      "highlight": "WITH STRICT SCHEMAS",
+      "rel_image": "posts/2026-12-27/slot_04_guard_04.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-27/slot_04_guard_04.jpg",
+      "full_caption": "One unpredictable sentence from an LLM can crash an entire workflow.\n\nForce a strict JSON contract:\n1. Fixed keys only (no surprise prose)\n2. Explicit confidence + citation fields\n3. Empty citations automatically route to human review\n4. Retry once, then log and escalate cleanly\n\nSave this contract for your next AI automation build.\n\n#AIGuardrails #AISafety #ResponsibleAI #AIGovernance #AIwithAftab #AIAgents #EnterpriseAI #AIAutomation",
+      "results": {
+        "facebook": "558140044038859_122203716788694385",
+        "instagram": "18109072541649757"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-27T11:02:16.544522+05:00"
     }
   ],
-  "bank_cursor": 6,
+  "bank_cursor": 7,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
