@@ -67,13 +67,50 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-27T21:33:29.640779+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2026-12-28_s01_thumb.jpg",
+      "date": "2026-12-28",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "AI AGENTS",
+      "title": "HOW RELIABLE AI AGENTS WORK",
+      "yt_title": "How Reliable AI Agents Work: Trigger To Safe Action #Shorts",
+      "description": "Simple rules make AI agents reliable for small businesses. Save this 4-step workflow and comment what you want to automate first!\n\nKey Takeaways:\n• The 3-Step Safe Loop\n• Where Agents Save Most Time\n• Avoid Blind Automation\n• Start Small, Scale Cleanly\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "AI Agents",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 35.36,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_02_ai_agents.wav",
+      "source": "voice_queue:reel_02_ai_agents.wav",
+      "thumbnail_status": "custom",
+      "video_id": "70MZaQjzA8w",
+      "url": "https://youtube.com/shorts/70MZaQjzA8w",
+      "studio_url": "https://studio.youtube.com/video/70MZaQjzA8w/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2026-12-28T21:02:21.904029+05:00"
     }
   ],
   "news_urls": [
     "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
   ],
   "used_voice_files": [
-    "reel_01_ai_agents.wav"
+    "reel_01_ai_agents.wav",
+    "reel_02_ai_agents.wav"
   ],
   "used_avatar_files": []
 }
