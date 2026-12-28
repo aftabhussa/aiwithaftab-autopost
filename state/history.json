@@ -913,6 +913,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-28T14:02:13.129870+05:00"
+    },
+    {
+      "date": "2026-12-28",
+      "slot": 4,
+      "id": "cloned_ai_agents_02",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "reel",
+      "style": "reel_urdu_news",
+      "fb_mode": "video",
+      "news_url": "",
+      "title": "HOW RELIABLE AI AGENTS WORK",
+      "highlight": "TRIGGER TO SAFE ACTION",
+      "rel_image": "posts/2026-12-28/slot_04_cloned_ai_agents_02.mp4",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-28/slot_04_cloned_ai_agents_02.mp4",
+      "full_caption": "Simple rules make AI agents reliable for small businesses. Save this 4-step workflow and comment what you want to automate first!\n\n#AISafety #ProductionAI #AIwithAftab #Automation #UrduAI",
+      "results": {
+        "facebook": "4602944696618461",
+        "instagram": "18122617748582839"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-28T18:03:47.271232+05:00"
     }
   ],
   "bank_cursor": 8,
@@ -928,6 +950,7 @@
     "https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/"
   ],
   "used_voice_files": [
-    "reel_01_ai_agents.wav"
+    "reel_01_ai_agents.wav",
+    "reel_02_ai_agents.wav"
   ]
 }
