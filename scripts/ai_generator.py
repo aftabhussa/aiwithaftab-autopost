@@ -54,7 +54,30 @@ def _pick_growth_angle(slot_index: int, date_str: str) -> tuple[str, str]:
     return GROWTH_ANGLES[(day_num + slot_index) % len(GROWTH_ANGLES)]
 
 
-def _build_prompt(pillar: str, slot_index: int, date_str: str) -> str:
+def _is_too_similar_title(candidate: str, recent_titles: list[str]) -> bool:
+    """Reject exact or near-duplicate headlines (e.g. '2027 AI ROADMAP' vs '4 STEP 2027 AI ROADMAP')."""
+    if not candidate or not recent_titles:
+        return False
+    stop = {"THE", "AND", "FOR", "WITH", "HOW", "WHY", "YOUR", "THIS", "THAT", "STEP", "STEPS", "IN", "TO", "OF", "A", "AN"}
+    def toks(s: str) -> set[str]:
+        return {w for w in re.findall(r"[A-Z0-9]+", s.upper()) if w not in stop and len(w) > 1}
+    ct = toks(candidate)
+    c_norm = re.sub(r"\W+", "", candidate.upper())
+    for prev in recent_titles:
+        p_norm = re.sub(r"\W+", "", str(prev).upper())
+        if not p_norm:
+            continue
+        if c_norm == p_norm:
+            return True
+        pt = toks(str(prev))
+        if ct and pt:
+            overlap = len(ct & pt) / max(1, min(len(ct), len(pt)))
+            if overlap >= 0.75 and len(ct & pt) >= 2:
+                return True
+    return False
+
+
+def _build_prompt(pillar: str, slot_index: int, date_str: str, recent_titles: Optional[list[str]] = None) -> str:
     meta = PILLAR_META[pillar]
     layout = VALID_LAYOUTS[slot_index % len(VALID_LAYOUTS)]
     angle_name, angle_rule = _pick_growth_angle(slot_index, date_str)
@@ -76,10 +99,15 @@ def _build_prompt(pillar: str, slot_index: int, date_str: str) -> str:
             "\nPRIMARY TOPIC LENS (HOW TO MAKE MONEY WITH AI / 2027 ROADMAP / EARNING POTENTIAL): Give concrete, step-by-step realistic paths (automation setups, FAQ assistants, content ops, consulting, freelancing, student starter paths, value-ladder earning potential).\n"
             "CRITICAL HONESTY RULE: NEVER claim 100% guaranteed income, overnight passive riches, or fabricated dollar amounts! Explicitly frame as realistic earning potential that depends on skill, niche, execution, and market demand."
         )
+    avoid_block = ""
+    if recent_titles:
+        sample = [t.strip() for t in recent_titles if str(t).strip()][-12:]
+        if sample:
+            avoid_block = "\nDO NOT REPEAT OR CLOSELY PARAPHRASE ANY RECENT HEADLINE:\n- " + "\n- ".join(sample) + "\n"
     return f"""You are Aftab Hussain (@aiwithaftab), an AI Agent, Automation & Consultant educator and entrepreneur.
 Write ONE high-authority, high-engagement educational social media post designed to grow real followers, saves, comments, and shares.
 Date: {date_str}, Slot: {slot_index + 1}
-Pillar: {meta['label']} (core focus: AI Guardrails + How to Make Money with AI / 2027 Roadmap; plus AI tools, AI learning, AI for businesses, AI automation skills).{guardrail_hint}
+Pillar: {meta['label']} (core focus: AI Guardrails + How to Make Money with AI / 2027 Roadmap; plus AI tools, AI learning, AI for businesses, AI automation skills).{guardrail_hint}{avoid_block}
 Strategic Growth Angle: {angle_name} — {angle_rule}
 Layout: {layout}
 
@@ -233,9 +261,14 @@ def _call_groq(prompt: str) -> Optional[str]:
         return None
 
 
-def generate_live_post(pillar: str, slot_index: int, date_str: str) -> Optional[dict]:
+def generate_live_post(
+    pillar: str,
+    slot_index: int,
+    date_str: str,
+    recent_titles: Optional[list[str]] = None,
+) -> Optional[dict]:
     """Try Gemini free tier, then Groq free tier. Returns None if unavailable."""
-    prompt = _build_prompt(pillar, slot_index, date_str)
+    prompt = _build_prompt(pillar, slot_index, date_str, recent_titles=recent_titles)
     for caller in (_call_gemini, _call_groq):
         raw = caller(prompt)
         if not raw:
@@ -245,6 +278,9 @@ def generate_live_post(pillar: str, slot_index: int, date_str: str) -> Optional[
             continue
         post = _normalize_post(parsed, pillar, slot_index, date_str)
         if post:
+            if recent_titles and _is_too_similar_title(post["title"], recent_titles):
+                print(f"[ai_generator] Skipping near-duplicate title: {post['title']}")
+                continue
             return post
     return None
 

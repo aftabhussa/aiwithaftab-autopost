@@ -31,7 +31,12 @@ from zoneinfo import ZoneInfo
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from ai_generator import generate_live_post, generate_news_post, generate_urdu_reel_script  # noqa: E402
+from ai_generator import (  # noqa: E402
+    _is_too_similar_title,
+    generate_live_post,
+    generate_news_post,
+    generate_urdu_reel_script,
+)
 from content_bank import PILLAR_META, PILLAR_ORDER, get_pillar_balanced_order  # noqa: E402
 from meta_publisher import (  # noqa: E402
     post_facebook_comment,
@@ -112,25 +117,41 @@ def _pick_queued_voice(history: dict, date_str: str, slot: int) -> tuple[pathlib
     if not VOICE_QUEUE_DIR.exists():
         return None, None
     used = set(history.get("used_voice_files", []))
+    recent_reel_titles = [
+        str(p.get("title", ""))
+        for p in history.get("posted", [])[-40:]
+        if p.get("layout") == "reel" or str(p.get("style", "")).startswith("reel_")
+    ]
     candidates = sorted(
         p for p in VOICE_QUEUE_DIR.iterdir()
         if p.is_file() and p.suffix.lower() in AUDIO_EXTS and p.name not in used
     )
     if not candidates:
         return None, None
-    # Prefer exact date+slot match first, otherwise take first unused file
+    # Prefer exact date+slot match first, otherwise first unused non-duplicate file
     exact_prefix = f"{date_str}_slot_{slot:02d}"
-    chosen = next((p for p in candidates if p.stem.startswith(exact_prefix)), candidates[0])
-    sidecar = chosen.with_suffix(".json")
-    script_data = None
-    if sidecar.exists():
-        try:
-            loaded = json.loads(sidecar.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict) and isinstance(loaded.get("scenes"), list) and len(loaded["scenes"]) >= 3:
-                script_data = loaded
-        except Exception as exc:
-            print(f"[voice_queue] Ignoring invalid script sidecar {sidecar.name}: {exc}")
-    return chosen, script_data
+    ordered = sorted(candidates, key=lambda p: (0 if p.stem.startswith(exact_prefix) else 1, p.name))
+    for chosen in ordered:
+        sidecar = chosen.with_suffix(".json")
+        script_data = None
+        if sidecar.exists():
+            try:
+                loaded = json.loads(sidecar.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict) and isinstance(loaded.get("scenes"), list) and len(loaded["scenes"]) >= 3:
+                    script_data = loaded
+            except Exception as exc:
+                print(f"[voice_queue] Ignoring invalid script sidecar {sidecar.name}: {exc}")
+        # Prevent re-posting the SAME Reel script/topic under a new filename!
+        if script_data and not script_data.get("allow_repeat"):
+            cand_title = str(script_data.get("title", "")).strip()
+            if cand_title and _is_too_similar_title(cand_title, recent_reel_titles):
+                print(
+                    f"[voice_queue] SKIPPING duplicate Reel topic '{cand_title}' in {chosen.name} "
+                    f"(already published recently! Set allow_repeat=true in JSON to override.)"
+                )
+                continue
+        return chosen, script_data
+    return None, None
 
 
 def _load_dotenv() -> None:
@@ -229,8 +250,10 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
         # Fallback if RSS temporarily unreachable
         style = "dark_grid_tech"
 
+    recent_titles = [str(x.get("title", "")) for x in history.get("posted", [])[-16:] if x.get("title")]
+
     if allow_ai:
-        live = generate_live_post(pillar, slot_index, date_str)
+        live = generate_live_post(pillar, slot_index, date_str, recent_titles=recent_titles)
         if live:
             live["style"] = style
             live["fb_mode"] = "photo"
@@ -238,13 +261,21 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
 
     bank = get_pillar_balanced_order()
     cursor = int(history.get("bank_cursor", 0))
-    chosen = bank[cursor % len(bank)].copy()
+    chosen = None
+    for offset in range(len(bank)):
+        cand = bank[(cursor + offset) % len(bank)]
+        if not _is_too_similar_title(str(cand.get("title", "")), recent_titles):
+            chosen = cand.copy()
+            history["bank_cursor"] = (cursor + offset + 1) % len(bank)
+            break
+    if chosen is None:
+        chosen = bank[cursor % len(bank)].copy()
+        history["bank_cursor"] = (cursor + 1) % len(bank)
     chosen["source"] = "content_bank"
     chosen["style"] = style
     chosen["fb_mode"] = "text" if style == "breaking_news_text" else "photo"
     if style == "breaking_news_text":
         chosen["news_source"] = "AI INSIGHT"
-    history["bank_cursor"] = (cursor + 1) % len(bank)
     return chosen
 
 
