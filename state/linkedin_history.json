@@ -135,9 +135,26 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-28T09:30:41.849339+05:00"
+    },
+    {
+      "date": "2026-12-28",
+      "slot": 2,
+      "id": "li_guard_01",
+      "pillar": "AI_GUARDRAILS",
+      "card_style": "text_only",
+      "title": "AI GUARDRAIL STACK",
+      "highlight": "4 SAFETY LAYERS",
+      "rel_image": "",
+      "full_text": "An AI agent without guardrails is a mistake waiting to happen.\n\nBefore you let AI touch emails, leads, or live tools, add these 4 simple safety layers:\n1. Input filter: Remove client passwords, IDs, and card numbers before sending data to AI.\n2. Schema check: Ask for strict JSON fields so messy replies never break your apps.\n3. Policy gate: Check length, tone, banned words, and facts using plain code rules.\n4. Human review: Keep a person approving refunds, pricing, and risky client messages.\n\nStrong guardrails let your team move fast without losing customer trust.\n\nWhich safety layer is missing from your current AI workflow?\n\n#AIGuardrails #AISafety #AIAgents #AIAutomation",
+      "post_urn": "urn:li:share:7543247052168900608",
+      "image_urn": null,
+      "api_version": "202611",
+      "source": "content_bank",
+      "status": "LIVE",
+      "published_at": "2026-12-28T14:30:42.536245+05:00"
     }
   ],
-  "bank_cursor": 3,
+  "bank_cursor": 5,
   "news_urls": [
     "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
   ]
