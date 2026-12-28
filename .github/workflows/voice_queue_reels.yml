@@ -1,0 +1,102 @@
+name: Voice-Queue Reels (2/Day, Auto-Stop When Done)
+
+on:
+  # 2 peak-engagement Reel windows/day (staggered off daily_autopost.yml's 11:23/14:23/18:23/21:23):
+  #   1:43 PM PKT (08:43 UTC) & 8:43 PM PKT (15:43 UTC)
+  # Strictly uploads ONLY unused files inside assets/voice_queue/ — auto-stops cleanly when queue is empty!
+  schedule:
+    - cron: "43 8,15 * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "live = edit & upload next unused Reel, status = list remaining queue"
+        required: true
+        default: "live"
+        type: choice
+        options:
+          - live
+          - status
+
+permissions:
+  contents: write
+
+concurrency:
+  group: aiwithaftab-voice-reels
+  cancel-in-progress: false
+
+jobs:
+  voice-reels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Show queue status
+        env:
+          TIMEZONE: "Asia/Karachi"
+          REELS_PER_DAY: "2"
+        run: python scripts/voice_queue_reels.py --status
+
+      - name: Step 1 — Edit next unused voiceover into locked Reel MP4
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+          REELS_PER_DAY: "2"
+        run: python scripts/voice_queue_reels.py --prepare
+
+      - name: Step 2 — Host Reel MP4 on GitHub Pages
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        run: |
+          if [ -f state/pending_voice_reel.json ]; then
+            git config user.name "aiwithaftab-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add docs/posts/
+            if ! git diff --cached --quiet; then
+              git commit -m "chore(reels): host next voice-queue Reel MP4 on GitHub Pages"
+              git pull --rebase origin main || true
+              git push
+            fi
+          fi
+
+      - name: Step 3 — Publish Reel to Facebook Page + Instagram Reels
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        env:
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          META_GRAPH_VERSION: "v21.0"
+          PUBLIC_BASE_URL: ${{ secrets.PUBLIC_BASE_URL }}
+          BRAND_HANDLE: "@aiwithaftab"
+          TIMEZONE: "Asia/Karachi"
+          REELS_PER_DAY: "2"
+        run: python scripts/voice_queue_reels.py --publish
+
+      - name: Step 4 — Commit voice-queue Reel history (prevents any repeat!)
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.mode == 'live') }}
+        run: |
+          git config user.name "aiwithaftab-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add state/voice_queue_fb_ig_history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(reels): update voice-queue FB/IG upload history"
+            git pull --rebase origin main || true
+            git push
+          fi
