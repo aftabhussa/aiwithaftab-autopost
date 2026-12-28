@@ -152,6 +152,23 @@
       "source": "content_bank",
       "status": "LIVE",
       "published_at": "2026-12-28T14:30:42.536245+05:00"
+    },
+    {
+      "date": "2026-12-28",
+      "slot": 3,
+      "id": "li_ai_2026-12-28_03_ai_guardra",
+      "pillar": "AI_GUARDRAILS",
+      "card_style": "portrait_brief",
+      "title": "3 SIMPLE RULES",
+      "highlight": "TO STOP AI MISTAKES",
+      "rel_image": "2026-12-28/li_slot_03_li_ai_2026-12-28_03_ai_guardra.jpg",
+      "full_text": "Building AI automations for your business is fun until something breaks. You do not want a runaway robot sending weird emails to your best clients or running up high bills.\n\nProtect your daily operations with these 3 rules.\n\n1. Block bad data before it hits your AI agent.\n2. Force output into exact formats to stop broken code.\n3. Set hard dollar limits to prevent surprise API bills.\n\nSimple guards save you time and money.\n\nWant help setting this up securely? DM GUARDRAIL and let us talk.\n\n#AIGuardrails #AISafety #AIAgents #AIAutomation",
+      "post_urn": "urn:li:share:7543306709776224256",
+      "image_urn": "urn:li:image:D4D10AQGYiW83uAOwQA",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-28T18:27:44.414901+05:00"
     }
   ],
   "bank_cursor": 5,
