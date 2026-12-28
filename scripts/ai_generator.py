@@ -101,7 +101,7 @@ def _build_prompt(pillar: str, slot_index: int, date_str: str, recent_titles: Op
         )
     avoid_block = ""
     if recent_titles:
-        sample = [t.strip() for t in recent_titles if str(t).strip()][-12:]
+        sample = [t.strip() for t in recent_titles if str(t).strip()][-20:]
         if sample:
             avoid_block = "\nDO NOT REPEAT OR CLOSELY PARAPHRASE ANY RECENT HEADLINE:\n- " + "\n- ".join(sample) + "\n"
     return f"""You are Aftab Hussain (@aiwithaftab), an AI Agent, Automation & Consultant educator and entrepreneur.

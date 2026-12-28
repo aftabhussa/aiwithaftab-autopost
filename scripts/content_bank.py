@@ -203,8 +203,8 @@ POSTS: List[dict] = [
         "pillar": "AI_TOOLS",
         "layout": "myth_fact",
         "badge": "PAID VS FREE",
-        "title": "DO YOU NEED",
-        "highlight": "A $200/MO PLAN?",
+        "title": "SKIP THE $200",
+        "highlight": "MONTHLY AI PLAN?",
         "subtitle": "Upgrade only when a free tool becomes your real bottleneck.",
         "items": [
             ("TRAP", "Buying 4 pro plans before you even finish 1 real project or land 1 client."),
@@ -499,8 +499,8 @@ POSTS: List[dict] = [
         "pillar": "AI_LEARNING",
         "layout": "myth_fact",
         "badge": "PYTHON TRUTH",
-        "title": "DO YOU NEED",
-        "highlight": "CODING FOR AI?",
+        "title": "LEARN PYTHON",
+        "highlight": "OR START NO-CODE?",
         "subtitle": "You can start without code — basic Python multiplies your power.",
         "items": [
             ("WITHOUT CODE", "You can still build 70% of workflows with prompting + no-code tools."),

@@ -58,8 +58,8 @@ from render_post import render_post_jpeg  # noqa: E402
 SLOT_SCHEDULE = [
     ("motion_electric_blue_hud",  "AI_GUARDRAILS"),     # 01 · 11:23 PKT ★ Motion Post #1 (polo arms crossed fade)
     ("dark_gold_executive_hero",  "AI_CAREER_INCOME"),  # 02 · 14:23 PKT ★ Image Design #1 (navy kurta & watch fade)
-    ("motion_isometric_emerald",  "AI_CAREER_INCOME"),  # 03 · 18:23 PKT ★ Motion Post #2 (mustard shirt + laptop fade)
-    ("royal_blue_tech_photo",     "AI_GUARDRAILS"),     # 04 · 21:23 PKT ★ Image Design #2 (black kurta hands folded fade)
+    ("motion_isometric_emerald",  "AI_GUARDRAILS"),     # 03 · 18:23 PKT ★ Motion Post #2 (mustard shirt + laptop fade)
+    ("royal_blue_tech_photo",     "AI_CAREER_INCOME"),  # 04 · 21:23 PKT ★ Image Design #2 (black kurta hands folded fade)
 ]
 
 # 4-5 crisp rotating niche hashtags per pillar (prevents Meta duplicate-hashtag spam suppression!)
@@ -79,18 +79,26 @@ HASHTAG_POOLS: Dict[str, List[str]] = {
     "AI_TOOLS": [
         "#AITools #Productivity #AIwithAftab #FreeAITools",
         "#AIWorkflow #TechTips #AIwithAftab #UrduTech",
+        "#SmartTools #DigitalSkills #AIwithAftab #AIBuilder",
+        "#BestAITools #WorkSmarter #AIwithAftab #PakistanTech",
     ],
     "AI_LEARNING": [
         "#LearnAI #PromptEngineering #AIwithAftab #StudentsPK",
         "#AIEducation #FutureOfWork #AIwithAftab #UrduAI",
+        "#AISkills #SelfLearning #AIwithAftab #TechEducation",
+        "#BuildWithAI #AIForBeginners #AIwithAftab #PakistanTech",
     ],
     "AI_BUSINESS": [
         "#AIForBusiness #SMEAutomation #AIwithAftab #StartupPK",
         "#BusinessGrowth #WorkSmarter #AIwithAftab #AIAdvisor",
+        "#SmallBusinessAI #Operations #AIwithAftab #AIConsultant",
+        "#FounderTips #BusinessAI #AIwithAftab #Automation",
     ],
     "AI_AUTOMATION": [
         "#AIAutomation #NoCode #AIwithAftab #AIAgents",
         "#WorkflowAutomation #BuildWithAI #AIwithAftab #UrduTech",
+        "#ProcessAutomation #Webhooks #AIwithAftab #AIBuilder",
+        "#SmartSystems #AutomationSkills #AIwithAftab #TechPakistan",
     ],
 }
 
@@ -245,11 +253,18 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
         # Fallback if RSS temporarily unreachable
         style = "dark_grid_tech"
 
-    recent_titles = [str(x.get("title", "")) for x in history.get("posted", [])[-16:] if x.get("title")]
+    recent_posted = history.get("posted", [])[-60:]
+    recent_titles = [str(x.get("title", "")) for x in recent_posted if x.get("title")]
+    used_ids = {str(x.get("id", "")) for x in history.get("posted", []) if x.get("id")}
+    recent_openers = {
+        re.sub(r"\W+", "", str(x.get("full_caption", ""))[:60].lower())
+        for x in recent_posted
+        if x.get("full_caption")
+    }
 
     if allow_ai:
         live = generate_live_post(pillar, slot_index, date_str, recent_titles=recent_titles)
-        if live:
+        if live and live["id"] not in used_ids:
             live["style"] = style
             live["fb_mode"] = "photo"
             return live
@@ -257,11 +272,31 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
     bank = get_pillar_balanced_order()
     cursor = int(history.get("bank_cursor", 0))
     chosen = None
-    for offset in range(len(bank)):
-        cand = bank[(cursor + offset) % len(bank)]
-        if not _is_too_similar_title(str(cand.get("title", "")), recent_titles):
+    # Pass 1: unused ID + matching slot pillar + distinct title & caption opening
+    # Pass 2: unused ID (any pillar) + distinct title
+    # Pass 3: any distinct title (after full 90-post cycle completes)
+    for mode in ("pillar_fresh", "any_fresh", "title_only"):
+        for offset in range(len(bank)):
+            idx = (cursor + offset) % len(bank)
+            cand = bank[idx]
+            cid = str(cand.get("id", ""))
+            ctitle = str(cand.get("title", ""))
+            copener = re.sub(r"\W+", "", str(cand.get("caption", ""))[:60].lower())
+            if mode == "pillar_fresh":
+                if cand.get("pillar") != pillar or cid in used_ids:
+                    continue
+                if _is_too_similar_title(ctitle, recent_titles) or (copener and copener in recent_openers):
+                    continue
+            elif mode == "any_fresh":
+                if cid in used_ids or _is_too_similar_title(ctitle, recent_titles):
+                    continue
+            else:
+                if _is_too_similar_title(ctitle, recent_titles):
+                    continue
             chosen = cand.copy()
-            history["bank_cursor"] = (cursor + offset + 1) % len(bank)
+            history["bank_cursor"] = (idx + 1) % len(bank)
+            break
+        if chosen is not None:
             break
     if chosen is None:
         chosen = bank[cursor % len(bank)].copy()

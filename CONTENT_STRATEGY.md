@@ -32,8 +32,8 @@ Reels & voice cloning have been **removed** from daily FB/IG posting — replace
 | --- | --- | --- | --- |
 | **01** (`11:23`) | **`motion_electric_blue_hud`** *(`6s` silent looping MP4 + polo fade)* | **AI Guardrails** | **Saves & Autoplay Reach** |
 | **02** (`14:23`) | `dark_gold_executive_hero` *(Static image + navy kurta & watch fade)* | **AI Income & 2027** | **Authority & Follows** |
-| **03** (`18:23`) | **`motion_isometric_emerald`** *(`6s` silent looping MP4 + mustard laptop fade)* | **AI Income & 2027** | **Saves & DMs** |
-| **04** (`21:23`) | `royal_blue_tech_photo` *(Static image + black kurta hands folded fade)* | **AI Guardrails** | **Shares & Reach** |
+| **03** (`18:23`) | **`motion_isometric_emerald`** *(`6s` silent looping MP4 + mustard laptop fade)* | **AI Guardrails** | **Saves & DMs** |
+| **04** (`21:23`) | `royal_blue_tech_photo` *(Static image + black kurta hands folded fade)* | **AI Income & 2027** | **Shares & Reach** |
 
 ### Growth Rules Enforced in Code
 - **Zero Voice Clone / Zero Reels:** Motion posts are crisp silent `4:5` looping MP4s (`Pillow` + `numpy` + `FFmpeg` — `$0/month`, instant autoplay in FB & IG feeds!).
