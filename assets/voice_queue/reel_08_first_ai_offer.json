@@ -1,0 +1,74 @@
+{
+  "id": "cloned_first_offer_08",
+  "topic": "FIRST AI OFFER",
+  "title": "BUILD YOUR FIRST OFFER",
+  "highlight": "STEP BY STEP REALISTIC",
+  "caption": "AI skill ko practical freelance offer mein kaise badlein? Koi overnight hype nahi: 1 niche, 1 slow task, 60-second demo, chhota pilot. Aap kis niche ko target kar rahe hain? Comment karein!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI INCOME PATH",
+      "heading": "Turn One AI Skill Into a Real Offer",
+      "highlight_word": "Offer",
+      "bullets": [
+        "Clear client path, zero hype claims"
+      ],
+      "urdu_voice": "اے آئی اسکل کو اصلی سروس آفر میں بدلنے کے لیے بڑے ایجنسی سیٹ اپ کی ضرورت نہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "4 STEPS",
+      "heading": "Simple Pilot Blueprint",
+      "highlight_word": "Pilot",
+      "chart_data": [
+        {
+          "label": "1 NICHE",
+          "detail": "Clinics, agencies, or e-com stores"
+        },
+        {
+          "label": "1 TASK",
+          "detail": "Slow lead follow-up or FAQ inbox"
+        },
+        {
+          "label": "60S DEMO",
+          "detail": "Show safe working flow & pitch pilot"
+        }
+      ],
+      "bullets": [
+        "Proof closes faster than claims"
+      ],
+      "urdu_voice": "ایک نش چنیں، ایک سست کام پکڑیں، ساٹھ سیکنڈ کا ڈیمو بنائیں، اور چھوٹا پائلٹ آفر کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "POSITIONING",
+      "heading": "Sell Time Saved, Not Tools",
+      "highlight_word": "Saved",
+      "chart_data": {
+        "left_title": "TOOL PITCH",
+        "left_points": [
+          "I build AI agents & prompts"
+        ],
+        "right_title": "VALUE PITCH",
+        "right_points": [
+          "I cut lead reply time safely"
+        ]
+      },
+      "bullets": [
+        "Income depends on real execution"
+      ],
+      "urdu_voice": "ٹولز کے نام بیچنے کے بجائے وہ وقت اور سہولت بتائیں جو آپ کاروبار کے لیے بچا رہے ہیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "AI Careers · Consulting · Guardrails"
+      ],
+      "urdu_voice": "مزید پریکٹیکل گائیڈز کے لیے اے آئی ود آفتاب فالو کریں اور اپنا سوال کمنٹ میں پوچھیں۔"
+    }
+  ]
+}

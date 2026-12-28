@@ -1,0 +1,74 @@
+{
+  "id": "cloned_model_guide_05",
+  "topic": "MODEL GUIDE",
+  "title": "WHICH AI MODEL TO USE",
+  "highlight": "PICK RIGHT IN 20 SECONDS",
+  "caption": "Har kaam ke liye ek hi AI model mat use karein — sahi model chunein aur paisa aur time dono bachayein. Aap rozana sab se zyada konsa model use karte hain? Comment mein likhein!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "MODEL GUIDE",
+      "heading": "Stop Using One AI Model for Everything",
+      "highlight_word": "Everything",
+      "bullets": [
+        "Match the tool to the exact task"
+      ],
+      "urdu_voice": "ہر کام کے لیے ایک ہی اے آئی ماڈل استعمال کرنا بند کریں۔ بیس سیکنڈ میں صحیح انتخاب سیکھیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "TASK FLOW",
+      "heading": "Match Model to Task",
+      "highlight_word": "Task",
+      "chart_data": [
+        {
+          "label": "RESEARCH",
+          "detail": "Perplexity for cited answers"
+        },
+        {
+          "label": "LONG FILES",
+          "detail": "Gemini for PDFs & Docs"
+        },
+        {
+          "label": "WRITING",
+          "detail": "Claude or ChatGPT for drafts"
+        }
+      ],
+      "bullets": [
+        "Master free tiers first"
+      ],
+      "urdu_voice": "تحقیق کے لیے پرپلیکسٹی، لمبی فائلز کے لیے جیمنی، اور لکھائی یا کوڈنگ کے لیے کلاڈ یا چیٹ جی پی ٹی بہترین ہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "COST REALITY",
+      "heading": "Stop Paying for Overlap",
+      "highlight_word": "Overlap",
+      "chart_data": {
+        "left_title": "WASTED BUDGET",
+        "left_points": [
+          "Paying for 3 overlapping subscriptions"
+        ],
+        "right_title": "SMART STACK",
+        "right_points": [
+          "2 free tools + 1 paid bottleneck"
+        ]
+      },
+      "bullets": [
+        "Upgrade only when time is saved"
+      ],
+      "urdu_voice": "تین پیڈ پلانز لینے کے بجائے پہلے دو فری ٹولز سیکھیں، پھر صرف ایک ضرورت کا پلان لیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Tools · Models · Automation · Guides"
+      ],
+      "urdu_voice": "مزید پریکٹیکل اے آئی گائیڈز کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ میں اپنا پسندیدہ ٹول بتائیں۔"
+    }
+  ]
+}

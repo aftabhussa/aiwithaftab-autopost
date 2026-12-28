@@ -1,0 +1,74 @@
+{
+  "id": "cloned_cost_caps_09",
+  "topic": "AI COST CAPS",
+  "title": "CONTROL YOUR AI BILLS",
+  "highlight": "STOP RUNAWAY API COSTS",
+  "caption": "AI agent loop ya heavy model choice ek raat mein aap ka API bill double kar sakta hai. Yeh 3 budget guardrails har workflow mein lazmi lagayein! Aap ka monthly AI budget kitna hai?",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "COST GUARDRAILS",
+      "heading": "One Buggy Loop Can Spike Your AI Bill",
+      "highlight_word": "Spike",
+      "bullets": [
+        "Simple budget rules prevent surprises"
+      ],
+      "urdu_voice": "ایک غلط اے آئی لوپ ایک ہی رات میں آپ کا اے پی آئی بل کئی گنا بڑھا سکتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 COST RULES",
+      "heading": "Protect Your Token Budget",
+      "highlight_word": "Budget",
+      "chart_data": [
+        {
+          "label": "STEP CAP",
+          "detail": "Stop agents after max 5 loops"
+        },
+        {
+          "label": "SMALL FIRST",
+          "detail": "Use fast cheap models for routing"
+        },
+        {
+          "label": "HARD LIMIT",
+          "detail": "Set monthly API spend alert & cap"
+        }
+      ],
+      "bullets": [
+        "Escalate to big models only when needed"
+      ],
+      "urdu_voice": "ہر ایجنٹ پر اسٹیپ لمٹ لگائیں، عام کام چھوٹے ماڈل سے کروائیں، اور ماہانہ سخت بل کیپ رکھیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "SMART SPEND",
+      "heading": "Route Smart, Pay Less",
+      "highlight_word": "Smart",
+      "chart_data": {
+        "left_title": "COSTLY DEFAULT",
+        "left_points": [
+          "Top flagship model for every task"
+        ],
+        "right_title": "SMART ROUTING",
+        "right_points": [
+          "Mini model sorts, big model writes"
+        ]
+      },
+      "bullets": [
+        "Track cost per workflow weekly"
+      ],
+      "urdu_voice": "ہر چھوٹے کام پر مہنگا ماڈل چلانے کے بجائے پہلے ہلکا ماڈل استعمال کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Cost Control · Guardrails · Automation"
+      ],
+      "urdu_voice": "محفوظ اور کم لاگت اے آئی سیکھنے کے لیے اے آئی ود آفتاب فالو کریں۔"
+    }
+  ]
+}

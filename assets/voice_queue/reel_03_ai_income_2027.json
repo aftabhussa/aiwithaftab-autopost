@@ -1,0 +1,74 @@
+{
+  "id": "cloned_ai_income_2027_03",
+  "topic": "AI INCOME 2027",
+  "title": "ENTER AI IN 2027",
+  "highlight": "3 MONTH HONEST ROADMAP",
+  "caption": "2027 mein AI seekh kar realistic earning path banana chahte hain? Koi fake guarantee nahi — sirf 3 practical months: basics, 3 working demos, aur 1 niche. Aap Month 1 par hain ya demos bana rahe hain? Comment karein!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI INCOME 2027",
+      "heading": "Enter AI in 2027 Without a CS Degree",
+      "highlight_word": "2027",
+      "bullets": [
+        "Practical 3-month roadmap, zero hype"
+      ],
+      "urdu_voice": "دو ہزار ستائیس میں اے آئی سے کمائی کے لیے ڈگری نہیں، تین ماہ کا عملی منصوبہ چاہیے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 MONTH PLAN",
+      "heading": "Month by Month Focus",
+      "highlight_word": "Focus",
+      "chart_data": [
+        {
+          "label": "MONTH 1",
+          "detail": "Prompting, JSON & core tools"
+        },
+        {
+          "label": "MONTH 2",
+          "detail": "Build 3 real working demos"
+        },
+        {
+          "label": "MONTH 3",
+          "detail": "Pick 1 niche & pitch small pilot"
+        }
+      ],
+      "bullets": [
+        "Build demos before buying paid courses"
+      ],
+      "urdu_voice": "پہلے مہینے بنیادی ٹولز اور جے سن سیکھیں، دوسرے میں تین ورکنگ ڈیموز بنائیں، اور تیسرے میں ایک نش چنیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "HONEST REALITY",
+      "heading": "Skills Beat Shortcuts",
+      "highlight_word": "Skills",
+      "chart_data": {
+        "left_title": "FAILING PATH",
+        "left_points": [
+          "Selling generic prompts with no proof"
+        ],
+        "right_title": "WINNING PATH",
+        "right_points": [
+          "Solving 1 slow SME task with demos"
+        ]
+      },
+      "bullets": [
+        "Results depend on skill & execution"
+      ],
+      "urdu_voice": "صرف پرامپٹ بیچنے سے کلائنٹ نہیں ملتے، ایک چھوٹے کاروباری مسئلے کا حقیقی حل دکھائیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Guardrails · Automation"
+      ],
+      "urdu_voice": "مزید پریکٹیکل اے آئی گائیڈز کے لیے اے آئی ود آفتاب فالو کریں اور اپنا سوال کمنٹ کریں۔"
+    }
+  ]
+}

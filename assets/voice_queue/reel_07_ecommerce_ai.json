@@ -1,0 +1,74 @@
+{
+  "id": "cloned_ecommerce_ai_07",
+  "topic": "ECOMMERCE AI",
+  "title": "AUTOMATE YOUR STORE",
+  "highlight": "3 SAFE AI WORKFLOWS",
+  "caption": "Online store chalane walay har roz order status, FAQ aur review replies par ghante zaya karte hain. Yeh 3 workflows safely automate karein — refunds par human approval lazmi rakhein! Aap ka store konsa platform use karta hai?",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "ECOMMERCE AI",
+      "heading": "Save Hours Running Your Online Store",
+      "highlight_word": "Hours",
+      "bullets": [
+        "Practical automation for small stores"
+      ],
+      "urdu_voice": "آن لائن اسٹور پر روزانہ آرڈر میسجز اور ریپلائیز میں کئی گھنٹے ضائع ہو جاتے ہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 WORKFLOWS",
+      "heading": "Automate These First",
+      "highlight_word": "First",
+      "chart_data": [
+        {
+          "label": "FAQ REPLIES",
+          "detail": "Shipping & policy answers from docs"
+        },
+        {
+          "label": "LISTINGS",
+          "detail": "Clean product titles & bullet copy"
+        },
+        {
+          "label": "ALERTS",
+          "detail": "Flag bad reviews to your phone"
+        }
+      ],
+      "bullets": [
+        "Keep refunds under human review"
+      ],
+      "urdu_voice": "سب سے پہلے ڈلیوری سوالات کے جواب، پروڈکٹ ڈسکرپشنز، اور نیگیٹو ریویو الرٹس آٹومیٹ کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "SAFETY CHECK",
+      "heading": "Fast Replies, Zero Risk",
+      "highlight_word": "Zero",
+      "chart_data": {
+        "left_title": "MANUAL OPS",
+        "left_points": [
+          "Slow replies & missed orders"
+        ],
+        "right_title": "GUARDED AI",
+        "right_points": [
+          "Instant drafts + refund approval"
+        ]
+      },
+      "bullets": [
+        "Start with 1 store bottleneck"
+      ],
+      "urdu_voice": "ریفنڈ اور ڈسکاؤنٹ پر ہمیشہ اپنا کنٹرول رکھیں تاکہ کاروبار تیز بھی رہے اور محفوظ بھی۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "AI for Business · Automation · Guides"
+      ],
+      "urdu_voice": "مزید ای کامرس اور اے آئی ٹپس کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ کریں۔"
+    }
+  ]
+}

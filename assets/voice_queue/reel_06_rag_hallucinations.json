@@ -1,0 +1,74 @@
+{
+  "id": "cloned_rag_guards_06",
+  "topic": "STOP HALLUCINATIONS",
+  "title": "FIX AI HALLUCINATIONS",
+  "highlight": "FORCE REAL CITATIONS",
+  "caption": "Customer chatbot jab ghalat pricing ya fake policy bolta hai to trust toot jata hai. Yeh 3 RAG grounding rules bot ko sirf aap ke approved docs par bound rakhte hain! Kya aap RAG use kar rahe hain?",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI GUARDRAILS",
+      "heading": "Why Business Chatbots Invent Fake Facts",
+      "highlight_word": "Fake",
+      "bullets": [
+        "Ungrounded answers break client trust"
+      ],
+      "urdu_voice": "جب اے آئی چیٹ بوٹ غلط قیمت یا جھوٹی پالیسی بتاتا ہے تو گاہک کا اعتماد ٹوٹ جاتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "RAG GROUNDING",
+      "heading": "3 Rules to Stop Guessing",
+      "highlight_word": "Guessing",
+      "chart_data": [
+        {
+          "label": "DOCS ONLY",
+          "detail": "Answer strictly from approved files"
+        },
+        {
+          "label": "CITE SOURCE",
+          "detail": "Attach exact doc ID or link"
+        },
+        {
+          "label": "FALLBACK",
+          "detail": "Say 'I don't know' & escalate"
+        }
+      ],
+      "bullets": [
+        "Block uncited claims automatically"
+      ],
+      "urdu_voice": "بوٹ کو صرف منظور شدہ دستاویزات تک محدود رکھیں، ہر جواب کا حوالہ مانگیں، اور یقین نہ ہو تو ٹیم کو بھیجیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "BEFORE VS AFTER",
+      "heading": "Honest Bots Win Clients",
+      "highlight_word": "Honest",
+      "chart_data": {
+        "left_title": "GUESSING BOT",
+        "left_points": [
+          "Makes up discounts & policies"
+        ],
+        "right_title": "GROUNDED BOT",
+        "right_points": [
+          "Cited facts or clean handoff"
+        ]
+      },
+      "bullets": [
+        "Test 20 real questions weekly"
+      ],
+      "urdu_voice": "غلط اندازہ لگانے والے بوٹ سے کہیں بہتر وہ بوٹ ہے جو صاف کہہ دے مجھے معلوم نہیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "AI Guardrails · RAG · Automation"
+      ],
+      "urdu_voice": "مزید اے آئی گارڈریلز کے لیے اے آئی ود آفتاب فالو کریں اور اپنا سوال کمنٹ میں لکھیں۔"
+    }
+  ]
+}

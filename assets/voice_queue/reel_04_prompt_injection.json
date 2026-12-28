@@ -1,0 +1,74 @@
+{
+  "id": "cloned_prompt_injection_04",
+  "topic": "PROMPT INJECTION",
+  "title": "STOP PROMPT INJECTION",
+  "highlight": "PROTECT YOUR AI BOTS",
+  "caption": "Emails, PDFs ya web pages ke andar chhupa untrusted text aap ke AI bot ko hijack kar sakta hai. Yeh 3 simple code-level rules zaroor lagayein! Aap ke bot ke paas delete ya refund access to nahi?",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI GUARDRAILS",
+      "heading": "One Hidden Email Can Hijack Your Bot",
+      "highlight_word": "Hijack",
+      "bullets": [
+        "Untrusted text attacks weak AI agents"
+      ],
+      "urdu_voice": "ایک عام ای میل یا پی ڈی ایف کے اندر چھپا متن آپ کے اے آئی بوٹ کو ہائی جیک کر سکتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 DEFENSES",
+      "heading": "Lock Down Every Agent",
+      "highlight_word": "Lock",
+      "chart_data": [
+        {
+          "label": "ISOLATE",
+          "detail": "Separate rules from user input"
+        },
+        {
+          "label": "LEAST ACCESS",
+          "detail": "No delete or refund keys blindly"
+        },
+        {
+          "label": "ALLOW-LIST",
+          "detail": "Validate every tool call in code"
+        }
+      ],
+      "bullets": [
+        "Never trust prompt text alone"
+      ],
+      "urdu_voice": "سسٹم ہدایات کو صارف کے ڈیٹا سے الگ رکھیں، کم از کم رسائی دیں، اور ہر ٹول کال کوڈ میں چیک کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "SAFE VS RISKY",
+      "heading": "Code Beats Polite Prompts",
+      "highlight_word": "Code",
+      "chart_data": {
+        "left_title": "RISKY SETUP",
+        "left_points": [
+          "Bot runs raw actions from emails"
+        ],
+        "right_title": "SAFE SETUP",
+        "right_points": [
+          "Schema checks + human approval"
+        ]
+      },
+      "bullets": [
+        "Gate payments & legal replies"
+      ],
+      "urdu_voice": "ادائیگی اور اہم جوابات پر ہمیشہ انسانی منظوری کا گیٹ لگائیں تاکہ غلطی کبھی آگے نہ جائے۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Safe AI Guardrails · Agents · Automation"
+      ],
+      "urdu_voice": "محفوظ اے آئی آٹومیشن سیکھنے کے لیے اے آئی ود آفتاب فالو کریں اور یہ ویڈیو محفوظ کر لیں۔"
+    }
+  ]
+}
