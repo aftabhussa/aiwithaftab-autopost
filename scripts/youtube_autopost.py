@@ -126,6 +126,7 @@ def _pick_queued_file(
     used_names: List[str],
     date_str: str,
     slot_num: int,
+    used_titles: Optional[set[str]] = None,
 ) -> Optional[pathlib.Path]:
     if not folder.exists():
         return None
@@ -137,7 +138,17 @@ def _pick_queued_file(
     if not candidates:
         return None
     exact_prefix = f"{date_str}_yt_slot_{slot_num:02d}"
-    return next((p for p in candidates if p.stem.startswith(exact_prefix)), candidates[0])
+    ordered = sorted(candidates, key=lambda p: (0 if p.stem.startswith(exact_prefix) else 1, p.name))
+    for cand in ordered:
+        if used_titles:
+            sidecar = _load_sidecar_script(cand)
+            if sidecar and not sidecar.get("allow_repeat"):
+                cand_title = " ".join(str(sidecar.get("title", "")).upper().split())
+                if cand_title and cand_title in used_titles:
+                    print(f"[voice_queue] Skipping duplicate '{cand_title}' ({cand.name}); checking next queued file.")
+                    continue
+        return cand
+    return None
 
 
 def _load_sidecar_script(media_path: Optional[pathlib.Path]) -> Optional[dict]:
@@ -313,40 +324,38 @@ def _prepare_short(
 ) -> dict:
     style, pillar = YOUTUBE_SLOTS[(slot_num - 1) % len(YOUTUBE_SLOTS)]
 
-    # Check optional queued lip-sync avatar video & optional queued voiceover
-    avatar_file = explicit_avatar
-    if avatar_file is None and allow_queue:
-        avatar_file = _pick_queued_file(
-            AVATAR_QUEUE_DIR, VIDEO_EXTS, history.get("used_avatar_files", []), date_str, slot_num
-        )
-    voice_file = explicit_voice
-    if voice_file is None and allow_queue:
-        voice_file = _pick_queued_file(
-            VOICE_QUEUE_DIR, AUDIO_EXTS, history.get("used_voice_files", []), date_str, slot_num
-        )
-
-    # Check script override (CLI -> voice sidecar -> avatar sidecar -> live AI RSS/topic)
+    # Check optional queued lip-sync avatar video & optional queued cloned voiceover
     used_titles = {
         " ".join(str(r.get("title", "")).upper().split())
         for r in history.get("uploaded", [])
         if r.get("title")
     }
+    avatar_file = explicit_avatar
+    if avatar_file is None and allow_queue:
+        avatar_file = _pick_queued_file(
+            AVATAR_QUEUE_DIR, VIDEO_EXTS, history.get("used_avatar_files", []), date_str, slot_num, used_titles=used_titles
+        )
+    voice_file = explicit_voice
+    if voice_file is None and allow_queue:
+        voice_file = _pick_queued_file(
+            VOICE_QUEUE_DIR, AUDIO_EXTS, history.get("used_voice_files", []), date_str, slot_num, used_titles=used_titles
+        )
+
+    require_cloned = os.getenv("REQUIRE_CLONED_VOICE", "true").strip().lower() in ("1", "true", "yes")
+    if voice_file is None and require_cloned:
+        print(
+            "[voice_queue] EMPTY — REQUIRE_CLONED_VOICE=true prevents synthetic voice Shorts! "
+            "Upload OmniVoice WAVs to assets/voice_queue/ to resume YouTube uploads. Skipping cleanly."
+        )
+        return {"skipped": True, "reason": "no_unused_cloned_voice"}
+
+    # Check script override (CLI -> voice sidecar -> avatar sidecar -> live AI RSS/topic)
     script: Optional[dict] = None
     if explicit_script is not None:
         script = json.loads(explicit_script.read_text(encoding="utf-8"))
         script.setdefault("source", f"script_file:{explicit_script.name}")
     if script is None:
-        cand_script = _load_sidecar_script(voice_file) or _load_sidecar_script(avatar_file)
-        if cand_script is not None:
-            cand_title = " ".join(str(cand_script.get("title", "")).upper().split())
-            if allow_queue and cand_title and cand_title in used_titles:
-                print(f"[youtube_queue] Skipping queued script '{cand_title}' (already uploaded); generating fresh topic/news.")
-                if voice_file is not None and _load_sidecar_script(voice_file) is not None:
-                    voice_file = None
-                if avatar_file is not None and _load_sidecar_script(avatar_file) is not None:
-                    avatar_file = None
-            else:
-                script = cand_script
+        script = _load_sidecar_script(voice_file) or _load_sidecar_script(avatar_file)
     if script is None:
         article = None
         if style == "youtube_urdu_news":
@@ -425,6 +434,9 @@ def cmd_dry_run(args: argparse.Namespace) -> None:
         explicit_avatar=pathlib.Path(args.avatar_video) if args.avatar_video else None,
         allow_queue=bool(args.use_queue),
     )
+    if meta.get("skipped"):
+        print(f"[youtube_dry_run] Skipped: {meta.get('reason')}")
+        return
     meta["status"] = "DRY-RUN"
     meta["privacy"] = privacy
     meta["rel_video"] = f"{date_str}/{out_mp4.name}"
@@ -466,6 +478,9 @@ def cmd_publish_next(args: argparse.Namespace) -> None:
     try:
         out_mp4 = tmp_dir / f"yt_short_{date_str}_s{slot_num:02d}.mp4"
         meta = _prepare_short(history, date_str, slot_num, out_mp4, handle=handle, allow_queue=True)
+        if meta.get("skipped"):
+            print(f"[youtube_autopost] Skipped ({meta.get('reason')}) — nothing uploaded.")
+            return
         print(f"[youtube_autopost] Uploading Short ({meta['duration_sec']}s, privacy={privacy}): {meta['yt_title']}")
 
         upload_res = upload_youtube_short(

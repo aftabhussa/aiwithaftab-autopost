@@ -63,6 +63,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
+          REQUIRE_CLONED_VOICE: "true"
           YOUTUBE_PRIVACY_STATUS: ${{ vars.YOUTUBE_PRIVACY_STATUS || 'unlisted' }}
         run: python scripts/youtube_autopost.py --dry-run --slot "${{ inputs.slot || '1' }}"
 
@@ -83,6 +84,7 @@ jobs:
           YOUTUBE_PRIVACY_STATUS: ${{ vars.YOUTUBE_PRIVACY_STATUS || 'unlisted' }}
           YOUTUBE_MAX_PER_DAY: "2"
           YOUTUBE_MIN_GAP_MINUTES: "180"
+          REQUIRE_CLONED_VOICE: "true"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           BRAND_HANDLE: "@aiwithaftab"
