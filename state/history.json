@@ -891,6 +891,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-28T11:02:27.101960+05:00"
+    },
+    {
+      "date": "2026-12-28",
+      "slot": 3,
+      "id": "ai_2026-12-28_03_ai_career_income",
+      "pillar": "AI_CAREER_INCOME",
+      "layout": "myth_fact",
+      "style": "isometric_emerald_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "2027 AI ROADMAP",
+      "highlight": "2 REALISTIC STEPS",
+      "rel_image": "posts/2026-12-28/slot_03_ai_2026-12-28_03_ai_career_income.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-28/slot_03_ai_2026-12-28_03_ai_career_income.jpg",
+      "full_caption": "Most people trying to make money with AI in 2027 are still chasing zero-skill shortcuts that do not work. Yeh approach band karo. Real earning potential depends on building actual systems that local businesses will pay for.\n\nAftab Hussain (@aiwithaftab) yahan clear roadmap share kar raha hai:\n\n1. Master one specific workflow automation tool rather than trying to learn every single app.\n2. Package your service around fixing operational bottlenecks instead of selling generic AI prompts.\n\nConsultant reality: Businesses do not buy AI because it sounds futuristic. Woh pay karte hain jab unka manual data entry time half ho jaye. Start small, prove the ROI, and scale your pricing.\n\nAre you focusing on building automation services or AI content creation for your 2027 goals?\n\n#AISkills #Career2027 #AIwithAftab #PakistanTech",
+      "results": {
+        "facebook": "558140044038859_122203857938694385",
+        "instagram": "18355338436253506"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-28T14:02:13.129870+05:00"
     }
   ],
   "bank_cursor": 8,
