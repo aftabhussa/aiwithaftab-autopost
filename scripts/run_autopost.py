@@ -35,7 +35,6 @@ from ai_generator import (  # noqa: E402
     _is_too_similar_title,
     generate_live_post,
     generate_news_post,
-    generate_urdu_reel_script,
 )
 from content_bank import PILLAR_META, PILLAR_ORDER, get_pillar_balanced_order  # noqa: E402
 from meta_publisher import (  # noqa: E402
@@ -47,28 +46,21 @@ from meta_publisher import (  # noqa: E402
     publish_instagram_reel,
     wait_for_public_image,
 )
+from motion_post_builder import render_motion_post_mp4  # noqa: E402
 from news_fetcher import fetch_latest_ai_news  # noqa: E402
-from reel_builder import render_urdu_reel_mp4  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# HIGH-RETENTION 4-POST/DAY GROWTH SCHEDULE (Peak PKT hours: 11:23, 14:23, 18:23, 21:23):
-#   - Cuts spammy 15/day hourly cadence that destroyed per-post reach (0-3 views/post)
-#   - Prioritizes 15-30s Roman-Urdu/Urdu Reels (Meta insight: +166% format, +485% length!)
-#   - STRICT CLONED VOICE GATE: When REQUIRE_CLONED_VOICE=true and assets/voice_queue/ is empty,
-#     Reel slots gracefully swap to your approved real-photo fade cards (ZERO fake/stock voice!).
-#   - Rotating unique hashtag pools (4-5 crisp tags/post — zero duplicate hashtag blocks!).
+# HIGH-RETENTION 4-POST/DAY SCHEDULE (Peak PKT hours: 11:23, 14:23, 18:23, 21:23):
+#   - 2 sleek silent 6.0s looping MOTION POSTS (1080x1350 4:5 MP4 — NO Reels, NO voice clone!)
+#   - 2 crisp static IMAGE DESIGNS using Aftab's approved faded portraits
+#   - Rotating unique hashtag pools (4-5 crisp tags/post — zero duplicate blocks!)
 #   - External URLs stripped from FB captions & posted in the FIRST COMMENT automatically!
 SLOT_SCHEDULE = [
-    ("reel_urdu_tip",             "AI_CAREER_INCOME"),  # 01 · 11:23 PKT ★ 15-30s Cloned-Voice Reel #1 (fallback: electric_blue_hud_photo)
-    ("dark_gold_executive_hero",  "AI_GUARDRAILS"),     # 02 · 14:23 PKT ★ Approved Navy Kurta & Watch fade
-    ("isometric_emerald_photo",   "AI_CAREER_INCOME"),  # 03 · 18:23 PKT ★ Approved Mustard Shirt + Laptop fade
-    ("reel_urdu_news",            "AI_GUARDRAILS"),     # 04 · 21:23 PKT ★ 15-30s Cloned-Voice Reel #2 (fallback: royal_blue_tech_photo)
+    ("motion_electric_blue_hud",  "AI_GUARDRAILS"),     # 01 · 11:23 PKT ★ Motion Post #1 (polo arms crossed fade)
+    ("dark_gold_executive_hero",  "AI_CAREER_INCOME"),  # 02 · 14:23 PKT ★ Image Design #1 (navy kurta & watch fade)
+    ("motion_isometric_emerald",  "AI_CAREER_INCOME"),  # 03 · 18:23 PKT ★ Motion Post #2 (mustard shirt + laptop fade)
+    ("royal_blue_tech_photo",     "AI_GUARDRAILS"),     # 04 · 21:23 PKT ★ Image Design #2 (black kurta hands folded fade)
 ]
-
-REEL_FALLBACK_STYLES = {
-    "reel_urdu_tip": "electric_blue_hud_photo",
-    "reel_urdu_news": "royal_blue_tech_photo",
-}
 
 # 4-5 crisp rotating niche hashtags per pillar (prevents Meta duplicate-hashtag spam suppression!)
 HASHTAG_POOLS: Dict[str, List[str]] = {
@@ -124,7 +116,10 @@ def _pick_queued_voice(history: dict, date_str: str, slot: int) -> tuple[pathlib
     ]
     candidates = sorted(
         p for p in VOICE_QUEUE_DIR.iterdir()
-        if p.is_file() and p.suffix.lower() in AUDIO_EXTS and p.name not in used
+        if p.is_file()
+        and p.suffix.lower() in AUDIO_EXTS
+        and p.name not in used
+        and not re.search(r"(^voice_clone|_ref\b|_ref$)", p.stem, re.IGNORECASE)
     )
     if not candidates:
         return None, None
@@ -396,7 +391,6 @@ def cmd_prepare_slot() -> None:
     now = _now_local()
     date_str = now.strftime("%Y-%m-%d")
     posts_per_day = int(os.getenv("POSTS_PER_DAY", "4"))
-    require_cloned = os.getenv("REQUIRE_CLONED_VOICE", "true").strip().lower() in ("1", "true", "yes")
     handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
 
     history = _load_history()
@@ -411,75 +405,23 @@ def cmd_prepare_slot() -> None:
     style, pillar = SLOT_SCHEDULE[posted_today % len(SLOT_SCHEDULE)]
     day_dir = POSTS_DIR / date_str
     day_dir.mkdir(parents=True, exist_ok=True)
-    override_style: str | None = None
 
-    # DAILY 15-30s ANIMATED URDU REEL (STRICT CLONED VOICE WHEN REQUIRE_CLONED_VOICE=true!)
-    if style in ("reel_urdu_news", "reel_urdu_tip"):
-        queued_voice, queued_script = _pick_queued_voice(history, date_str, slot)
-        if queued_voice is None and require_cloned:
-            override_style = REEL_FALLBACK_STYLES.get(style, "electric_blue_hud_photo")
-            print(
-                f"[voice_queue] EMPTY — REQUIRE_CLONED_VOICE=true prevents synthetic voice Reels! "
-                f"Upload OmniVoice WAVs to assets/voice_queue/ for cloned-voice Reels. "
-                f"Swapping slot {slot:02d} cleanly to approved fade-photo card: {override_style}."
-            )
-        else:
-            used_voice_files = list(history.get("used_voice_files", []))
-            if queued_voice is not None and queued_script is not None:
-                script = queued_script
-                script.setdefault("id", f"cloned_{date_str}_{slot:02d}")
-                script.setdefault("source", f"voice_queue:{queued_voice.name}")
-                print(f"[voice_queue] Using queued CLONED voice + script: {queued_voice.name}")
-            else:
-                article = None
-                if style == "reel_urdu_news":
-                    article = fetch_latest_ai_news(set(history.get("news_urls", [])))
-                    if article:
-                        history.setdefault("news_urls", []).append(article["link"])
-                        history["news_urls"] = history["news_urls"][-120:]
-                script = generate_urdu_reel_script(pillar, posted_today, date_str, news_article=article)
-                if queued_voice is not None:
-                    print(f"[voice_queue] Using queued CLONED voice with generated script: {queued_voice.name}")
-            if queued_voice is not None:
-                used_voice_files.append(queued_voice.name)
-                used_voice_files = used_voice_files[-200:]
-            filename = f"slot_{slot:02d}_{script['id']}.mp4"
-            out_path = day_dir / filename
-            _, duration = render_urdu_reel_mp4(script, out_path, handle=handle, voice_audio_path=queued_voice)
-            clean_cap = _sanitize_handle_and_links(script["caption"].strip(), handle)
-            tags = _pick_hashtags(pillar, date_str, posted_today)
-            full_caption = f"{clean_cap}\n\n{tags} #UrduAI"
-            pending = {
-                "date": date_str,
-                "slot": slot,
-                "posts_per_day": posts_per_day,
-                "id": script["id"],
-                "pillar": pillar,
-                "layout": "reel",
-                "style": style,
-                "media_type": "reel",
-                "fb_mode": "video",
-                "duration_sec": round(duration, 2),
-                "news_url": script.get("news_url", ""),
-                "title": script["title"],
-                "highlight": script["highlight"],
-                "rel_image": f"posts/{date_str}/{filename}",
-                "full_caption": full_caption,
-                "source": script.get("source", "live_ai_reel"),
-                "next_bank_cursor": history["bank_cursor"],
-                "news_urls": history.get("news_urls", []),
-                "used_voice_files": used_voice_files,
-                "prepared_at": now.isoformat(),
-            }
-            STATE_DIR.mkdir(parents=True, exist_ok=True)
-            PENDING_FILE.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
-            print(f"[prepare] Ready REEL slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({duration:.1f}s / {script['source']})")
-            return
-
-    post = _pick_next_post(history, date_str, posted_today, allow_ai=True, override_style=override_style)
-    filename = f"slot_{slot:02d}_{post['id']}.jpg"
-    out_path = day_dir / filename
-    render_post_jpeg(post, out_path, slot_num=slot, total_slots=posts_per_day, handle=handle)
+    post = _pick_next_post(history, date_str, posted_today, allow_ai=True)
+    is_motion = style.startswith("motion_")
+    if is_motion:
+        filename = f"slot_{slot:02d}_{post['id']}.mp4"
+        out_path = day_dir / filename
+        theme = "emerald" if "emerald" in style else "electric_blue_hud"
+        _, duration = render_motion_post_mp4(post, out_path, theme=theme, handle=handle)
+        media_type = "motion"
+        fb_mode = "video"
+    else:
+        filename = f"slot_{slot:02d}_{post['id']}.jpg"
+        out_path = day_dir / filename
+        render_post_jpeg(post, out_path, slot_num=slot, total_slots=posts_per_day, handle=handle)
+        duration = 0.0
+        media_type = "image"
+        fb_mode = post.get("fb_mode", "photo")
 
     pending = {
         "date": date_str,
@@ -487,9 +429,11 @@ def cmd_prepare_slot() -> None:
         "posts_per_day": posts_per_day,
         "id": post["id"],
         "pillar": post["pillar"],
-        "layout": post["layout"],
-        "style": post.get("style", "pastel_mascot"),
-        "fb_mode": post.get("fb_mode", "photo"),
+        "layout": "motion" if is_motion else post["layout"],
+        "style": style,
+        "media_type": media_type,
+        "fb_mode": fb_mode,
+        "duration_sec": round(duration, 2),
         "news_url": post.get("news_url", ""),
         "title": post["title"],
         "highlight": post["highlight"],
@@ -502,7 +446,7 @@ def cmd_prepare_slot() -> None:
     }
     STATE_DIR.mkdir(parents=True, exist_ok=True)
     PENDING_FILE.write_text(json.dumps(pending, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[prepare] Ready slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({pending['style']} / fb={pending['fb_mode']} / {post['source']})")
+    print(f"[prepare] Ready slot {slot:02d}/{posts_per_day:02d}: {pending['rel_image']} ({style} / media={media_type} / {post['source']})")
 
 
 def cmd_publish_pending() -> None:
@@ -530,15 +474,15 @@ def cmd_publish_pending() -> None:
     results: Dict[str, dict] = {}
     errors: List[str] = []
 
-    is_reel = pending.get("media_type") == "reel"
+    is_video = pending.get("media_type") in ("reel", "motion")
     if fb_page_id:
         try:
             fb_cap = _sanitize_handle_and_links(pending["full_caption"], handle)
-            if is_reel:
+            if is_video:
                 results["facebook"] = publish_facebook_video(
                     fb_page_id, token, image_url, pending["title"], fb_cap
                 )
-                print(f"[publish] Facebook REEL/VIDEO OK -> {results['facebook']['post_id']}")
+                print(f"[publish] Facebook MOTION/VIDEO OK -> {results['facebook']['post_id']}")
             elif pending.get("fb_mode") == "text":
                 results["facebook"] = publish_facebook_text(fb_page_id, token, fb_cap)
                 print(f"[publish] Facebook TEXT OK -> {results['facebook']['post_id']}")
@@ -558,9 +502,9 @@ def cmd_publish_pending() -> None:
 
     if ig_user_id:
         try:
-            if is_reel:
+            if is_video:
                 results["instagram"] = publish_instagram_reel(ig_user_id, token, image_url, pending["full_caption"])
-                print(f"[publish] Instagram REEL OK -> {results['instagram']['post_id']}")
+                print(f"[publish] Instagram MOTION OK -> {results['instagram']['post_id']}")
             else:
                 results["instagram"] = publish_instagram_photo(ig_user_id, token, image_url, pending["full_caption"])
                 print(f"[publish] Instagram OK -> {results['instagram']['post_id']}")
@@ -611,30 +555,27 @@ def cmd_publish_pending() -> None:
 
 def main() -> None:
     _load_dotenv()
-    parser = argparse.ArgumentParser(description="100% Free FB+IG Daily Autoposter for @aiwithaftab")
+    parser = argparse.ArgumentParser(description="100% Free FB+IG Daily Autoposter (Image Designs + Motion Posts) for @aiwithaftab")
     parser.add_argument("--dry-run", action="store_true", help="Render sample posts + HTML gallery locally (no API needed)")
-    parser.add_argument("--count", type=int, default=15, help="Number of posts to render in --dry-run")
+    parser.add_argument("--count", type=int, default=4, help="Number of posts to render in --dry-run")
     parser.add_argument("--no-ai", action="store_true", help="Force built-in content bank during --dry-run")
     parser.add_argument("--prepare-slot", action="store_true", help="Render next daily slot JPEG/MP4 for GitHub Pages")
     parser.add_argument("--publish-pending", action="store_true", help="Publish pending slot to FB + IG via Meta Graph API")
-    parser.add_argument("--test-reel", action="store_true", help="Render one sample 30-50s Urdu voiceover animated Reel locally")
-    parser.add_argument("--voice-file", type=str, default="", help="Optional WAV/MP3/M4A voiceover file (OmniVoice cloned or recorded) for --test-reel")
-    parser.add_argument("--script-file", type=str, default="", help="Optional JSON Reel script sidecar for --test-reel")
+    parser.add_argument("--test-motion", action="store_true", help="Render sample 6.0s silent looping motion posts locally")
     args = parser.parse_args()
 
-    if args.test_reel:
+    if args.test_motion:
         now = _now_local()
         date_str = now.strftime("%Y-%m-%d")
         handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
-        if args.script_file:
-            script = json.loads(pathlib.Path(args.script_file).read_text(encoding="utf-8"))
-            script.setdefault("source", f"script_file:{pathlib.Path(args.script_file).name}")
-        else:
-            script = generate_urdu_reel_script("AI_AUTOMATION", 10, date_str, news_article=None)
-        voice_path = pathlib.Path(args.voice_file) if args.voice_file else None
-        out = POSTS_DIR / date_str / "sample_pro_urdu_reel.mp4"
-        mp4, dur = render_urdu_reel_mp4(script, out, handle=handle, voice_audio_path=voice_path)
-        print(f"[test-reel] Rendered {mp4} | topic={script.get('topic')} | duration={dur:.2f}s | size={mp4.stat().st_size // 1024} KB | source={script['source']}")
+        history = _load_history()
+        out_dir = POSTS_DIR / date_str
+        out_dir.mkdir(parents=True, exist_ok=True)
+        for slot_i, theme in ((0, "electric_blue_hud"), (2, "emerald")):
+            p = _pick_next_post(history, date_str, slot_i, allow_ai=False)
+            out_p = out_dir / f"sample_motion_{theme}.mp4"
+            mp4, dur = render_motion_post_mp4(p, out_p, theme=theme, handle=handle)
+            print(f"[test-motion] Rendered {mp4} ({dur:.1f}s, {mp4.stat().st_size // 1024} KB)")
     elif args.dry_run:
         cmd_dry_run(count=args.count, allow_ai=not args.no_ai)
     elif args.prepare_slot:

@@ -133,7 +133,10 @@ def _pick_queued_file(
     used = set(used_names)
     candidates = sorted(
         p for p in folder.iterdir()
-        if p.is_file() and p.suffix.lower() in exts and p.name not in used
+        if p.is_file()
+        and p.suffix.lower() in exts
+        and p.name not in used
+        and not re.search(r"(^voice_clone|_ref\b|_ref$)", p.stem, re.IGNORECASE)
     )
     if not candidates:
         return None
