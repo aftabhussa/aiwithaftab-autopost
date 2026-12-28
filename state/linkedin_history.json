@@ -169,9 +169,26 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-28T18:27:44.414901+05:00"
+    },
+    {
+      "date": "2026-12-29",
+      "slot": 1,
+      "id": "li_guard_04",
+      "pillar": "AI_GUARDRAILS",
+      "card_style": "model_comparison",
+      "title": "AI GUARDRAIL TYPES",
+      "highlight": "4-CHECK FIELD GUIDE",
+      "rel_image": "2026-12-29/li_slot_01_li_guard_04.jpg",
+      "full_text": "Not every AI task needs the same guardrail.\n\nMatch your safety check to the real business risk:\n1. Input rules: Strip phone numbers, IDs, and passwords before calling any AI API.\n2. Output checks: Verify JSON fields, exact counts, and banned words with plain code.\n3. Human gate: Require one-click approval for money, legal replies, or public promises.\n4. Spend caps and logs: Cap API usage and record every run so issues are easy to trace.\n\nLight tasks need light checks. Risky actions need hard stops.\n\nWhere are you adding human approval inside your AI workflows right now?\n\n#AIGuardrails #AISafety #AIAgents #AIAutomation",
+      "post_urn": "urn:li:share:7543463929277120512",
+      "image_urn": "urn:li:image:D4D10AQGrsbnNnZ48sg",
+      "api_version": "202611",
+      "source": "content_bank",
+      "status": "LIVE",
+      "published_at": "2026-12-29T04:52:29.810963+05:00"
     }
   ],
-  "bank_cursor": 5,
+  "bank_cursor": 25,
   "news_urls": [
     "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
   ]
