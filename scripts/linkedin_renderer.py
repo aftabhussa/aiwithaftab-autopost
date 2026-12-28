@@ -1,17 +1,17 @@
 """
-Ultra-Compact Content-Snug Executive Renderer for LinkedIn (@aiwithaftab).
+Executive LinkedIn Post Renderer for Aftab Hussain (@aiwithaftab).
 
-Locked official visual style (STYLE_GUIDE.md obsidian tokens + Aftab's personal brand rules):
-  - Width:      1080 px; HEIGHT min 1080 px (auto-expands if content needs more!) with minimal
-                balanced spacing between lines and boxes — zero cramped edges, zero big voids.
-  - Padding:    top 24px, sides 46px, bottom 20px
+Official visual style (STYLE_GUIDE.md obsidian tokens + Aftab's personal brand rules):
+  - Width:      1080 px; natural LinkedIn post height (NOT restricted to 1080x1080 —
+                no artificial blank box stretching; proper LinkedIn proportions with
+                eye-catching, normal, balanced executive spacing).
+  - Padding:    top 38px, sides 50px, bottom 28px
   - Background: #050507 obsidian + 64x64px blueprint grid (1px rgba(255,255,255,0.04))
                 + 3 ambient radial glows (blue 0.18, cyan 0.14, gold 0.08)
   - Surfaces:   card #0D141D (radius 18px, 2px cyan / #E5B82A featured border), header #06090E
-  - Portrait:   Prominent transparent-edge hero cutout (`assets/aftab_portrait_cutout.png`)
-                on EVERY image post with smooth shoulder-side (22%) + bottom fade
-                and subtle cyan (#38BDF8) + warm gold (#FACC15) rim glow.
-                On portrait_brief, hero stays ~39-44% of final snug canvas height!
+  - Portrait:   Prominent transparent-edge rotating avatar cutout (5 approved poses)
+                on EVERY image post with smooth shoulder-side + bottom fade and
+                subtle cyan (#38BDF8) + warm gold (#FACC15) rim glow.
   - Branding:   "AI Agent, Automation & Consultant" | direct DM CTAs | zero Contra refs,
                 zero eyebrow pills, zero slot counters.
   - Deps:       Pure Pillow (zero numpy/cv2 required on GitHub Actions).
@@ -44,13 +44,12 @@ AVATAR_ROTATION = [
 ]
 
 WIDTH = 1080
-MIN_HEIGHT = 1080
-PAD_TOP = 30
-PAD_RIGHT = 48
-PAD_BOTTOM = 24
-PAD_LEFT = 48
+PAD_TOP = 38
+PAD_RIGHT = 50
+PAD_BOTTOM = 28
+PAD_LEFT = 50
 CONTENT_W = WIDTH - PAD_LEFT - PAD_RIGHT
-FOOTER_H = 66
+FOOTER_H = 74
 
 # Official STYLE_GUIDE.md color tokens
 BG_OBSIDIAN = (5, 5, 7)              # #050507
@@ -368,14 +367,14 @@ def _draw_footer_bar(canvas: Image.Image, div_y: int, cta_text: str, handle: str
     ImageDraw.Draw(div_layer).line([(PAD_LEFT, div_y), (WIDTH - PAD_RIGHT, div_y)], fill=DIVIDER_SUBTLE, width=1)
     canvas.alpha_composite(div_layer)
 
-    av = _circular_logo_avatar(44, ring_rgb=ACCENT_BLUE, ring_w=2)
-    ay = div_y + 11
+    av = _circular_logo_avatar(48, ring_rgb=ACCENT_BLUE, ring_w=2)
+    ay = div_y + 13
     canvas.alpha_composite(av, (PAD_LEFT, ay))
 
     d = ImageDraw.Draw(canvas)
-    tx = PAD_LEFT + av.width + 14
-    d.text((tx, ay + 1), "Aftab Hussain", font=_archivo(21), fill=TEXT_WHITE)
-    d.text((tx, ay + 25), "AI Agent, Automation & Consultant", font=_mono(14, bold=False), fill=TEXT_MUTED)
+    tx = PAD_LEFT + av.width + 15
+    d.text((tx, ay + 2), "Aftab Hussain", font=_archivo(22), fill=TEXT_WHITE)
+    d.text((tx, ay + 28), "AI Agent, Automation & Consultant", font=_mono(15, bold=False), fill=TEXT_MUTED)
 
     raw_cta = to_ascii_clean(cta_text).upper()
     if raw_cta.startswith("DM "):
@@ -384,7 +383,7 @@ def _draw_footer_bar(canvas: Image.Image, div_y: int, cta_text: str, handle: str
     else:
         right_txt = handle
         right_col = ACCENT_CYAN
-    f_r = _mono(16, bold=True)
+    f_r = _mono(17, bold=True)
     rw, rh = _text_size(d, right_txt, f_r)
     d.text((WIDTH - PAD_RIGHT - rw, ay + (av.height - rh) // 2 - 1), right_txt, font=f_r, fill=right_col)
 
@@ -413,7 +412,7 @@ def _measure_card_block(
 
 
 # ==============================================================================
-# ARCHETYPE 1: AUTO-HEIGHT SNUG PORTRAIT BRIEF (Zero Dead Space!)
+# ARCHETYPE 1: NATURAL PORTRAIT BRIEF (LinkedIn 4:5 Proportions, Normal Spacing)
 # ==============================================================================
 def render_portrait_brief(
     post: dict,
@@ -428,110 +427,109 @@ def render_portrait_brief(
     sub = to_ascii_clean(post.get("subtitle", ""))
     items = _normalize_items(post)[:4]
 
-    # Hero cutout: 420px (38.9% of min 1080px canvas height — satisfies 38-45% rule!)
-    hero_h = 420
-    hero_y = 12
-    pill_y1, pill_h = 316, 52
+    # Prominent upper-middle cutout hero (~38-40% of typical LinkedIn 4:5 canvas)
+    hero_h = 480
+    hero_y = 14
+    pill_y1, pill_h = 368, 54
 
-    f_t1 = _fit(dm, t1, _archivo, 58, 36, CONTENT_W)
-    f_t2 = _fit(dm, t2, _archivo, 48, 30, CONTENT_W)
-    f_sub = _inter(23, weight="Medium")
-    sub_lines = _wrap(dm, sub, f_sub, CONTENT_W - 16)[:2]
+    f_t1 = _fit(dm, t1, _archivo, 64, 38, CONTENT_W)
+    f_t2 = _fit(dm, t2, _archivo, 54, 32, CONTENT_W)
+    f_sub = _inter(26, weight="Medium")
+    sub_lh = 35
+    sub_lines = _wrap(dm, sub, f_sub, CONTENT_W - 20)[:2]
 
-    hy_start = pill_y1 + pill_h + 14
-    hy_end = hy_start + _text_size(dm, t1, f_t1)[1] + 10 + _text_size(dm, t2, f_t2)[1] + 14 + len(sub_lines) * 30
+    hy_start = pill_y1 + pill_h + 20
+    t1_h = _text_size(dm, t1, f_t1)[1]
+    t2_h = _text_size(dm, t2, f_t2)[1]
+    hy_end = hy_start + t1_h + 12 + t2_h + 16 + len(sub_lines) * sub_lh
 
-    chip_sz = 46
-    body_w = (WIDTH - PAD_RIGHT - 24) - (PAD_LEFT + 24 + chip_sz + 18)
-    f_lbl = _archivo(24)
-    f_desc = _inter(25, weight="Medium")
-    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=32, lbl_gap=30, pad_y=20, min_h=96)
+    chip_sz = 52
+    body_w = (WIDTH - PAD_RIGHT - 26) - (PAD_LEFT + 26 + chip_sz + 20)
+    f_lbl = _archivo(27)
+    f_desc = _inter(27, weight="Medium")
+    lbl_gap = 36
+    desc_lh = 36
+    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=desc_lh, lbl_gap=lbl_gap, pad_y=28, min_h=116)
 
-    gap = 14
-    area_top = hy_end + 18
+    gap = 20
+    area_top = hy_end + 26
     stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
-    natural_h = area_top + stack_h + 18 + FOOTER_H + PAD_BOTTOM
-    canvas_h = max(MIN_HEIGHT, natural_h)
-    extra_per_card = (canvas_h - natural_h) // max(len(measured), 1)
-    if extra_per_card > 0:
-        measured = [(lbl, lns, ch + extra_per_card) for lbl, lns, ch in measured]
-        stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
+    canvas_h = area_top + stack_h + 30 + FOOTER_H + PAD_BOTTOM
     div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Large rotating cutout/transparent-edge hero: 420px (38.9% of min 1080px height)
     avatar_spec = _pick_avatar_spec(post, slot_num=slot_num)
     hero = _load_hero_cutout(target_h=hero_h, side_fade_ratio=0.16, bottom_start_ratio=0.60, avatar_spec=avatar_spec)
     hero_x = (WIDTH - hero.width) // 2
     cx = hero_x + hero.width // 2
 
-    canvas = Image.alpha_composite(canvas, _radial_glow_layer(WIDTH, canvas_h, cx - 84, hero_y + 146, 175, (*RIM_CYAN, 74)))
-    canvas = Image.alpha_composite(canvas, _radial_glow_layer(WIDTH, canvas_h, cx + 88, hero_y + 154, 168, (*RIM_GOLD, 62)))
+    canvas = Image.alpha_composite(canvas, _radial_glow_layer(WIDTH, canvas_h, cx - 94, hero_y + 168, 198, (*RIM_CYAN, 74)))
+    canvas = Image.alpha_composite(canvas, _radial_glow_layer(WIDTH, canvas_h, cx + 98, hero_y + 178, 190, (*RIM_GOLD, 62)))
     canvas.alpha_composite(hero, (hero_x, hero_y))
 
     # Compact chest pill (never covers face)
     p_name = "AFTAB HUSSAIN"
     p_role = "AI AGENT | AUTOMATION | CONSULTANT"
-    f_pname = _archivo(16)
+    f_pname = _archivo(17)
     f_prole = _mono(11, bold=True)
     nw, _ = _text_size(dm, p_name, f_pname)
     rw, _ = _text_size(dm, p_role, f_prole)
-    pill_w = max(nw, rw) + 46
+    pill_w = max(nw, rw) + 50
     pill_x1 = (WIDTH - pill_w) // 2
 
     pill_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     pd = ImageDraw.Draw(pill_layer)
-    pd.rounded_rectangle((pill_x1, pill_y1 + 4, pill_x1 + pill_w, pill_y1 + pill_h + 4), radius=24, fill=(0, 0, 0, 140))
-    pd.rounded_rectangle((pill_x1, pill_y1, pill_x1 + pill_w, pill_y1 + pill_h), radius=24, fill=(6, 9, 14, 236), outline=(56, 189, 248, 165), width=2)
+    pd.rounded_rectangle((pill_x1, pill_y1 + 4, pill_x1 + pill_w, pill_y1 + pill_h + 4), radius=26, fill=(0, 0, 0, 140))
+    pd.rounded_rectangle((pill_x1, pill_y1, pill_x1 + pill_w, pill_y1 + pill_h), radius=26, fill=(6, 9, 14, 236), outline=(56, 189, 248, 165), width=2)
     canvas.alpha_composite(pill_layer)
 
     d = ImageDraw.Draw(canvas)
     d.text(((WIDTH - nw) // 2, pill_y1 + 8), p_name, font=f_pname, fill=TEXT_WHITE)
-    d.text(((WIDTH - rw) // 2, pill_y1 + 28), p_role, font=f_prole, fill=RIM_GOLD)
+    d.text(((WIDTH - rw) // 2, pill_y1 + 30), p_role, font=f_prole, fill=RIM_GOLD)
 
     hy = hy_start
     tw1, _ = _text_size(d, t1, f_t1)
     d.text(((WIDTH - tw1) // 2, hy), t1, font=f_t1, fill=TEXT_WHITE)
-    hy += _text_size(d, t1, f_t1)[1] + 10
+    hy += t1_h + 12
 
     tw2, _ = _text_size(d, t2, f_t2)
     _draw_glow_text(canvas, ((WIDTH - tw2) // 2, hy), t2, f_t2, ACCENT_CYAN, (41, 197, 230, 72))
-    hy += _text_size(d, t2, f_t2)[1] + 14
+    hy += t2_h + 16
 
     d = ImageDraw.Draw(canvas)
     for ln in sub_lines:
         lw, _ = _text_size(d, ln, f_sub)
         d.text(((WIDTH - lw) // 2, hy), ln, font=f_sub, fill=TEXT_BODY)
-        hy += 28
+        hy += sub_lh
 
-    # Snug cards (exact height wrapped around text — zero dead air!)
+    # Naturally proportioned cards (no artificial stretching or dead voids)
     cy = area_top
     for idx, (clean_lbl, lines, ch) in enumerate(measured, start=1):
         is_featured = idx == 1
-        _make_card_with_shadow(canvas, (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + ch), radius=16, fill_rgb=SURFACE_CARD, border_rgba=BORDER_GOLD if is_featured else BORDER_CYAN, border_w=2)
+        _make_card_with_shadow(canvas, (PAD_LEFT, cy, WIDTH - PAD_RIGHT, cy + ch), radius=18, fill_rgb=SURFACE_CARD, border_rgba=BORDER_GOLD if is_featured else BORDER_CYAN, border_w=2)
 
-        chip = _make_gradient_chip(chip_sz, radius=11, yellow=is_featured)
-        chip_x = PAD_LEFT + 22
+        chip = _make_gradient_chip(chip_sz, radius=12, yellow=is_featured)
+        chip_x = PAD_LEFT + 24
         chip_y = cy + (ch - chip_sz) // 2
         canvas.alpha_composite(chip, (chip_x, chip_y))
 
         d = ImageDraw.Draw(canvas)
         nt = f"0{idx}"
-        f_nt = _mono(18, bold=True)
+        f_nt = _mono(19, bold=True)
         nwc, nhc = _text_size(d, nt, f_nt)
         d.text((chip_x + (chip_sz - nwc) // 2, chip_y + (chip_sz - nhc) // 2 - 2), nt, font=f_nt, fill=BG_OBSIDIAN if is_featured else TEXT_WHITE)
 
-        body_x = chip_x + chip_sz + 18
-        block_h = (30 if clean_lbl else 0) + len(lines) * 32
+        body_x = chip_x + chip_sz + 20
+        block_h = (lbl_gap if clean_lbl else 0) + len(lines) * desc_lh
         ty = cy + (ch - block_h) // 2 - 1
         if clean_lbl:
             d.text((body_x, ty), clean_lbl, font=f_lbl, fill=ACCENT_YELLOW if is_featured else ACCENT_CYAN)
-            ty += 30
+            ty += lbl_gap
         for ln in lines:
             d.text((body_x, ty), ln, font=f_desc, fill=TEXT_BRIGHT)
-            ty += 32
+            ty += desc_lh
         cy += ch + gap
 
     _draw_footer_bar(canvas, div_y=div_y, cta_text=post.get("cta", "DM 'AUDIT' TO DISCUSS"), handle=handle)
@@ -539,7 +537,7 @@ def render_portrait_brief(
 
 
 # ==============================================================================
-# ARCHETYPE 2: AUTO-HEIGHT SNUG SAAS FRAMEWORK (Zero Dead Space!)
+# ARCHETYPE 2: NATURAL SAAS FRAMEWORK (Eye-Catching LinkedIn Proportions)
 # ==============================================================================
 def render_saas_framework(
     post: dict,
@@ -549,68 +547,66 @@ def render_saas_framework(
     handle: str = "@aiwithaftab",
 ) -> pathlib.Path:
     dm = _scratch_draw()
-    left_max_w = 656
+    left_max_w = 626
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
     sub = to_ascii_clean(post.get("subtitle", ""))
     items = _normalize_items(post)[:5]
 
-    f_t1 = _fit(dm, t1, _archivo, 56, 34, left_max_w)
-    f_t2 = _fit(dm, t2, _archivo, 46, 30, left_max_w)
-    f_sub = _inter(22, weight="SemiBold")
+    f_t1 = _fit(dm, t1, _archivo, 62, 36, left_max_w)
+    f_t2 = _fit(dm, t2, _archivo, 52, 30, left_max_w)
+    f_sub = _inter(26, weight="SemiBold")
+    sub_lh = 35
     t1_lines = _wrap(dm, t1, f_t1, left_max_w)[:2]
     t2_lines = _wrap(dm, t2, f_t2, left_max_w)[:2]
     sub_lines = _wrap(dm, sub, f_sub, left_max_w)[:2]
 
-    hy = PAD_TOP + 8 + len(t1_lines) * (f_t1.size + 6) + 4 + len(t2_lines) * (f_t2.size + 6) + 14 + 14 + len(sub_lines) * 30
-    portrait_h = 264
-    area_top = max(hy + 18, portrait_h + 8)
+    hy = PAD_TOP + 10 + len(t1_lines) * (f_t1.size + 8) + 6 + len(t2_lines) * (f_t2.size + 8) + 16 + 18 + len(sub_lines) * sub_lh
+    portrait_h = 344
+    area_top = max(hy + 28, portrait_h + 16)
 
-    chip_sz = 48
-    cx1 = PAD_LEFT + 66
+    chip_sz = 54
+    cx1 = PAD_LEFT + 76
     cx2 = WIDTH - PAD_RIGHT
-    body_w = (cx2 - 24) - (cx1 + 26)
-    f_lbl = _archivo(26)
-    f_desc = _inter(26, weight="Medium")
-    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=34, lbl_gap=32, pad_y=24, min_h=106)
+    body_w = (cx2 - 28) - (cx1 + 28)
+    f_lbl = _archivo(29)
+    f_desc = _inter(28, weight="Medium")
+    lbl_gap = 38
+    desc_lh = 38
+    measured = _measure_card_block(dm, items, body_w, f_lbl, f_desc, lh=desc_lh, lbl_gap=lbl_gap, pad_y=32, min_h=132)
 
-    gap = 14
+    gap = 24
     stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
-    natural_h = area_top + stack_h + 18 + FOOTER_H + PAD_BOTTOM
-    canvas_h = max(MIN_HEIGHT, natural_h)
-    extra_per_card = (canvas_h - natural_h) // max(len(measured), 1)
-    if extra_per_card > 0:
-        measured = [(lbl, lns, ch + extra_per_card) for lbl, lns, ch in measured]
-        stack_h = sum(m[2] for m in measured) + gap * max(0, len(measured) - 1)
+    canvas_h = area_top + stack_h + 32 + FOOTER_H + PAD_BOTTOM
     div_y = canvas_h - PAD_BOTTOM - FOOTER_H
 
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_CYAN)
 
-    # Prominent rotating portrait cutout on right — flush above Card 01!
+    # Prominent rotating portrait cutout on right — balanced above Card 01
     avatar_spec = _pick_avatar_spec(post, slot_num=slot_num)
-    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=12, top_y=8, avatar_spec=avatar_spec)
+    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=10, top_y=12, avatar_spec=avatar_spec)
 
     d = ImageDraw.Draw(canvas)
-    y = PAD_TOP + 6
+    y = PAD_TOP + 8
     for ln in t1_lines:
         d.text((PAD_LEFT, y), ln, font=f_t1, fill=TEXT_WHITE)
-        y += f_t1.size + 4
-    y += 2
+        y += f_t1.size + 8
+    y += 4
     for ln in t2_lines:
         _draw_glow_text(canvas, (PAD_LEFT, y), ln, f_t2, ACCENT_CYAN, (41, 197, 230, 72))
-        y += f_t2.size + 4
+        y += f_t2.size + 8
 
     d = ImageDraw.Draw(canvas)
-    y += 10
-    d.rectangle((PAD_LEFT, y, PAD_LEFT + 112, y + 5), fill=ACCENT_CYAN)
-    y += 14
+    y += 12
+    d.rectangle((PAD_LEFT, y, PAD_LEFT + 124, y + 6), fill=ACCENT_CYAN)
+    y += 18
     for ln in sub_lines:
         d.text((PAD_LEFT, y), ln, font=f_sub, fill=TEXT_BODY)
-        y += 28
+        y += sub_lh
 
     # Connector rail strictly spanning first to last card centers
-    rail_x = PAD_LEFT + 23
+    rail_x = PAD_LEFT + 27
     first_cy = area_top + measured[0][2] // 2
     last_cy = area_top + stack_h - measured[-1][2] // 2
     if len(measured) > 1:
@@ -621,27 +617,27 @@ def render_saas_framework(
     cy = area_top
     for idx, (clean_lbl, lines, ch) in enumerate(measured, start=1):
         is_featured = idx == 1
-        chip = _make_gradient_chip(chip_sz, radius=11, yellow=is_featured)
+        chip = _make_gradient_chip(chip_sz, radius=12, yellow=is_featured)
         canvas.alpha_composite(chip, (rail_x - chip_sz // 2, cy + (ch - chip_sz) // 2))
 
         d = ImageDraw.Draw(canvas)
         nt = f"{idx:02d}"
-        f_nt = _mono(18, bold=True)
+        f_nt = _mono(19, bold=True)
         nwc, nhc = _text_size(d, nt, f_nt)
         d.text((rail_x - nwc // 2, cy + (ch - nhc) // 2 - 2), nt, font=f_nt, fill=BG_OBSIDIAN if is_featured else TEXT_WHITE)
 
-        _make_card_with_shadow(canvas, (cx1, cy, cx2, cy + ch), radius=16, fill_rgb=SURFACE_CARD, border_rgba=BORDER_GOLD if is_featured else BORDER_CYAN, border_w=2)
+        _make_card_with_shadow(canvas, (cx1, cy, cx2, cy + ch), radius=18, fill_rgb=SURFACE_CARD, border_rgba=BORDER_GOLD if is_featured else BORDER_CYAN, border_w=2)
 
         d = ImageDraw.Draw(canvas)
-        body_x = cx1 + 24
-        block_h = (32 if clean_lbl else 0) + len(lines) * 34
+        body_x = cx1 + 28
+        block_h = (lbl_gap if clean_lbl else 0) + len(lines) * desc_lh
         ty = cy + (ch - block_h) // 2 - 1
         if clean_lbl:
             d.text((body_x, ty), clean_lbl, font=f_lbl, fill=ACCENT_YELLOW if is_featured else TEXT_WHITE)
-            ty += 32
+            ty += lbl_gap
         for ln in lines:
             d.text((body_x, ty), ln, font=f_desc, fill=TEXT_BODY)
-            ty += 34
+            ty += desc_lh
         cy += ch + gap
 
     _draw_footer_bar(canvas, div_y=div_y, cta_text=post.get("cta", ""), handle=handle)
@@ -649,7 +645,7 @@ def render_saas_framework(
 
 
 # ==============================================================================
-# ARCHETYPE 3: AUTO-HEIGHT SNUG MODEL COMPARISON (Zero Dead Space!)
+# ARCHETYPE 3: NATURAL MODEL COMPARISON (Balanced Rows, Bold Mobile Readability)
 # ==============================================================================
 def render_model_comparison(
     post: dict,
@@ -659,7 +655,7 @@ def render_model_comparison(
     handle: str = "@aiwithaftab",
 ) -> pathlib.Path:
     dm = _scratch_draw()
-    left_max_w = 656
+    left_max_w = 626
     t1 = to_ascii_clean(post.get("title", "")).upper()
     t2 = to_ascii_clean(post.get("highlight", "")).upper()
     sub = to_ascii_clean(post.get("subtitle", ""))
@@ -670,29 +666,30 @@ def render_model_comparison(
     h2 = to_ascii_clean(headers_raw[1]).upper()[:20] if len(headers_raw) >= 2 else "BEST FOR"
     h3 = to_ascii_clean(headers_raw[2]).upper()[:20] if len(headers_raw) >= 3 else "WATCHOUT"
 
-    f_t1 = _fit(dm, t1, _archivo, 56, 34, left_max_w)
-    f_t2 = _fit(dm, t2, _archivo, 46, 30, left_max_w)
-    f_sub = _inter(22, weight="SemiBold")
+    f_t1 = _fit(dm, t1, _archivo, 62, 36, left_max_w)
+    f_t2 = _fit(dm, t2, _archivo, 52, 30, left_max_w)
+    f_sub = _inter(26, weight="SemiBold")
+    sub_lh = 35
     t1_lines = _wrap(dm, t1, f_t1, left_max_w)[:2]
     t2_lines = _wrap(dm, t2, f_t2, left_max_w)[:2]
     sub_lines = _wrap(dm, sub, f_sub, left_max_w)[:2]
 
-    hy = PAD_TOP + 8 + len(t1_lines) * (f_t1.size + 6) + 4 + len(t2_lines) * (f_t2.size + 6) + 14 + 14 + len(sub_lines) * 30
-    portrait_h = 264
-    tbl_y1 = max(hy + 18, portrait_h + 8)
+    hy = PAD_TOP + 10 + len(t1_lines) * (f_t1.size + 8) + 6 + len(t2_lines) * (f_t2.size + 8) + 16 + 18 + len(sub_lines) * sub_lh
+    portrait_h = 344
+    tbl_y1 = max(hy + 28, portrait_h + 16)
     tbl_x1, tbl_x2 = PAD_LEFT, WIDTH - PAD_RIGHT
-    hdr_h = 54
+    hdr_h = 62
 
-    col1_x = tbl_x1 + 22
-    col1_w = 216
-    col2_x = col1_x + col1_w + 18
-    col2_w = 344
-    col3_x = col2_x + col2_w + 18
-    col3_w = tbl_x2 - col3_x - 20
+    col1_x = tbl_x1 + 24
+    col1_w = 224
+    col2_x = col1_x + col1_w + 20
+    col2_w = 338
+    col3_x = col2_x + col2_w + 20
+    col3_w = tbl_x2 - col3_x - 22
 
-    f_c2 = _inter(22, weight="Bold")
-    f_c3 = _inter(21, weight="Medium")
-    lh2, lh3 = 28, 27
+    f_c2 = _inter(26, weight="Bold")
+    f_c3 = _inter(24, weight="Medium")
+    lh2, lh3 = 35, 33
 
     row_specs = []
     for c1, c2, c3 in items:
@@ -700,81 +697,76 @@ def render_model_comparison(
         c1_disp = (raw_c1 or "ITEM").upper()[:18]
         l2 = _wrap(dm, c2, f_c2, col2_w)[:2]
         l3 = _wrap(dm, c3 or "Test on real work", f_c3, col3_w)[:2]
-        rh_needed = max(46, len(l2) * lh2, len(l3) * lh3) + 38
+        rh_needed = max(62, len(l2) * lh2, len(l3) * lh3) + 64
         row_specs.append((c1_disp, l2, l3, rh_needed))
 
     tbl_h = hdr_h + sum(r[3] for r in row_specs)
-    natural_h = tbl_y1 + tbl_h + 18 + FOOTER_H + PAD_BOTTOM
-    canvas_h = max(MIN_HEIGHT, natural_h)
-    extra_per_row = (canvas_h - natural_h) // max(len(row_specs), 1)
-    if extra_per_row > 0:
-        row_specs = [(c1, l2, l3, rh + extra_per_row) for c1, l2, l3, rh in row_specs]
-        tbl_h = hdr_h + sum(r[3] for r in row_specs)
+    canvas_h = tbl_y1 + tbl_h + 32 + FOOTER_H + PAD_BOTTOM
     div_y = canvas_h - PAD_BOTTOM - FOOTER_H
     tbl_y2 = tbl_y1 + tbl_h
 
     canvas = _build_obsidian_canvas(canvas_h)
     ImageDraw.Draw(canvas).rectangle((0, 0, WIDTH, 6), fill=ACCENT_YELLOW)
 
-    # Prominent rotating portrait cutout on right — flush above table!
+    # Prominent rotating portrait cutout on right — balanced above table
     avatar_spec = _pick_avatar_spec(post, slot_num=slot_num)
-    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=12, top_y=8, avatar_spec=avatar_spec)
+    canvas = _composite_header_portrait(canvas, target_h=portrait_h, right_margin=10, top_y=12, avatar_spec=avatar_spec)
 
     d = ImageDraw.Draw(canvas)
-    y = PAD_TOP + 6
+    y = PAD_TOP + 8
     for ln in t1_lines:
         d.text((PAD_LEFT, y), ln, font=f_t1, fill=TEXT_WHITE)
-        y += f_t1.size + 4
-    y += 2
+        y += f_t1.size + 8
+    y += 4
     for ln in t2_lines:
         _draw_glow_text(canvas, (PAD_LEFT, y), ln, f_t2, ACCENT_YELLOW, (249, 223, 80, 62))
-        y += f_t2.size + 4
+        y += f_t2.size + 8
 
     d = ImageDraw.Draw(canvas)
-    y += 10
-    d.rectangle((PAD_LEFT, y, PAD_LEFT + 112, y + 5), fill=ACCENT_YELLOW)
-    y += 14
+    y += 12
+    d.rectangle((PAD_LEFT, y, PAD_LEFT + 124, y + 6), fill=ACCENT_YELLOW)
+    y += 18
     for ln in sub_lines:
         d.text((PAD_LEFT, y), ln, font=f_sub, fill=TEXT_BODY)
-        y += 28
+        y += sub_lh
 
-    _make_card_with_shadow(canvas, (tbl_x1, tbl_y1, tbl_x2, tbl_y2), radius=16, fill_rgb=SURFACE_CARD, border_rgba=BORDER_CYAN, border_w=2)
+    _make_card_with_shadow(canvas, (tbl_x1, tbl_y1, tbl_x2, tbl_y2), radius=18, fill_rgb=SURFACE_CARD, border_rgba=BORDER_CYAN, border_w=2)
 
     hdr_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
     hd = ImageDraw.Draw(hdr_layer)
-    hd.rounded_rectangle((tbl_x1 + 2, tbl_y1 + 2, tbl_x2 - 2, tbl_y1 + hdr_h), radius=14, fill=(*SURFACE_CODE, 255))
-    hd.rectangle((tbl_x1 + 2, tbl_y1 + hdr_h - 14, tbl_x2 - 2, tbl_y1 + hdr_h), fill=(*SURFACE_CODE, 255))
+    hd.rounded_rectangle((tbl_x1 + 2, tbl_y1 + 2, tbl_x2 - 2, tbl_y1 + hdr_h), radius=16, fill=(*SURFACE_CODE, 255))
+    hd.rectangle((tbl_x1 + 2, tbl_y1 + hdr_h - 16, tbl_x2 - 2, tbl_y1 + hdr_h), fill=(*SURFACE_CODE, 255))
     hd.line([(tbl_x1 + 2, tbl_y1 + hdr_h), (tbl_x2 - 2, tbl_y1 + hdr_h)], fill=BORDER_CYAN, width=2)
     canvas.alpha_composite(hdr_layer)
 
     d = ImageDraw.Draw(canvas)
-    f_hdr = _mono(16, bold=True)
-    d.text((col1_x, tbl_y1 + 16), h1, font=f_hdr, fill=ACCENT_YELLOW)
-    d.text((col2_x, tbl_y1 + 16), h2, font=f_hdr, fill=ACCENT_CYAN)
-    d.text((col3_x, tbl_y1 + 16), h3, font=f_hdr, fill=TEXT_WHITE)
+    f_hdr = _mono(17, bold=True)
+    d.text((col1_x, tbl_y1 + 20), h1, font=f_hdr, fill=ACCENT_YELLOW)
+    d.text((col2_x, tbl_y1 + 20), h2, font=f_hdr, fill=ACCENT_CYAN)
+    d.text((col3_x, tbl_y1 + 20), h3, font=f_hdr, fill=TEXT_WHITE)
 
     ry = tbl_y1 + hdr_h
     for idx, (c1_disp, l2, l3, rh) in enumerate(row_specs):
         if idx > 0:
             row_div = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-            ImageDraw.Draw(row_div).line([(tbl_x1 + 18, ry), (tbl_x2 - 18, ry)], fill=DIVIDER_SUBTLE, width=1)
+            ImageDraw.Draw(row_div).line([(tbl_x1 + 20, ry), (tbl_x2 - 20, ry)], fill=DIVIDER_SUBTLE, width=1)
             canvas.alpha_composite(row_div)
 
         d = ImageDraw.Draw(canvas)
-        f_c1 = _fit(d, c1_disp, _archivo, 19, 13, col1_w - 24)
+        f_c1 = _fit(d, c1_disp, _archivo, 21, 14, col1_w - 26)
         c1w, c1h = _text_size(d, c1_disp, f_c1)
-        pill_h = 42
+        pill_h = 46
         py = ry + (rh - pill_h) // 2
 
         pill_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
         pd = ImageDraw.Draw(pill_layer)
         if idx == 0:
-            pd.rounded_rectangle((col1_x, py, col1_x + min(col1_w, c1w + 26), py + pill_h), radius=9, fill=(*ACCENT_YELLOW, 255))
+            pd.rounded_rectangle((col1_x, py, col1_x + min(col1_w, c1w + 28), py + pill_h), radius=10, fill=(*ACCENT_YELLOW, 255))
             txt_c1 = BG_OBSIDIAN
         else:
             pd.rounded_rectangle(
-                (col1_x, py, col1_x + min(col1_w, c1w + 26), py + pill_h),
-                radius=9,
+                (col1_x, py, col1_x + min(col1_w, c1w + 28), py + pill_h),
+                radius=10,
                 fill=(14, 158, 248, 42),
                 outline=(41, 197, 230, 180),
                 width=2,
@@ -782,7 +774,7 @@ def render_model_comparison(
             txt_c1 = TEXT_WHITE
         canvas.alpha_composite(pill_layer)
         d = ImageDraw.Draw(canvas)
-        d.text((col1_x + 13, py + (pill_h - c1h) // 2 - 2), c1_disp, font=f_c1, fill=txt_c1)
+        d.text((col1_x + 14, py + (pill_h - c1h) // 2 - 2), c1_disp, font=f_c1, fill=txt_c1)
 
         y2 = ry + (rh - len(l2) * lh2) // 2 - 1
         for ln in l2:
