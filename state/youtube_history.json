@@ -103,10 +103,47 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-28T21:02:21.904029+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2026-12-28_s01_thumb.jpg",
+      "date": "2026-12-28",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "MODEL GUIDE",
+      "title": "WHICH AI MODEL TO USE",
+      "yt_title": "Which AI Model To Use: Pick Right In 20 Seconds #Shorts",
+      "description": "Har kaam ke liye ek hi AI model mat use karein — sahi model select karein aur time bachayein. Aap sab se zyada konsa model use karte hain? Comment karein!\n\nKey Takeaways:\n• Pick the Right Tool Fast\n• Stop Paying for Overlap\nSource: https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "Model Guide",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/",
+      "duration_sec": 27.92,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "",
+      "source": "fallback_guide_reel",
+      "thumbnail_status": "custom",
+      "video_id": "2Ln1rlbG3as",
+      "url": "https://youtube.com/shorts/2Ln1rlbG3as",
+      "studio_url": "https://studio.youtube.com/video/2Ln1rlbG3as/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2026-12-28T21:32:37.996205+05:00"
     }
   ],
   "news_urls": [
-    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
+    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
+    "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/"
   ],
   "used_voice_files": [
     "reel_01_ai_agents.wav",
