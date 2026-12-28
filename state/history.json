@@ -869,6 +869,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-28T01:43:38.880954+05:00"
+    },
+    {
+      "date": "2026-12-28",
+      "slot": 2,
+      "id": "ai_2026-12-28_02_ai_guardrails",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "tool_card",
+      "style": "dark_gold_executive_hero",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "3 AI GUARDRAILS",
+      "highlight": "STOP SILENT FAILURES",
+      "rel_image": "posts/2026-12-28/slot_02_ai_2026-12-28_02_ai_guardrails.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-28/slot_02_ai_2026-12-28_02_ai_guardrails.jpg",
+      "full_caption": "Most people deploying AI agents in 2026 are building blind. Yeh approach completely risky hai agar aapne proper guardrails set nahi kiye. Aap ya toh overbuilt autonomous agents chalate ho jo silent errors ke sath fail hote hain, ya phir simple workflows use karte ho jo easily hack ho jate hain.\n\nHere is how we fix it with 3 core protocols:\n1. RAG citations to ensure your knowledge base never hallucinates fake data.\n2. Strict JSON output validation so downstream automations never break.\n3. Human-in-the-loop approval gates before any live action is executed.\n\nConsultant reality: Real enterprise automation value comes from reliability, not hype. Agar aap system ko control nahi kar sakte, toh woh asset nahi liability ban jata hai.\n\nA) Building complex autonomous agents with high risk\nB) Building restricted workflows with strict guardrails\n\nWhich approach do you trust more for client projects? Let me know below.\n\n#AIGovernance #BusinessAI #AIwithAftab #AIBuilder",
+      "results": {
+        "facebook": "558140044038859_122203849214694385",
+        "instagram": "18428755936156151"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-28T11:02:27.101960+05:00"
     }
   ],
   "bank_cursor": 8,
