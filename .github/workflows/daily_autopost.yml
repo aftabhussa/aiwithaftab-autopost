@@ -1,8 +1,8 @@
-name: Daily AI Autopost (4 Growth Posts/Day - Free)
+name: Daily AI Autopost (4 Image & Motion Posts/Day - Free)
 
 on:
   # 4 peak-engagement slots/day: 11:23 AM, 2:23 PM, 6:23 PM, 9:23 PM Asia/Karachi (UTC+5)
-  # Stops hourly spam cannibalizing reach while prioritizing 15-30s cloned-voice Reels + approved photo fades
+  # 2 static approved-photo image designs + 2 sleek 6s silent looping 4:5 motion posts (NO Reels / NO voice clone)
   schedule:
     - cron: "23 6,9,13,16 * * *"
   # Allows one-click manual test runs from the GitHub Actions tab
@@ -40,7 +40,7 @@ jobs:
           python-version: "3.12"
           cache: "pip"
 
-      - name: Install FFmpeg (for animated Urdu voiceover Reels)
+      - name: Install FFmpeg (for silent looping motion posts)
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Install lightweight free dependencies
@@ -54,7 +54,6 @@ jobs:
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
           POSTS_PER_DAY: "4"
-          REQUIRE_CLONED_VOICE: "true"
         run: python scripts/run_autopost.py --dry-run --count 4
 
       - name: Commit dry-run gallery to GitHub Pages
@@ -76,7 +75,6 @@ jobs:
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
           POSTS_PER_DAY: "4"
-          REQUIRE_CLONED_VOICE: "true"
         run: python scripts/run_autopost.py --prepare-slot
 
       - name: Step 2 — Push JPEG to GitHub Pages (free HTTPS hosting for Meta API)
@@ -103,7 +101,6 @@ jobs:
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
           POSTS_PER_DAY: "4"
-          REQUIRE_CLONED_VOICE: "true"
         run: python scripts/run_autopost.py --publish-pending
 
       - name: Step 4 — Commit updated history & public gallery

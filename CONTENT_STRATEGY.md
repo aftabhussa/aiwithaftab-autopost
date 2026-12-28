@@ -24,23 +24,23 @@ All remaining **6 image slots/day** stay full-width, big-font, tight-spacing car
 
 ---
 
-## 2. Daily 4-Post Growth Architecture (`11:23 AM – 9:23 PM PKT`) *(Updated 2026-12-28 After Meta Insights Audit)*
+## 2. Daily 4-Post Architecture: Image Designs + Motion Posts (`11:23 AM – 9:23 PM PKT`) *(Updated 2026-12-28)*
 
-Cutting from `15/day` (hourly spam that dropped static post reach to `0–3` views) → **`4` high-impact posts/day** spaced `3–4 hours` apart at peak Pakistan windows:
+Reels & voice cloning have been **removed** from daily FB/IG posting — replaced by **2 sleek `6.0s` silent looping `1080×1350` motion posts + 2 crisp static image designs** using Aftab's 4 approved real faded photos:
 
 | Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
 | --- | --- | --- | --- |
-| **01** (`11:23`) | **`15–30s` Cloned-Voice Urdu Reel #1** *(if queue empty → `electric_blue_hud_photo`)* | **AI Income & 2027** | **Discovery / Reach (`+485%` length)** |
-| **02** (`14:23`) | `dark_gold_executive_hero` *(approved navy kurta & watch fade)* | **AI Guardrails** | **Authority & Follows** |
-| **03** (`18:23`) | `isometric_emerald_photo` *(approved mustard shirt + laptop fade)* | **AI Income & 2027** | **Saves & DMs** |
-| **04** (`21:23`) | **`15–30s` Cloned-Voice Urdu Reel #2** *(if queue empty → `royal_blue_tech_photo`)* | **AI Guardrails** | **Shares & Reach** |
+| **01** (`11:23`) | **`motion_electric_blue_hud`** *(`6s` silent looping MP4 + polo fade)* | **AI Guardrails** | **Saves & Autoplay Reach** |
+| **02** (`14:23`) | `dark_gold_executive_hero` *(Static image + navy kurta & watch fade)* | **AI Income & 2027** | **Authority & Follows** |
+| **03** (`18:23`) | **`motion_isometric_emerald`** *(`6s` silent looping MP4 + mustard laptop fade)* | **AI Income & 2027** | **Saves & DMs** |
+| **04** (`21:23`) | `royal_blue_tech_photo` *(Static image + black kurta hands folded fade)* | **AI Guardrails** | **Shares & Reach** |
 
-### Growth Rules Enforced in Code (`REQUIRE_CLONED_VOICE=true`)
-- **Strict Cloned-Voice Gate:** Reels ONLY publish when unused OmniVoice cloned WAVs exist in `assets/voice_queue/`. If the queue is empty, the slot gracefully posts your approved faded-photo card instead of a synthetic/stock voice!
-- **Rotating Hashtag Pools:** `4–5` unique niche tags per post (no repeated 8-tag blocks across posts).
-- **Zero Outbound URLs in Captions:** External news URLs are automatically stripped from FB/IG captions and posted as the **first Facebook comment**.
+### Growth Rules Enforced in Code
+- **Zero Voice Clone / Zero Reels:** Motion posts are crisp silent `4:5` looping MP4s (`Pillow` + `numpy` + `FFmpeg` — `$0/month`, instant autoplay in FB & IG feeds!).
+- **Rotating Hashtag Pools:** `4` unique niche tags per post (no repeated blocks across posts).
+- **Zero Outbound URLs in Captions:** Source links move to the **first Facebook comment**.
 - **Exact Handle Lock:** `@ai_with_aftab` is automatically sanitized to **`@aiwithaftab`** everywhere.
-- **Short High-Retention Reels:** `4` crisp scenes, **`18–28s` spoken** (`48–68` simple Urdu words), matching Meta's `+485%` winning `15–30s` length.
+- **Duplicate-Title Guard:** Passes the last 16 headlines to AI generators and skips near-duplicate content-bank headlines.
 
 ---
 
