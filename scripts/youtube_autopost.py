@@ -326,12 +326,27 @@ def _prepare_short(
         )
 
     # Check script override (CLI -> voice sidecar -> avatar sidecar -> live AI RSS/topic)
+    used_titles = {
+        " ".join(str(r.get("title", "")).upper().split())
+        for r in history.get("uploaded", [])
+        if r.get("title")
+    }
     script: Optional[dict] = None
     if explicit_script is not None:
         script = json.loads(explicit_script.read_text(encoding="utf-8"))
         script.setdefault("source", f"script_file:{explicit_script.name}")
     if script is None:
-        script = _load_sidecar_script(voice_file) or _load_sidecar_script(avatar_file)
+        cand_script = _load_sidecar_script(voice_file) or _load_sidecar_script(avatar_file)
+        if cand_script is not None:
+            cand_title = " ".join(str(cand_script.get("title", "")).upper().split())
+            if allow_queue and cand_title and cand_title in used_titles:
+                print(f"[youtube_queue] Skipping queued script '{cand_title}' (already uploaded); generating fresh topic/news.")
+                if voice_file is not None and _load_sidecar_script(voice_file) is not None:
+                    voice_file = None
+                if avatar_file is not None and _load_sidecar_script(avatar_file) is not None:
+                    avatar_file = None
+            else:
+                script = cand_script
     if script is None:
         article = None
         if style == "youtube_urdu_news":
