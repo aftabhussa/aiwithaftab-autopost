@@ -139,6 +139,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-28T21:32:37.996205+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2026-12-29_s01_thumb.jpg",
+      "date": "2026-12-29",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "AI INCOME 2027",
+      "title": "ENTER AI IN 2027",
+      "yt_title": "Enter AI In 2027: 3 Month Honest Roadmap #Shorts",
+      "description": "2027 mein AI seekh kar realistic earning path banana chahte hain? Koi fake guarantee nahi — sirf 3 practical months: basics, 3 working demos, aur 1 niche. Aap Month 1 par hain ya demos bana rahe hain? Comment karein!\n\nKey Takeaways:\n• Month by Month Focus\n• Skills Beat Shortcuts\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "AI Income 2027",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 21.67,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_03_ai_income_2027.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "X2JyRuj59oM",
+      "url": "https://youtube.com/shorts/X2JyRuj59oM",
+      "studio_url": "https://studio.youtube.com/video/X2JyRuj59oM/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2026-12-29T01:17:55.242800+05:00"
     }
   ],
   "news_urls": [
@@ -147,7 +183,8 @@
   ],
   "used_voice_files": [
     "reel_01_ai_agents.wav",
-    "reel_02_ai_agents.wav"
+    "reel_02_ai_agents.wav",
+    "reel_03_ai_income_2027.wav"
   ],
   "used_avatar_files": []
 }
