@@ -42,7 +42,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ai_generator import generate_urdu_reel_script  # noqa: E402
 from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from reel_builder import render_urdu_reel_mp4  # noqa: E402
-from youtube_publisher import upload_youtube_short, verify_youtube_auth  # noqa: E402
+from thumbnail_builder import render_thumbnail  # noqa: E402
+from youtube_publisher import set_youtube_thumbnail, upload_youtube_short, verify_youtube_auth  # noqa: E402
 
 STATE_DIR = ROOT / "state"
 HISTORY_FILE = STATE_DIR / "youtube_history.json"
@@ -230,10 +231,12 @@ def _build_dashboard_html(items: List[dict], handle: str) -> None:
         avatar_mode = html.escape(item.get("avatar_mode", "animated_cutout"))
         url = html.escape(item.get("url", ""))
         rel_video = html.escape(item.get("rel_video", ""))
+        rel_thumb = html.escape(item.get("rel_thumb", ""))
         desc = html.escape(item.get("description", ""))
 
+        poster = f' poster="{rel_thumb}"' if rel_thumb else ""
         media_html = (
-            f'<video controls preload="metadata" src="{rel_video}"></video>'
+            f'<video controls preload="metadata"{poster} src="{rel_video}"></video>'
             if rel_video
             else (f'<a class="btn" href="{url}" target="_blank" rel="noopener">Open on YouTube ↗</a>' if url else "")
         )
@@ -353,7 +356,19 @@ def _prepare_short(
     )
     yt_title, yt_desc, yt_tags = _build_youtube_metadata(script, handle)
 
+    # Bold tech thumbnail (Aftab reference portrait + glowing headline) next to the MP4
+    thumb_path = output_mp4.with_name(output_mp4.stem + "_thumb.jpg")
+    thumb_text = ""
+    try:
+        render_thumbnail(script, thumb_path, orientation="vertical")
+        thumb_text = thumb_path.name
+    except Exception as exc:
+        print(f"[thumbnail] Render failed ({exc}); YouTube will auto-pick a frame.")
+        thumb_path = None  # type: ignore[assignment]
+
     return {
+        "thumbnail_path": str(thumb_path) if thumb_path else "",
+        "thumbnail_file": thumb_text,
         "date": date_str,
         "slot": slot_num,
         "style": style,
@@ -398,6 +413,10 @@ def cmd_dry_run(args: argparse.Namespace) -> None:
     meta["status"] = "DRY-RUN"
     meta["privacy"] = privacy
     meta["rel_video"] = f"{date_str}/{out_mp4.name}"
+    meta.pop("thumbnail_path", None)
+    if meta.get("thumbnail_file"):
+        meta["rel_thumb"] = f"{date_str}/{meta['thumbnail_file']}"
+        print(f"[youtube_dry_run] Thumbnail: {out_dir / meta['thumbnail_file']}")
 
     manifest = out_dir / f"yt_short_slot_{args.slot:02d}.json"
     manifest.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -444,6 +463,18 @@ def cmd_publish_next(args: argparse.Namespace) -> None:
         )
         print(f"[youtube_autopost] LIVE ({upload_res['privacy'].upper()}) -> {upload_res['url']}")
 
+        thumb_status = "none"
+        if meta.get("thumbnail_path"):
+            try:
+                set_youtube_thumbnail(upload_res["video_id"], pathlib.Path(meta["thumbnail_path"]))
+                thumb_status = "custom"
+                print("[youtube_autopost] Custom thumbnail applied.")
+            except Exception as exc:
+                thumb_status = f"failed: {str(exc)[:160]}"
+                print(f"[youtube_autopost] Thumbnail not applied: {exc}")
+        meta.pop("thumbnail_path", None)
+        meta["thumbnail_status"] = thumb_status
+
         record = {
             **meta,
             "video_id": upload_res["video_id"],
@@ -468,6 +499,31 @@ def cmd_publish_next(args: argparse.Namespace) -> None:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
+def cmd_set_thumbnail(args: argparse.Namespace) -> None:
+    """Backfill: render a thumbnail from history (or overrides) and apply it to VIDEO_ID."""
+    video_id = args.set_thumbnail.strip()
+    history = _load_history()
+    rec = next((r for r in reversed(history.get("uploaded", [])) if r.get("video_id") == video_id), {})
+    script = {
+        "title": rec.get("title", "AI Guide"),
+        "topic": rec.get("topic", "AI GUIDE"),
+        "is_news": rec.get("style") == "youtube_urdu_news",
+        "scenes": [{}],
+    }
+    if args.script_file:
+        script = json.loads(pathlib.Path(args.script_file).read_text(encoding="utf-8"))
+    out = YT_DOCS_DIR / "thumbs" / f"{video_id}.jpg"
+    render_thumbnail(
+        script, out, orientation="vertical",
+        headline=args.thumb_text or None, highlight=args.thumb_highlight or None,
+    )
+    res = set_youtube_thumbnail(video_id, out)
+    print(f"[youtube_thumbnail] Applied to {video_id}: {res.get('thumbnail_url', '')}")
+    if rec:
+        rec["thumbnail_status"] = "custom"
+        _save_history(history)
+
+
 def main() -> None:
     _load_dotenv()
     parser = argparse.ArgumentParser(description="Daily YouTube Shorts Autopost for AI With Aftab")
@@ -480,9 +536,14 @@ def main() -> None:
     parser.add_argument("--voice-file", type=str, default="", help="Optional WAV/MP3 voiceover file for --dry-run")
     parser.add_argument("--script-file", type=str, default="", help="Optional JSON script sidecar for --dry-run")
     parser.add_argument("--avatar-video", type=str, default="", help="Optional lip-synced avatar MP4 for --dry-run")
+    parser.add_argument("--set-thumbnail", type=str, default="", help="VIDEO_ID: render + apply a thumbnail to an already uploaded video")
+    parser.add_argument("--thumb-text", type=str, default="", help="Optional headline override for --set-thumbnail")
+    parser.add_argument("--thumb-highlight", type=str, default="", help="Optional highlight word for --set-thumbnail")
     args = parser.parse_args()
 
-    if args.verify_auth:
+    if args.set_thumbnail:
+        cmd_set_thumbnail(args)
+    elif args.verify_auth:
         info = verify_youtube_auth()
         print(json.dumps(info, indent=2))
     elif args.dry_run:

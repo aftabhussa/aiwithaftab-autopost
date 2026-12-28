@@ -10,11 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run = render preview Short artifact only, live = upload 1 Short to YouTube (Unlisted by default)"
+        description: "auto = external cron trigger (next slot, guardrails on), dry-run = render preview only, live = force-upload 1 Short now"
         required: true
         default: "dry-run"
         type: choice
         options:
+          - auto
           - dry-run
           - live
       slot:
@@ -74,7 +75,7 @@ jobs:
           retention-days: 7
 
       - name: Render & upload next YouTube Short
-        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' }}
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'live' || inputs.mode == 'auto' }}
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -87,14 +88,14 @@ jobs:
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.mode }}" = "live" ]; then
             python scripts/youtube_autopost.py --publish-next --slot "${{ inputs.slot || '1' }}" --force
           else
             python scripts/youtube_autopost.py --publish-next
           fi
 
       - name: Commit updated YouTube history & dashboard (no MP4 binaries in git)
-        if: ${{ always() && (github.event_name == 'schedule' || inputs.mode == 'live') }}
+        if: ${{ always() && (github.event_name == 'schedule' || inputs.mode == 'live' || inputs.mode == 'auto') }}
         run: |
           git config user.name "aiwithaftab-bot"
           git config user.email "actions@users.noreply.github.com"

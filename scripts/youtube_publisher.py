@@ -113,6 +113,45 @@ def _sanitize_tags(tags: Optional[List[str]]) -> List[str]:
     return out
 
 
+def set_youtube_thumbnail(video_id: str, image_path: pathlib.Path) -> Dict[str, str]:
+    """Attach a custom thumbnail (JPEG/PNG < 2 MB) via thumbnails.set.
+
+    Requires the channel to be phone-verified for custom thumbnails
+    (https://www.youtube.com/verify). Raises RuntimeError with guidance otherwise.
+    """
+    if not image_path.exists():
+        raise FileNotFoundError(f"Thumbnail not found: {image_path}")
+    if image_path.stat().st_size > 2 * 1024 * 1024:
+        raise ValueError(f"Thumbnail exceeds 2 MB YouTube limit: {image_path}")
+    mime = "image/png" if image_path.suffix.lower() == ".png" else "image/jpeg"
+    yt = _get_youtube_service()
+    last_exc: Optional[Exception] = None
+    for attempt in range(4):
+        try:
+            resp = yt.thumbnails().set(
+                videoId=video_id,
+                media_body=MediaFileUpload(str(image_path), mimetype=mime, resumable=False),
+            ).execute()
+            items = resp.get("items", [{}])
+            best = items[0].get("maxres") or items[0].get("high") or items[0].get("default") or {}
+            return {"video_id": video_id, "thumbnail_url": str(best.get("url", ""))}
+        except HttpError as exc:
+            last_exc = exc
+            status = exc.resp.status
+            body = exc.content.decode("utf-8", errors="replace") if hasattr(exc, "content") else str(exc)
+            if status == 403:
+                raise RuntimeError(
+                    "YouTube refused the custom thumbnail (403). Verify your channel once at "
+                    "https://www.youtube.com/verify to unlock custom thumbnails. Details: " + body[:300]
+                ) from exc
+            if status in RETRIABLE_STATUS_CODES or status == 404:
+                # 404 can happen for a few seconds right after upload while the video registers
+                time.sleep(5 * (attempt + 1))
+                continue
+            raise
+    raise RuntimeError(f"thumbnails.set failed after retries: {last_exc}")
+
+
 def upload_youtube_short(
     video_path: pathlib.Path,
     title: str,
