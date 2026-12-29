@@ -1,12 +1,35 @@
 {
-  "posted": [],
+  "posted": [
+    {
+      "date": "2026-12-29",
+      "slot": 1,
+      "id": "cloned_ai_income_2027_03",
+      "pillar": "AI_CAREER_INCOME",
+      "title": "ENTER AI IN 2027",
+      "voice_file": "reel_03_ai_income_2027.wav",
+      "audio_hash": "b27c8bf7797b02dee2b5856a5c386d3fd0c1bf9dd78d3f20be4e31405d6baabd",
+      "duration_sec": 21.67,
+      "rel_video": "posts/2026-12-29/vq_reel_01_reel_03_ai_income_2027.mp4",
+      "video_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-29/vq_reel_01_reel_03_ai_income_2027.mp4",
+      "results": {
+        "facebook": "1407641551322343",
+        "instagram": "18431780641159558"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-29T21:50:15.164204+05:00"
+    }
+  ],
   "used_voice_files": [
-    "reel_05_which_ai_model.wav"
+    "reel_05_which_ai_model.wav",
+    "reel_03_ai_income_2027.wav"
   ],
   "used_audio_hashes": [
-    "5be69ff4712c14bd51c38e872e47d32c70961a21278b39a1e1c2f0d64b891d53"
+    "5be69ff4712c14bd51c38e872e47d32c70961a21278b39a1e1c2f0d64b891d53",
+    "b27c8bf7797b02dee2b5856a5c386d3fd0c1bf9dd78d3f20be4e31405d6baabd"
   ],
   "used_titles": [
-    "WHICH AI MODEL TO USE"
+    "WHICH AI MODEL TO USE",
+    "ENTER AI IN 2027"
   ]
 }
