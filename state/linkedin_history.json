@@ -220,10 +220,28 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-29T14:30:58.076917+05:00"
+    },
+    {
+      "date": "2026-12-30",
+      "slot": 1,
+      "id": "li_ai_2026-12-30_01_ai_guardra",
+      "pillar": "AI_GUARDRAILS",
+      "card_style": "saas_framework",
+      "title": "ROBOTS NEED LIMITS",
+      "highlight": "3 RULES FOR SAFETY",
+      "rel_image": "2026-12-30/li_slot_01_li_ai_2026-12-30_01_ai_guardra.jpg",
+      "full_text": "Tech giants are betting big on autonomous machines that think and act on their own. XPeng just shared that humanoid robotics could soon outprofit their car business. But as automation enters the physical and digital world, a single system glitch can cost thousands. Here is how founders can protect their business operations with 3 simple safety rules:\n\n1. Block bad data before it reaches your core AI workflow.\n2. Set hard daily dollar limits to stop unexpected API bills.\n3. Keep a person in the loop for high-risk final decisions.\n\nKeep your systems secure before scaling up.\n\nWant to audit your AI safety setup? Send me a direct message with the word GUARDRAIL.\n\nSource (TechCrunch AI): https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/\n\n#AIGuardrails #AISafety #AIAgents #AIAutomation",
+      "post_urn": "urn:li:share:7543788669636067329",
+      "image_urn": "urn:li:image:D4D10AQFCwylm33FsOg",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-30T02:22:52.213773+05:00"
     }
   ],
   "bank_cursor": 25,
   "news_urls": [
-    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/"
+    "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
+    "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/"
   ]
 }
