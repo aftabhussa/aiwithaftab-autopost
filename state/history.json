@@ -1023,9 +1023,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-29T20:10:48.884497+05:00"
+    },
+    {
+      "date": "2026-12-30",
+      "slot": 1,
+      "id": "guard_07",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "motion",
+      "style": "motion_electric_blue_hud",
+      "fb_mode": "video",
+      "news_url": "",
+      "title": "AUTONOMY NEEDS",
+      "highlight": "CLEAR GUARDRAILS",
+      "rel_image": "posts/2026-12-30/slot_01_guard_07.mp4",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-30/slot_01_guard_07.mp4",
+      "full_caption": "How professional teams actually roll out AI agents:\n\nWeek 1: Draft-only (shadow mode) — humans inspect outputs\nWeek 2: Auto-run low-risk internal tags & summaries\nWeek 3+: Keep approval gates permanently on money, legal, and bulk outreach\n\nEarn autonomy through logs, not assumptions.\n\n#AIGuardrails #AIAgents #AIwithAftab #TechPakistan",
+      "results": {
+        "facebook": "1506061945054040",
+        "instagram": "18126170482947991"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-30T03:17:16.459656+05:00"
     }
   ],
-  "bank_cursor": 11,
+  "bank_cursor": 13,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
