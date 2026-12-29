@@ -203,6 +203,23 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-29T09:31:06.716076+05:00"
+    },
+    {
+      "date": "2026-12-29",
+      "slot": 3,
+      "id": "li_ai_2026-12-29_03_personal_b",
+      "pillar": "PERSONAL_BRAND",
+      "card_style": "portrait_brief",
+      "title": "BUILD IN PUBLIC",
+      "highlight": "3 RULES FOR THE AI ERA",
+      "rel_image": "2026-12-29/li_slot_03_li_ai_2026-12-29_03_personal_b.jpg",
+      "full_text": "Building in public used to mean writing long blog posts about your startup journey.\n\nNow, attention flows to leaders who share the actual mechanics of how they build.\n\nFounders who hide their learning process quickly get left behind by those who document it.\n\nHere are 3 rules to build your personal brand the right way:\n1. Share real messy failures instead of fake success stories.\n2. Share exact prompts and workflows rather than high-level theories.\n3. Build trust by being a helpful human first and a founder second.\n\nReal trust always beats polished marketing.\n\nWhat is one lesson you learned this week that you can share publicly?\n\n#PersonalBrand #BuildingInPublic #AILeadership #Entrepreneurship",
+      "post_urn": "urn:li:share:7543609510599393281",
+      "image_urn": "urn:li:image:D4D10AQGxnTj-modWLA",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-29T14:30:58.076917+05:00"
     }
   ],
   "bank_cursor": 25,
