@@ -979,9 +979,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-29T14:02:34.042218+05:00"
+    },
+    {
+      "date": "2026-12-29",
+      "slot": 3,
+      "id": "guard_06",
+      "pillar": "AI_GUARDRAILS",
+      "layout": "motion",
+      "style": "motion_isometric_emerald",
+      "fb_mode": "video",
+      "news_url": "",
+      "title": "4 RAG CHECKS",
+      "highlight": "TO CUT HALLUCINATIONS",
+      "rel_image": "posts/2026-12-29/slot_03_guard_06.mp4",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-29/slot_03_guard_06.mp4",
+      "full_caption": "An AI support bot that guesses pricing or refund policy destroys trust fast.\n\nKeep RAG grounded with 4 checks:\n1. Cite the exact doc/page for every claim\n2. Reject weak retrieval matches\n3. Teach an explicit 'Not in my docs' fallback\n4. Review real queries every week\n\nHonest fallbacks always beat confident hallucinations.\n\n#AISafety #ProductionAI #AIwithAftab #Automation",
+      "results": {
+        "facebook": "1508811674648476",
+        "instagram": "18141736501663718"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-29T18:03:35.853439+05:00"
     }
   ],
-  "bank_cursor": 10,
+  "bank_cursor": 11,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
