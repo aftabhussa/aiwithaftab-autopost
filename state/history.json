@@ -957,9 +957,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-29T11:02:56.268738+05:00"
+    },
+    {
+      "date": "2026-12-29",
+      "slot": 2,
+      "id": "income_03",
+      "pillar": "AI_CAREER_INCOME",
+      "layout": "myth_fact",
+      "style": "dark_gold_executive_hero",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "AI INCOME MYTHS",
+      "highlight": "VS REAL POTENTIAL",
+      "rel_image": "posts/2026-12-29/slot_02_income_03.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-29/slot_02_income_03.jpg",
+      "full_caption": "Let's be honest: AI does NOT guarantee 100% income by itself.\n\nWhat actually builds earning potential:\n• Understanding one real business bottleneck\n• Using AI to solve it faster and cleaner\n• Adding guardrails so it works reliably\n• Showing up consistently with clear demos\n\nAI multiplies effort — it doesn't replace it. Agree or disagree?\n\n#AISkills #Career2027 #AIwithAftab #PakistanTech",
+      "results": {
+        "facebook": "558140044038859_122203982546694385",
+        "instagram": "18004736963826474"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-29T14:02:34.042218+05:00"
     }
   ],
-  "bank_cursor": 8,
+  "bank_cursor": 10,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
