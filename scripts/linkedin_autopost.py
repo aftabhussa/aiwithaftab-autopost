@@ -45,35 +45,54 @@ HISTORY_FILE = STATE_DIR / "linkedin_history.json"
 LINKEDIN_DOCS_DIR = ROOT / "docs" / "linkedin"
 INDEX_HTML = LINKEDIN_DOCS_DIR / "index.html"
 
-# Prime executive daily schedule: EVERY DAY = EXACTLY 2 IMAGE POSTS + 1 TEXT POST
-# Majority topic: AI_GUARDRAILS (7 of 12 slots = ~58%), while keeping ALL 5 saved topics rotating!
-# Tuple: (pillar, live_card_style, allow_rss_news)
+# Daily Content Engine Schedule — EXACTLY 2 IMAGE POSTS + 1 TEXT POST EVERY DAY
+# Zero overlapping topics on the same day; 1 calm soft CTA per day (Slot 2);
+# 1 calm weekly "How I Can Help / Availability" post every Thursday (Slot 3).
+#
+#   Slot 01 (09:30 AM PKT) — Image #1: ENG_GUARDRAILS (CTOs, founders, technical buyers)
+#   Slot 02 (02:30 PM PKT) — Image #2: LOCAL_BIZ_ROI  (HVAC/roofing/plumbing/dental/med spas/B2B ops — soft CTA)
+#   Slot 03 (07:30 PM PKT) — Text-Only: DEEP_STACK    (Thursday ONLY: WEEKLY_OFFER availability post)
+SLOT1_ENG_TOPICS: List[Tuple[str, str]] = [
+    ("Indirect Prompt Injection in PDFs, emails, and scraped pages + middleware defense", "saas_framework"),
+    ("Deterministic Code vs AI: the 70% code / 20% agent / 10% human approval split", "model_comparison"),
+    ("Pydantic Schema Validation and typed tool-call guardrails before execution", "saas_framework"),
+    ("Middleware Hooks: input stripping, output checks, retry limits, and fallbacks", "saas_framework"),
+    ("LangSmith Evals and Tracing: catching silent regressions before shipping changes", "model_comparison"),
+    ("Direct Prompt Injection defense beyond useless keyword blocklists", "saas_framework"),
+]
+
+SLOT2_LOCAL_BIZ_TOPICS: List[Tuple[str, str]] = [
+    ("HVAC — Speed-to-Lead under 60 seconds for after-hours AC/heat quote requests", "portrait_brief"),
+    ("Dental clinics — Preventing double-bookings and manual patient intake copy-paste", "portrait_brief"),
+    ("Plumbing — Emergency escalation routing straight to on-call tech while filtering spam", "portrait_brief"),
+    ("Roofing — Stopping fake or guessed pricing quotes with human-in-the-loop approvals", "portrait_brief"),
+    ("Med spas — Missed calls converted into structured intake and front-desk review", "portrait_brief"),
+    ("B2B operations — Turning messy PDF/email document intake into clean CRM checklists", "portrait_brief"),
+]
+
+SLOT3_DEEP_STACK_TOPICS: List[str] = [
+    "LangChain create_agent vs LangGraph stateful graphs vs Deep Agents (AGENTS.md / SKILL.md)",
+    "Production Loop: LangSmith Traces -> Datasets -> Repeated Experiments -> Code vs LLM-as-a-Judge",
+    "Tool Safety: MCP read/write separation, least-privilege RBAC, and cost/loop circuit breakers",
+    "Architecture Myth-Busting: why you do not need 5 autonomous agents when a router works",
+    "Architecture Myth-Busting: never use an LLM for math, dates, or strict billing rules",
+    "Architecture Myth-Busting: why keyword blocks fail against indirect prompt injection",
+]
+
 DAY_SCHEDULES: List[List[Tuple[str, str, bool]]] = [
-    # Day 0: 2x AI_GUARDRAILS + CONSULTING_POSITIONING
     [
-        ("AI_GUARDRAILS", "saas_framework", True),           # Slot 1 (09:30 AM PKT) — IMAGE #1
-        ("AI_GUARDRAILS", "text_only", False),               # Slot 2 (02:30 PM PKT) — TEXT POST
-        ("CONSULTING_POSITIONING", "portrait_brief", False), # Slot 3 (07:30 PM PKT) — IMAGE #2
+        ("ENG_GUARDRAILS", "saas_framework", True),
+        ("LOCAL_BIZ_ROI", "portrait_brief", False),
+        ("DEEP_STACK", "text_only", False),
     ],
-    # Day 1: 2x AI_GUARDRAILS + MODEL_GUIDANCE
     [
-        ("MODEL_GUIDANCE", "model_comparison", True),        # Slot 1 (09:30 AM PKT) — IMAGE #1 (3-col table)
-        ("AI_GUARDRAILS", "text_only", False),               # Slot 2 (02:30 PM PKT) — TEXT POST
-        ("AI_GUARDRAILS", "portrait_brief", False),          # Slot 3 (07:30 PM PKT) — IMAGE #2
-    ],
-    # Day 2: 2x AI_GUARDRAILS + BUILD_FOR_BUSINESS
-    [
-        ("BUILD_FOR_BUSINESS", "saas_framework", False),     # Slot 1 (09:30 AM PKT) — IMAGE #1
-        ("AI_GUARDRAILS", "text_only", True),                # Slot 2 (02:30 PM PKT) — TEXT POST
-        ("AI_GUARDRAILS", "portrait_brief", False),          # Slot 3 (07:30 PM PKT) — IMAGE #2
-    ],
-    # Day 3: 1x AI_GUARDRAILS (comparison table) + AUTOMATION_GUIDE + PERSONAL_BRAND
-    [
-        ("AI_GUARDRAILS", "model_comparison", False),        # Slot 1 (09:30 AM PKT) — IMAGE #1 (3-col table)
-        ("AUTOMATION_GUIDE", "text_only", False),            # Slot 2 (02:30 PM PKT) — TEXT POST
-        ("PERSONAL_BRAND", "portrait_brief", False),         # Slot 3 (07:30 PM PKT) — IMAGE #2
+        ("ENG_GUARDRAILS", "model_comparison", False),
+        ("LOCAL_BIZ_ROI", "portrait_brief", False),
+        ("DEEP_STACK", "text_only", False),
     ],
 ]
+
+WEEKLY_OFFER_WEEKDAY = 3  # Thursday (Monday=0 ... Sunday=6) — 1 calm availability post/week
 
 MIN_SPACING_MINUTES = 120
 
@@ -136,33 +155,66 @@ def _minutes_since_last_post(history: dict, now: dt.datetime) -> float:
         return 9999.0
 
 
-def _pick_slot_spec(date_str: str, slot_index: int) -> Tuple[str, str, bool]:
+def _pick_slot_spec(date_str: str, slot_index: int) -> Tuple[str, str, bool, str]:
     try:
-        day_ord = dt.date.fromisoformat(date_str).toordinal()
+        d_obj = dt.date.fromisoformat(date_str)
+        day_ord = d_obj.toordinal()
+        weekday = d_obj.weekday()
     except ValueError:
         day_ord = 0
-    schedule = DAY_SCHEDULES[day_ord % len(DAY_SCHEDULES)]
-    return schedule[slot_index % len(schedule)]
+        weekday = 0
+
+    slot = slot_index % 3
+    if slot == 0:
+        topic, style = SLOT1_ENG_TOPICS[day_ord % len(SLOT1_ENG_TOPICS)]
+        return ("ENG_GUARDRAILS", style, day_ord % 3 == 0, topic)
+    if slot == 1:
+        topic, style = SLOT2_LOCAL_BIZ_TOPICS[day_ord % len(SLOT2_LOCAL_BIZ_TOPICS)]
+        return ("LOCAL_BIZ_ROI", style, False, topic)
+    if weekday == WEEKLY_OFFER_WEEKDAY:
+        return (
+            "WEEKLY_OFFER",
+            "text_only",
+            False,
+            "Weekly calm summary: AI guardrails audits, local service speed-to-lead/intake workflows, and custom LangGraph/MCP builds",
+        )
+    topic = SLOT3_DEEP_STACK_TOPICS[day_ord % len(SLOT3_DEEP_STACK_TOPICS)]
+    return ("DEEP_STACK", "text_only", False, topic)
+
+
+def _recent_topics(history: dict, limit: int = 6) -> List[str]:
+    items = history.get("posted", [])[-limit:]
+    out: List[str] = []
+    for it in items:
+        t = f"{it.get('title', '')} - {it.get('highlight', '')}".strip(" -")
+        if t:
+            out.append(t)
+    return out
 
 
 def _pick_post_from_bank(history: dict, pillar: str, preferred_style: str) -> dict:
     bank = get_pillar_balanced_bank()
     cursor = int(history.get("bank_cursor", 0))
-    # For model_comparison cards, prefer bank entries with true 3-column comparison rows
+    # Prefer items matching the target layout shape (triples for tables, pairs for card stacks)
+    def _matches_shape(cand: dict, style: str) -> bool:
+        items = cand.get("items", [])
+        if not items:
+            return False
+        has_triples = all(isinstance(x, (list, tuple)) and len(x) >= 3 for x in items)
+        return has_triples if style == "model_comparison" else (not has_triples)
+
+    for offset in range(len(bank)):
+        cand = bank[(cursor + offset) % len(bank)]
+        if cand["pillar"] == pillar and _matches_shape(cand, preferred_style):
+            chosen = cand.copy()
+            chosen["card_style"] = preferred_style
+            chosen["source"] = "content_bank"
+            history["bank_cursor"] = (cursor + offset + 1) % len(bank)
+            return chosen
     if preferred_style == "model_comparison":
         for offset in range(len(bank)):
             cand = bank[(cursor + offset) % len(bank)]
-            has_triples = all(isinstance(x, (list, tuple)) and len(x) >= 3 for x in cand.get("items", []))
-            if cand["pillar"] == pillar and has_triples:
-                chosen = cand.copy()
-                chosen["card_style"] = preferred_style
-                chosen["source"] = "content_bank"
-                history["bank_cursor"] = (cursor + offset + 1) % len(bank)
-                return chosen
-        for offset in range(len(bank)):
-            cand = bank[(cursor + offset) % len(bank)]
-            has_triples = all(isinstance(x, (list, tuple)) and len(x) >= 3 for x in cand.get("items", []))
-            if has_triples:
+            if _matches_shape(cand, preferred_style):
                 chosen = cand.copy()
                 chosen["card_style"] = preferred_style
                 chosen["source"] = "content_bank"
@@ -191,9 +243,9 @@ def _build_next_post(
     allow_ai: bool = True,
     force_visual: bool = False,
 ) -> dict:
-    pillar, card_style, allow_rss = _pick_slot_spec(date_str, slot_index)
+    pillar, card_style, allow_rss, focus_topic = _pick_slot_spec(date_str, slot_index)
     if force_visual and card_style == "text_only":
-        card_style = ("saas_framework", "model_comparison", "portrait_brief")[slot_index % 3]
+        card_style = ("saas_framework", "portrait_brief", "model_comparison")[slot_index % 3]
 
     news_article = None
     if allow_ai and allow_rss:
@@ -201,7 +253,15 @@ def _build_next_post(
         news_article = fetch_latest_ai_news(used_urls)
 
     if allow_ai:
-        live = generate_executive_post(pillar, card_style, slot_index, date_str, news_article=news_article)
+        live = generate_executive_post(
+            pillar,
+            card_style,
+            slot_index,
+            date_str,
+            news_article=news_article,
+            focus_topic=focus_topic,
+            avoid_topics=_recent_topics(history),
+        )
         if live:
             if news_article and news_article.get("link"):
                 history.setdefault("news_urls", []).append(news_article["link"])
@@ -315,25 +375,26 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
     day_dir = LINKEDIN_DOCS_DIR / date_str
     day_dir.mkdir(parents=True, exist_ok=True)
 
-    # Mirror the real daily mix in dry-run: AI_GUARDRAILS majority + images & text-only
-    dry_run_plan = (
-        ("AI_GUARDRAILS", "saas_framework"),
-        ("AI_GUARDRAILS", "text_only"),
-        ("AI_GUARDRAILS", "portrait_brief"),
-        ("AI_GUARDRAILS", "model_comparison"),
-    )
     items_out: List[dict] = []
 
     for i in range(count):
         slot = i + 1
-        pillar, card_style = dry_run_plan[i % len(dry_run_plan)]
+        pillar, card_style, allow_rss, focus_topic = _pick_slot_spec(date_str, i)
 
         post = None
         if allow_ai:
             news_article = None
-            if pillar == "MODEL_GUIDANCE":
+            if allow_rss:
                 news_article = fetch_latest_ai_news(set(temp_history.get("news_urls", [])))
-            post = generate_executive_post(pillar, card_style, i, date_str, news_article=news_article)
+            post = generate_executive_post(
+                pillar,
+                card_style,
+                i,
+                date_str,
+                news_article=news_article,
+                focus_topic=focus_topic,
+                avoid_topics=_recent_topics(temp_history),
+            )
             if post and news_article and news_article.get("link"):
                 temp_history.setdefault("news_urls", []).append(news_article["link"])
 

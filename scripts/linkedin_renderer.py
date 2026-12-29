@@ -403,7 +403,7 @@ def _measure_card_block(
     measured: List[Tuple[str, List[str], int]] = []
     for label, desc, extra in items:
         clean_lbl = (label.split("|", 1)[-1].strip() if "|" in label else label).upper()[:28]
-        body_txt = f"{desc} {extra}".strip() if extra else desc
+        body_txt = f"{desc} | {extra}".strip() if extra else desc
         lines = _wrap(d, body_txt, f_desc, body_w)[:2]
         content_h = (lbl_gap if clean_lbl else 0) + len(lines) * lh
         ch = max(min_h, content_h + pad_y * 2)

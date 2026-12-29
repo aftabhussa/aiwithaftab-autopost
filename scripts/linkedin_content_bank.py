@@ -18,44 +18,66 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 LINKEDIN_PILLARS: Dict[str, Dict[str, str]] = {
+    "ENG_GUARDRAILS": {
+        "label": "ENGINEERING & GUARDRAILS",
+        "accent": "#29C5E6",
+        "hashtags": "#AIGuardrails #AIAgents #LangGraph #MCP",
+    },
+    "LOCAL_BIZ_ROI": {
+        "label": "OPERATIONS & ROI",
+        "accent": "#E5B82A",
+        "hashtags": "#AIAutomation #n8n #AIAgents #AIGuardrails",
+    },
+    "DEEP_STACK": {
+        "label": "AGENT ARCHITECTURE",
+        "accent": "#0E9EF8",
+        "hashtags": "#LangChain #LangGraph #AgenticAI #LangSmith #AIAgents",
+    },
+    "WEEKLY_OFFER": {
+        "label": "AVAILABILITY & AUDITS",
+        "accent": "#29C5E6",
+        "hashtags": "#AIAutomation #AIAgents #AIGuardrails #AgenticAI",
+    },
     "AI_GUARDRAILS": {
         "label": "AI GUARDRAILS",
         "accent": "#29C5E6",
-        "hashtags": "#AIGuardrails #AISafety #AIAgents #AIAutomation",
+        "hashtags": "#AIGuardrails #AIAgents #AIAutomation #LangGraph",
     },
     "BUILD_FOR_BUSINESS": {
         "label": "BUILD FOR BUSINESS",
         "accent": "#1D4ED8",
-        "hashtags": "#AIAutomation #WorkflowDesign #BusinessSystems #AIEngineering",
+        "hashtags": "#AIAutomation #AIAgents #LangGraph #n8n",
     },
     "AUTOMATION_GUIDE": {
         "label": "AUTOMATION GUIDE",
         "accent": "#0F766E",
-        "hashtags": "#BusinessAutomation #Operations #AIPlaybook #SMEs",
+        "hashtags": "#AIAutomation #n8n #AIGuardrails #AIAgents",
     },
     "MODEL_GUIDANCE": {
         "label": "MODEL GUIDANCE",
         "accent": "#B45309",
-        "hashtags": "#AIModels #AIStrategy #LLMs #TechLeadership",
+        "hashtags": "#AIAgents #LangChain #LangSmith #AgenticAI",
     },
     "CONSULTING_POSITIONING": {
         "label": "AI CONSULTING",
         "accent": "#1E3A8A",
-        "hashtags": "#AIConsulting #FounderAdvice #Automation #AIWithAftab",
+        "hashtags": "#AIAutomation #AIAgents #AIGuardrails #n8n",
     },
     "PERSONAL_BRAND": {
         "label": "FOUNDER POV",
         "accent": "#334155",
-        "hashtags": "#PersonalBrand #BuildingInPublic #AILeadership #Entrepreneurship",
+        "hashtags": "#AgenticAI #AIAgents #AIAutomation #LangGraph",
     },
 }
 
 PILLAR_ORDER: List[str] = [
+    "ENG_GUARDRAILS",
+    "LOCAL_BIZ_ROI",
+    "DEEP_STACK",
+    "WEEKLY_OFFER",
     "AI_GUARDRAILS",
     "BUILD_FOR_BUSINESS",
-    "AI_GUARDRAILS",
     "MODEL_GUIDANCE",
-    "AI_GUARDRAILS",
     "CONSULTING_POSITIONING",
     "AUTOMATION_GUIDE",
     "PERSONAL_BRAND",
@@ -69,6 +91,7 @@ BANNED_CLICHES: Tuple[str, ...] = (
     "revolutionary",
     "unlock the power",
     "unlock your potential",
+    "unlock ",
     "delve",
     "in today's fast-paced world",
     "in todays fast-paced world",
@@ -77,6 +100,10 @@ BANNED_CLICHES: Tuple[str, ...] = (
     "skyrocket",
     "let's dive in",
     "lets dive in",
+    "here's the truth:",
+    "heres the truth:",
+    "dm me 'ai'",
+    'dm me "ai"',
     "ever-evolving landscape",
     "tapestry",
     "beacon of",
@@ -85,6 +112,13 @@ BANNED_CLICHES: Tuple[str, ...] = (
     "secret hack",
     "mind-blowing",
     "paradigm shift",
+    "day 1 of",
+    "day x of 30",
+    "i am learning",
+    "i'm learning",
+    "currently transitioning",
+    "studying ai",
+    "taking a course",
 )
 
 # Catch fabricated vanity metrics like "made $100k", "client grew 10x", "saved 500 hours/week"
@@ -99,7 +133,7 @@ SUSPICIOUS_CLAIM_PATTERNS: Tuple[re.Pattern[str], ...] = (
 )
 
 COUNT_CLAIM_RE = re.compile(
-    r"\b([2-9]|1[0-2])(\s*[-]?\s*(?:[a-z]+\s+){0,2})"
+    r"(?<!/\s)(?<!/)\b([2-9]|1[0-2])(\s*[-]?\s*(?:[a-z]+\s+){0,2})"
     r"(step|part|rule|check|layer|stage|pillar|principle|mistake|question|filter|habit|lesson|criteria|criterion|option|model|signal|shift|point|way|move|phase|guardrail|item|tool|tip)s?\b",
     flags=re.IGNORECASE,
 )
@@ -260,6 +294,184 @@ def validate_linkedin_post(post: dict) -> List[str]:
 # Handcrafted Executive Content Bank (15 evergreen posts, 3 per pillar)
 # ------------------------------------------------------------------------------
 EXECUTIVE_CONTENT_BANK: List[dict] = [
+    # --- SLOT 1: ENG_GUARDRAILS (Engineering & Guardrails for CTOs / founders) ---
+    {
+        "id": "li_eng_01",
+        "pillar": "ENG_GUARDRAILS",
+        "card_style": "saas_framework",
+        "badge": "AI GUARDRAILS",
+        "title": "INDIRECT INJECTION",
+        "highlight": "3 MIDDLEWARE DEFENSES",
+        "subtitle": "Treat every PDF, email, and web snippet as untrusted input.",
+        "items": [
+            ("STRIP MARKUP", "Sanitize hidden text and comments before content enters model context."),
+            ("SPLIT TOOLS", "Isolate read-only parsing tools from write, email, or payment actions."),
+            ("SCHEMA GATE", "Validate every tool call with Pydantic types and deterministic code rules."),
+        ],
+        "cta": "DISCUSS @AIWITHAFTAB",
+        "post_text": (
+            "Most teams defend their chat box and forget the document parser.\n\n"
+            "An agent that reads vendor PDFs, support emails, or scraped web pages is exposed to indirect prompt injection. Hidden text inside an invoice footer can quietly tell the model to change a payout flag, skip a check, or exfiltrate CRM notes.\n\n"
+            "Keyword filters miss rephrased instructions. Reliable systems move enforcement out of the prompt and into middleware hooks:\n"
+            "1. Strip markup: Remove hidden text and untrusted HTML before content reaches model context.\n"
+            "2. Split tools: Separate read-only parsing tools from write, send, or billing permissions.\n"
+            "3. Schema gate: Validate every tool argument with Pydantic models and deterministic code checks.\n\n"
+            "The model suggests. Deterministic code decides.\n\n"
+            "Where does untrusted text enter your workflows today without strict tool separation?"
+        ),
+    },
+    {
+        "id": "li_eng_02",
+        "pillar": "ENG_GUARDRAILS",
+        "card_style": "model_comparison",
+        "badge": "SYSTEM DESIGN",
+        "title": "RELIABLE AI SPLIT",
+        "highlight": "70 / 20 / 10 SPLIT",
+        "subtitle": "Fragile prompt wrappers fail in production. Put each job in the right layer.",
+        "table_headers": ("LAYER", "OWNS THIS WORK", "FAILS IF SKIPPED"),
+        "items": [
+            ("70% CODE", "Math, dates, routing, Pydantic schemas, retries", "Silent drift and broken APIs"),
+            ("20% AGENT", "Triage, extraction, drafting inside strict scopes", "Unbounded loops and risk"),
+            ("10% HUMAN", "Pricing, refunds, urgent calls, final approvals", "Lost trust and bad sends"),
+        ],
+        "cta": "DISCUSS @AIWITHAFTAB",
+        "post_text": (
+            "Teams often ask a language model to do jobs that plain Python already solves with 100% accuracy.\n\n"
+            "Fragile prompt wrappers fail in production because there is no boundary between reasoning and execution. My default architecture follows a 3-layer split:\n"
+            "1. 70% deterministic code: Math, dates, routing, Pydantic validation, retries, and spend caps.\n"
+            "2. 20% scoped agent: Reading messy messages, summarizing notes, and choosing from approved tools.\n"
+            "3. 10% human approval: Pricing quotes, refunds, legal replies, and urgent escalations.\n\n"
+            "Pair that with continuous LangSmith evals before shipping changes, and debugging turns from guesswork into engineering.\n\n"
+            "Which part of your current workflow is still sitting inside a prompt that really belongs in plain code?"
+        ),
+    },
+    # --- SLOT 2: LOCAL_BIZ_ROI (Business pain & ROI — 1 calm soft CTA/day) ---
+    {
+        "id": "li_biz_roi_01",
+        "pillar": "LOCAL_BIZ_ROI",
+        "card_style": "portrait_brief",
+        "badge": "SPEED TO LEAD",
+        "title": "STOP MISSED JOBS",
+        "highlight": "3 FIXES UNDER 60S",
+        "subtitle": "Missed evening inquiry -> fast triage, slot hold, and dispatcher alert.",
+        "items": [
+            ("INSTANT REPLY", "Respond under 60 seconds when a homeowner submits a form or misses a call."),
+            ("SMART TRIAGE", "Collect unit type, zip code, and urgency before your team calls back."),
+            ("SAFE APPROVAL", "Route emergencies straight to on-call tech. Hold pricing for human review."),
+        ],
+        "cta": "SEE SERVICES ON PROFILE",
+        "post_text": (
+            "At 8:40 PM, a homeowner with a dead AC fills out three quote forms.\n\n"
+            "Before: That lead sits in an inbox until 9:00 AM. By morning, the first company that replied already booked the visit.\n\n"
+            "After, 3 simple workflow checks close the gap:\n"
+            "1. Instant reply: Respond in under 60 seconds so the homeowner knows a real team saw the request.\n"
+            "2. Smart triage: Ask three short questions (issue type, zip code, urgency) and check real calendar openings.\n"
+            "3. Safe approval: Escalate true emergencies to your on-call tech while pricing and discounts wait for your team.\n\n"
+            "No guesswork. No double-booked vans. No voicemail leaks after hours.\n\n"
+            "If slow follow-up or after-hours intake is leaking jobs, happy to share the architecture."
+        ),
+    },
+    {
+        "id": "li_biz_roi_02",
+        "pillar": "LOCAL_BIZ_ROI",
+        "card_style": "portrait_brief",
+        "badge": "CLINIC OPS",
+        "title": "CLEAN PATIENT INTAKE",
+        "highlight": "3 BOOKING SAFEGUARDS",
+        "subtitle": "Manual forms and double-bookings -> checked slots and staff-reviewed replies.",
+        "items": [
+            ("SLOT CHECK", "Verify provider hours, room availability, and buffer times before confirming."),
+            ("INTAKE SYNC", "Turn messy form notes into clean checklists without manual copy-paste."),
+            ("STAFF GATE", "Flag medical questions, quotes, or reschedules for front-desk approval."),
+        ],
+        "cta": "DM 'WORKFLOW' TO TALK",
+        "post_text": (
+            "Front-desk teams at dental clinics and med spas rarely lose bookings because of poor service.\n\n"
+            "They lose them between missed calls, manual intake forms, and back-and-forth texts while checking open rooms.\n\n"
+            "Here are 3 booking safeguards that keep schedules full without risking mistakes:\n"
+            "1. Slot check: Confirm provider hours and buffer times directly against the real calendar before holding a spot.\n"
+            "2. Intake sync: Organize patient form notes cleanly so staff stop retyping details into two systems.\n"
+            "3. Staff gate: Keep pricing quotes, sensitive questions, and final confirmations with your front desk.\n\n"
+            "Faster intake builds trust while keeping your team firmly in control.\n\n"
+            "If slow follow-up or manual intake is leaking bookings, happy to share the architecture."
+        ),
+    },
+    # --- SLOT 3: DEEP_STACK (Deep stack authority — text-only) ---
+    {
+        "id": "li_stack_01",
+        "pillar": "DEEP_STACK",
+        "card_style": "text_only",
+        "badge": "DEEP STACK",
+        "title": "PICK THE RIGHT LAYER",
+        "highlight": "3 AGENT PATTERNS",
+        "subtitle": "Match the framework strictly to how predictable the workflow actually is.",
+        "items": [
+            ("CREATE_AGENT", "Bounded single-loop tool calling with strict middleware hooks and retry caps."),
+            ("LANGGRAPH", "Stateful graphs with branches, persistence, and human-in-the-loop interrupts."),
+            ("DEEP AGENTS", "Long-horizon research or coding with scoped context files and sandbox rules."),
+        ],
+        "cta": "DISCUSS @AIWITHAFTAB",
+        "post_text": (
+            "Picking the heaviest agent framework is the fastest way to debug nondeterminism.\n\n"
+            "Not every workflow needs autonomous planning. Match the abstraction strictly to how predictable the process actually is:\n"
+            "1. LangChain create_agent: Best for bounded, single-loop tool calling where the task finishes in a few steps and middleware hooks enforce input, output, and retry limits.\n"
+            "2. LangGraph stateful graphs: Best for production business flows that require explicit branches, typed state, persistence across pauses, and human-in-the-loop interrupts before irreversible writes.\n"
+            "3. Deep Agents (AGENTS.md / SKILL.md): Best for long-horizon research, code, or multi-artifact workflows where scoped context files, sub-task delegation, and sandbox boundaries keep reasoning focused.\n\n"
+            "My default engineering rule stays boring: 70% deterministic code, 20% scoped agent, 10% human approval - backed by continuous LangSmith evals before any prompt or graph change ships.\n\n"
+            "If a simple router plus two typed Python functions solves the job, skip the autonomous loop entirely.\n\n"
+            "What triggered your team to move from a single agent loop to an explicit stateful graph?"
+        ),
+    },
+    {
+        "id": "li_stack_02",
+        "pillar": "DEEP_STACK",
+        "card_style": "text_only",
+        "badge": "TOOL SAFETY",
+        "title": "MCP TOOL SAFETY",
+        "highlight": "3 HARD BOUNDARIES",
+        "subtitle": "Never give one agent shared read and write credentials to production systems.",
+        "items": [
+            ("READ VS WRITE", "Split lookup tools from send, delete, refund, or booking mutations."),
+            ("LEAST PRIVILEGE", "Scope every API token to the single table, inbox, or folder required."),
+            ("CIRCUIT BREAKER", "Enforce max steps, token budgets, and LangSmith alerts on every run."),
+        ],
+        "cta": "DISCUSS @AIWITHAFTAB",
+        "post_text": (
+            "Connecting ten MCP tools to one autonomous agent looks impressive in a demo.\n\n"
+            "In production, one ambiguous instruction turns shared credentials into a silent incident.\n\n"
+            "Three hard boundaries keep tool-calling agents predictable:\n"
+            "1. Read vs write separation: Lookup tools run automatically. Any tool that sends an email, modifies a booking, issues a refund, or updates billing requires a separate gate and human approval.\n"
+            "2. Least-privilege RBAC: Scope every token to the exact table, inbox, or folder the task needs - never an admin master key.\n"
+            "3. Cost and loop circuit breakers: Set strict step limits, retry caps, daily API spend ceilings, and LangSmith tracing alerts so stuck graphs stop loudly instead of silently burning budget.\n\n"
+            "Reliable AI is 70% deterministic code, 20% scoped agent, and 10% human approval.\n\n"
+            "Which write action in your workflows would you never let an agent execute without a human interrupt?"
+        ),
+    },
+    # --- WEEKLY OFFER: Calm availability post (Thursdays Slot 03 ONLY) ---
+    {
+        "id": "li_offer_01",
+        "pillar": "WEEKLY_OFFER",
+        "card_style": "text_only",
+        "badge": "AVAILABILITY",
+        "title": "HOW I CAN HELP",
+        "highlight": "3 CORE BUILDS",
+        "subtitle": "Practical AI systems and guardrails built for reliability, not hype.",
+        "items": [
+            ("AI GUARDRAILS", "Audit prompts, tool scopes, Pydantic schemas, and human approval gates."),
+            ("LEAD WORKFLOWS", "Speed-to-lead triage, intake sync, and after-hours routing for service teams."),
+            ("AGENT SYSTEMS", "Custom Python, n8n, LangGraph, MCP, and LangSmith eval pipelines."),
+        ],
+        "cta": "SEE SERVICES ON PROFILE",
+        "post_text": (
+            "I keep my sales posts rare so the feed stays focused on real engineering.\n\n"
+            "Here is the quick summary of what I build and audit for founders, local service businesses, clinics, and B2B ops teams:\n"
+            "1. AI Guardrails & Audits: Review existing automations for prompt injection gaps, loose tool permissions, missing schema checks, and runaway API costs.\n"
+            "2. Lead & Intake Automation: Build under-60-second follow-up, call/form triage, calendar slot checks, and front-desk approval gates (built for HVAC, roofing, plumbing, dental, and med spas).\n"
+            "3. Custom Agent Systems: Architect production workflows with Python, Pydantic, n8n, LangChain, LangGraph, MCP, and continuous LangSmith evals.\n\n"
+            "My build standard never changes: 70% deterministic code, 20% scoped agent, 10% human approval.\n\n"
+            "If you want a practical audit or a reliable workflow built without hype, check Services on my profile or send me a DM with WORKFLOW or GUARDRAIL."
+        ),
+    },
     # --- LEAD PILLAR: AI_GUARDRAILS (6 posts — images + text + comparison!) ---
     {
         "id": "li_guard_01",

@@ -1,7 +1,9 @@
 # Executive LinkedIn Automation Strategy — Aftab Hussain (`@aiwithaftab`)
 
-**Positioning:** AI Agent · Automation · Consultant  
-**Visual Design System:** Strictly follow [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) (extracted from `ai_with_aftab_antigravity_5features_guide.pdf`: `#050507` obsidian blueprint grid, `#0D141D` cards, `#29C5E6` / `#0E9EF8` / `#1B6EC2` / `#F9DF50` / `#E5B82A` palette, `Archivo Black` + `Inter` + `JetBrains Mono` + `Instrument Serif Italic`, exact `1080×1350` padding, borders, radii, shadows, and header/footer pagination specs).  
+**Positioning:** AI Systems & Agent Engineer (`Python`, `Pydantic`, `n8n`, `LangChain`, `LangGraph`, `Deep Agents`, `LangSmith`, `MCP`, `RAG`, `Middleware Guardrails`)  
+**Target Buyers:** High-ticket local service businesses & clinics (`HVAC`, `roofing`, `plumbing`, `dental`, `med spas`) + B2B ops leaders  
+**Signature Thesis:** *"Fragile prompt wrappers fail in production. Reliable AI = 70% deterministic code + 20% scoped agent + 10% human approval + continuous LangSmith evals."*  
+**Visual Design System:** Strictly follow [`STYLE_GUIDE.md`](./STYLE_GUIDE.md) (`#050507` obsidian blueprint grid, `#0D141D` cards, `#29C5E6` / `#0E9EF8` / `#1B6EC2` / `#F9DF50` / `#E5B82A` palette, `Archivo Black` + `Inter` + `JetBrains Mono`, natural LinkedIn post proportions with eye-catching balanced spacing — never restricted to `1080×1080`).  
 **Target:** Personal LinkedIn Profile (decision-makers, founders, SME operators, agency owners, and product leads)  
 **Total Operating Cost:** **$0/month forever** (Official LinkedIn Posts API + GitHub Actions + existing free-tier Gemini/Groq + free RSS feeds + Python/Pillow)
 
@@ -28,20 +30,19 @@ Every post is mapped to one of six authority pillars designed to attract founder
 
 ---
 
-## 2. Prime Executive Cadence (2–3 Posts/Day, NOT 15/Day)
+## 2. Daily Content Engine Cadence (3 Distinct Posts/Day + 1 Calm Weekly Offer Post)
 
-LinkedIn penalizes high-frequency posting with audience fatigue and feed cannibalization. This system defaults to **3 posts/day** (configurable to `2` via `LINKEDIN_POSTS_PER_DAY`) at prime Asia/Karachi (`PKT`, UTC+5) executive windows, with a **120-minute minimum spacing guard** in code to prevent accidental double-posts:
+No daily "I'm available / hire me" sales posts. Every day publishes **2 image posts + 1 text-only post** with **zero overlapping topics**, **1 calm soft CTA line on Slot 02 only**, and **1 weekly availability post every Thursday (Slot 03)**:
 
-| Slot | Time (PKT) | UTC Cron Offset | Typical Audience Window | Format (Every Day = 2 Images + 1 Text; 4-Day Rotation) |
+| Slot | Time (PKT) | Format | Pillar & Audience | CTA Rule |
 | --- | --- | --- | --- | --- |
-| **01** | `~09:30 AM` | `30 4 * * *` | Morning planning (PKT / GCC / early EU) | **Image #1:** Rotates `AI_GUARDRAILS` (`saas_framework`), `MODEL_GUIDANCE` (`model_comparison`), `BUILD_FOR_BUSINESS` (`saas_framework`), `AI_GUARDRAILS` (`model_comparison`) |
-| **02** | `~02:30 PM` | `30 9 * * *` | Midday break (PKT / UK / EU midday) | **Text Post:** Plain-English `text_only` — **3 of 4 days `AI_GUARDRAILS`**, 1 day `AUTOMATION_GUIDE` |
-| **03** | `~07:30 PM` | `30 14 * * *` | Evening reflection (PKT / US East Coast) | **Image #2:** `portrait_brief` — **2 of 4 days `AI_GUARDRAILS`**, rotating `CONSULTING_POSITIONING` & `PERSONAL_BRAND` |
+| **01** | `09:30 AM` | **Image #1** (`saas_framework` / `model_comparison`) | **`ENG_GUARDRAILS`** — CTOs, founders, technical buyers (Guardrails, Prompt Injection, Middleware Hooks, Pydantic Validation, LangSmith Evals, 70/20/10 split) | Soft technical question (no sales pitch) |
+| **02** | `02:30 PM` | **Image #2** (`portrait_brief`) | **`LOCAL_BIZ_ROI`** — HVAC, roofing, plumbing, dental, med spas & B2B ops (Speed-to-Lead `<60s`, Missed Calls, Fake Quotes, Double-Booking, Emergency Escalation, Intake) | **1 calm soft CTA line** (only 1/day!) |
+| **03** | `07:30 PM` | **Text-Only** (`text_only`) | **`DEEP_STACK`** — `create_agent` vs `LangGraph` vs `Deep Agents`, LangSmith eval loop, MCP read/write & RBAC, myth-busting (**Thursdays ONLY:** `WEEKLY_OFFER` calm availability summary) | Genuine question (Thursdays: calm Services/DM invite) |
 
-*Why offset cron at `:27`?* GitHub Actions queues drop or delay heavily at `:00` and `:30`. To lock exact clock times for $0/month, you can also trigger `.github/workflows/linkedin_autopost.yml` via `workflow_dispatch` from `cron-job.org` at `09:30`, `14:30`, and `19:30` `Asia/Karachi` (just like the FB/IG pipeline).
+**Approved rotating hashtags:** `#AIAgents #LangChain #LangGraph #LangSmith #AIGuardrails #AIAutomation #MCP #n8n #AgenticAI` (clean plain `#Hashtags`, never `{hashtag|#|...}`).
 
-### Setting 2 Posts/Day Instead of 3
-Set environment variable `LINKEDIN_POSTS_PER_DAY: "2"` inside `.github/workflows/linkedin_autopost.yml` and remove the middle hour (`27 4,14 * * *`).
+*Note:* The legacy 6 pillars remain supported in `scripts/linkedin_content_bank.py` for history compatibility. `state/linkedin_history.json` feeds recent topics back into `generate_executive_post()` so consecutive days do not repeat angles.
 
 ---
 

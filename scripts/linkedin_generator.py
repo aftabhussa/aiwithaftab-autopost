@@ -30,21 +30,54 @@ from linkedin_content_bank import (
 )
 
 PILLAR_GUIDANCE = {
+    "ENG_GUARDRAILS": (
+        "SLOT 1 — ENGINEERING & GUARDRAILS (Target: CTOs, founders, technical buyers). "
+        "Focus strictly on technical reliability: Guardrails, Prompt Injection (direct or indirect), "
+        "Middleware Hooks, Pydantic Validation, LangSmith Evals/Tracing, or Deterministic Code vs AI. "
+        "Use a sharp concrete failure mode (e.g. untrusted invoice PDF, unvalidated tool argument, missing retry cap). "
+        "Pure engineering authority — end with 1 soft technical question, ZERO sales pitch."
+    ),
+    "LOCAL_BIZ_ROI": (
+        "SLOT 2 — BUSINESS PAIN & ROI (Target: High-ticket local service businesses & clinics — "
+        "HVAC, roofing, plumbing, dental, med spas + B2B ops leaders). "
+        "Write in PLAIN BUSINESS ENGLISH (zero heavy jargon like LangGraph, Pydantic, MCP, or JSON). "
+        "Show a concrete before/after scenario: Speed-to-Lead (<60s), Missed Calls, Fake Pricing Quotes, "
+        "Double-Booking, Emergency Escalation, Human-in-the-Loop Approvals, or Document Intake. "
+        "End with EXACTLY 1 calm soft CTA line like: "
+        "'If slow follow-up or manual intake is leaking jobs, happy to share the architecture.' "
+        "Never sound desperate or salesy."
+    ),
+    "DEEP_STACK": (
+        "SLOT 3 — DEEP STACK AUTHORITY (Text-Only, Target: both founders & senior engineers). "
+        "Cover ONE deep engineering track clearly: "
+        "(1) LangChain create_agent vs LangGraph stateful graphs vs Deep Agents (AGENTS.md / SKILL.md), "
+        "(2) Production Loop: LangSmith Traces -> Datasets -> Repeated Experiments -> Code vs LLM-as-a-Judge, "
+        "(3) Tool Safety: MCP read/write separation, least-privilege RBAC, cost/loop circuit breakers, or "
+        "(4) Architecture Myth-Busting: why you don't need 5 autonomous agents, never use an LLM for math or dates, "
+        "or keyword blocks don't stop prompt injection. "
+        "Include the signature rule: 70% deterministic code + 20% scoped agent + 10% human approval + LangSmith evals. "
+        "End with 1 genuine discussion question, ZERO sales pitch."
+    ),
+    "WEEKLY_OFFER": (
+        "WEEKLY AVAILABILITY POST (published ONCE per week on Thursdays, replacing Slot 3). "
+        "Calm, authoritative, zero desperation, zero fake scarcity (do NOT claim fake 'only 1 spot left' "
+        "or invented client counts/revenue). Clearly state the 3 ways founders, local service businesses, "
+        "clinics, and B2B ops leaders can work with Aftab: (1) AI Guardrails & Audits, (2) Lead & Intake "
+        "Workflows (HVAC, roofing, plumbing, dental, med spas), (3) Custom Agent Systems (Python, Pydantic, "
+        "n8n, LangGraph, MCP, LangSmith). Point calmly to Services on profile or DM 'WORKFLOW' / 'GUARDRAIL'."
+    ),
     "AI_GUARDRAILS": (
-        "PRIMARY LEAD TOPIC — AI Guardrails. Write practical, crystal-clear plain-English guidance on "
-        "keeping AI agents and business automations safe and reliable: input filters, PII/data privacy, "
-        "prompt-injection defense, strict JSON schema validation, hallucination prevention ('say unknown "
-        "if missing'), human-in-the-loop approvals, API spend caps, least-privilege permissions, audit logs, "
-        "and testing on messy real inputs before launch. Rotate concrete angles so posts stay fresh. "
-        "Optionally end with a calm DM 'GUARDRAIL' invite when natural."
+        "AI Guardrails & production reliability: input filters, indirect prompt injection defense, "
+        "Pydantic schema checks, human-in-the-loop approvals, API spend caps, least-privilege tools, "
+        "and LangSmith evals. End with a calm question (no heavy sales pitch)."
     ),
     "BUILD_FOR_BUSINESS": (
         "Show how Aftab architects reliable AI workflows for real businesses: "
-        "input triggers, structured JSON outputs, deterministic validation, fallback routing, "
+        "input triggers, structured outputs, deterministic validation, fallback routing, "
         "ROI-first decisions. Zero fake revenue claims or invented client names."
     ),
     "AUTOMATION_GUIDE": (
-        "Deliver a crisp, practical playbook for SMEs, agencies, or e-commerce operators: "
+        "Deliver a crisp, practical playbook for SMEs, clinics, or local service operators: "
         "what to automate first, data privacy rules, human-in-the-loop guardrails, or team SOPs."
     ),
     "MODEL_GUIDANCE": (
@@ -53,14 +86,14 @@ PILLAR_GUIDANCE = {
         "free-vs-paid cost reality. Never invent unverified pricing numbers."
     ),
     "CONSULTING_POSITIONING": (
-        "Position Aftab Hussain calmly as a trusted AI Agent, Automation & Consultant specialist whom founders "
-        "hire for AI audits, custom workflows, and automation builds. Include a natural, non-spammy "
-        "soft CTA referencing a direct LinkedIn DM keyword (e.g. AUDIT, WORKFLOW, or BUILD). "
-        "Do NOT mention Contra or external freelance marketplaces. Never sound salesy or desperate."
+        "Position Aftab Hussain calmly as a trusted AI Systems & Automation Engineer whom founders "
+        "hire for AI audits, custom workflows, and automation builds. Include 1 natural, non-spammy "
+        "soft CTA referencing Services on profile or a direct LinkedIn DM keyword (AUDIT, WORKFLOW, or GUARDRAIL). "
+        "Do NOT mention Contra or external freelance marketplaces."
     ),
     "PERSONAL_BRAND": (
-        "Write a grounded founder POV on personal branding, career leverage, leadership, "
-        "and building in public in the AI era. Concrete judgment over motivational fluff."
+        "Write a grounded practitioner POV on reliability, engineering judgment, and building in public. "
+        "Concrete judgment over motivational fluff. Zero student language."
     ),
 }
 
@@ -91,77 +124,108 @@ def _build_prompt(
     slot_index: int,
     date_str: str,
     news_article: Optional[dict] = None,
+    focus_topic: str = "",
+    avoid_topics: Optional[list[str]] = None,
 ) -> str:
     meta = LINKEDIN_PILLARS[pillar]
     guide = PILLAR_GUIDANCE[pillar]
-    banned_list = ", ".join(f'"{c}"' for c in BANNED_CLICHES[:12])
+    banned_list = ", ".join(f'"{c}"' for c in BANNED_CLICHES[:18])
 
     if card_style == "model_comparison":
         items_spec = (
-            '"items": [["OPTION (<= 14 chars)", "BEST FOR (<= 34 chars)", "WATCHOUT (<= 34 chars)"], ...] '
+            '"items": [["OPTION (<= 14 chars)", "BEST FOR / OWNS (<= 38 chars)", "WATCHOUT / RISK (<= 38 chars)"], ...] '
             '(EXACTLY 3, 4, or 5 triples), '
             '"table_headers": ["COL1", "COL2", "COL3"]'
         )
     elif card_style == "saas_framework":
         items_spec = (
-            '"items": [["STEP LABEL (<= 14 chars)", "short plain-English line (<= 58 chars)"], ...] '
+            '"items": [["STEP LABEL (<= 14 chars)", "short crisp line (<= 66 chars)"], ...] '
             '(EXACTLY 3 or 4 pairs)'
         )
     elif card_style == "text_only":
         items_spec = (
-            '"items": [["POINT (<= 14 chars)", "short plain-English summary (<= 58 chars)"], ...] '
+            '"items": [["POINT (<= 14 chars)", "short crisp summary (<= 66 chars)"], ...] '
             '(EXACTLY 3 or 4 pairs)'
         )
     else:
         items_spec = (
-            '"items": [["KEY LABEL (<= 14 chars)", "short plain-English point (<= 60 chars)"], ...] '
+            '"items": [["KEY LABEL (<= 14 chars)", "short plain-English point (<= 66 chars)"], ...] '
             '(EXACTLY 3 or 4 pairs)'
         )
+
+    focus_block = f"\nSPECIFIC FOCUS TOPIC TODAY (stay tightly on this angle — no drift): {focus_topic}\n" if focus_topic else ""
+    avoid_block = ""
+    if avoid_topics:
+        cleaned_avoid = "; ".join(t for t in avoid_topics[:8] if t)
+        if cleaned_avoid:
+            avoid_block = f"\nTOPICS POSTED RECENTLY (do NOT repeat the same angle or hook): {cleaned_avoid}\n"
 
     news_block = ""
     if news_article:
         news_block = (
-            f"\nAnchor this executive commentary in this REAL latest AI news item (stick strictly to verified facts):\n"
+            f"\nOptional verified AI news context (stick strictly to facts, only reference if natural):\n"
             f"- Source: {news_article.get('source', '')}\n"
             f"- Headline: {news_article.get('title', '')}\n"
             f"- Summary: {news_article.get('summary', '')}\n"
             f"- URL: {news_article.get('link', '')}\n"
         )
 
-    format_note = (
-        "This is a NATIVE TEXT-ONLY LinkedIn post (no image attached). Focus heavily on crystal-clear formatting: short lines, blank line between ideas, zero jargon, effortless phone reading."
-        if card_style == "text_only"
-        else "This post pairs a bold, mobile-first executive image card with concise plain-English post text. Keep card items VERY SHORT (<= 58 chars) so large bold fonts stay clean and readable!"
+    if card_style == "text_only":
+        format_note = (
+            "NATIVE TEXT-ONLY LinkedIn post (no image attached). Target 140-210 words (~900-1450 chars). "
+            "Punchy 1-line hook, crisp 1-2 line paragraphs, numbered breakdown, concrete engineering rule, "
+            "1 genuine question (or calm profile/DM invite ONLY if pillar is WEEKLY_OFFER)."
+        )
+    elif pillar == "LOCAL_BIZ_ROI":
+        format_note = (
+            "Image design card + plain-English caption (80-130 words, ~550-950 chars). "
+            "ZERO heavy jargon (no LangGraph/Pydantic/MCP/JSON). Concrete before/after scenario, "
+            "1 calm soft CTA line at the end."
+        )
+    else:
+        format_note = (
+            "Image design card + practitioner caption (80-130 words, ~550-950 chars). "
+            "Sharp failure-mode hook, crisp scannable lines, 1 calm takeaway, 1 soft question. NO sales pitch."
+        )
+
+    cta_default = (
+        "SEE SERVICES ON PROFILE" if pillar in ("LOCAL_BIZ_ROI", "WEEKLY_OFFER")
+        else "DISCUSS @AIWITHAFTAB"
     )
 
-    return f"""You are Aftab Hussain (@aiwithaftab), specializing in AI Agents, Automation, and Consulting, writing a clear, easy-to-read LinkedIn post for busy founders and small business owners.
+    return f"""You are the Daily LinkedIn Content Engine for Aftab Hussain (@aiwithaftab), an AI Systems & Agent Engineer building reliable, guardrailed production systems.
+
+BRAND POSITIONING:
+- Role: AI Systems & Agent Engineer (Python, Pydantic, n8n, LangChain, LangGraph, Deep Agents, LangSmith, MCP, RAG, Middleware Guardrails).
+- Target Buyers: High-ticket local service businesses & clinics (HVAC, roofing, plumbing, dental, med spas) + B2B ops leaders.
+- Signature Thesis: "Fragile prompt wrappers fail in production. Reliable AI = 70% deterministic code + 20% scoped agent + 10% human approval + continuous LangSmith evals."
+- NEVER sound like a student or mention "learning", "Day X of 30", "studying", "courses", or "transitioning". Write with calm practitioner authority.
+- NEVER fabricate named clients, testimonials, fake slot scarcity, or fake earned revenue. Use concrete system scenarios, failure modes, and architecture patterns instead.
 
 Date: {date_str}, Daily Slot: {slot_index + 1}
 Pillar: {meta['label']} — {guide}
-Format: {card_style} — {format_note}{news_block}
+Format: {card_style} — {format_note}{focus_block}{avoid_block}{news_block}
 
 Return ONLY a valid raw JSON object (no markdown fences, no commentary) with these exact keys:
-- "badge": short uppercase pill label (<= 18 chars, ASCII only, e.g. "AI GUIDE", "SIMPLE SYSTEM", "AI CONSULTING")
-- "title": bold uppercase headline (<= 20 chars, ASCII only, NO emojis)
-- "highlight": bold uppercase second line (<= 22 chars, ASCII only, NO emojis)
-- "subtitle": 1 simple, clear sentence (<= 78 chars, ASCII only, NO emojis)
+- "badge": short uppercase label (<= 18 chars, ASCII only)
+- "title": bold uppercase headline (<= 22 chars, ASCII only, NO emojis — 3-5 punchy words)
+- "highlight": bold uppercase second line (<= 24 chars, ASCII only, NO emojis)
+- "subtitle": 1 crisp supporting line (<= 82 chars, ASCII only, NO emojis; for LOCAL_BIZ_ROI use Problem -> System fix format)
 - {items_spec}
-- "cta": uppercase short footer CTA (<= 30 chars, ASCII only, e.g. "DM 'AUDIT' FOR HELP" or "SAVE THIS | @AIWITHAFTAB")
-- "post_text": super clear, easy-to-understand LinkedIn post body (600-1200 chars, plain text, NO markdown '**' bold, NO hashtags — appended automatically):
-    * Line 1: ONE simple, direct opening sentence everyone immediately gets (<= 95 chars).
-    * 1-2 very short lines explaining why this matters in everyday business words (emails, leads, invoices, team time, mistakes, costs).
-    * Numbered list (1., 2., 3.) matching the EXACT count of "items" — keep each point 1 simple, concrete sentence on consecutive lines (single newline ONLY, NO blank lines between 1., 2., 3.!).
-    * Compact spacing: group related thoughts cleanly without spamming blank lines after every short sentence.
-    * 1 short plain takeaway line.
-    * Final line: 1 easy question to answer OR (for CONSULTING_POSITIONING) a calm soft CTA mentioning a direct LinkedIn DM keyword (AUDIT / WORKFLOW / BUILD). Do NOT mention Contra.
+- "cta": uppercase short footer CTA (<= 30 chars, ASCII only, e.g. "{cta_default}")
+- "post_text": plain-text LinkedIn post body (NO markdown '**' bold, NO hashtags — hashtags appended automatically):
+    * Line 1: ONE distinct, punchy hook (<= 95 chars). Never start with generic fluff.
+    * Compact readable spacing: numbered items (1., 2., 3.) on consecutive single newlines (NO blank lines between 1., 2., 3.!).
+    * Number of items in numbered list MUST EXACTLY match len(items).
+    * Emojis: 0 to max 2 total (prefer 0 for executive authority).
+    * Final line: follow the exact CTA rule for this pillar (only LOCAL_BIZ_ROI and WEEKLY_OFFER carry a calm soft CTA; ENG_GUARDRAILS and DEEP_STACK end with a genuine question).
 
-PLAIN-ENGLISH CLARITY RULES (MANDATORY):
-1. Write at an 8th-grade reading level — short sentences (max 12-16 words). Clear beats clever.
-2. AVOID heavy jargon & stiff corporate phrases: NEVER use "probabilistic engines", "deterministic execution", "high-latency bottlenecks", "operational leverage", "synthesis fatigue", "fundamental operational hazard", "rigorous sequencing", "enterprise deployment stack", or "cross-department handoffs".
-3. BANNED clichés (zero tolerance): {banned_list}.
-4. ZERO fake proof: NEVER claim you audited "dozens of companies", "hundreds of clients", or invent revenue numbers, percentages, or testimonials. Share frameworks and lessons honestly.
-5. STRICT COUNT MATCH: any number word in title, highlight, subtitle, or opening lines (e.g. "3 steps", "4 rules") MUST EXACTLY equal len(items).
-6. Keep ALL card fields (badge, title, highlight, subtitle, items, cta) strictly ASCII English punctuation.
+STRICT STYLE & QUALITY RULES:
+1. BANNED words/phrases (zero tolerance): {banned_list}.
+2. Do NOT mention Contra or external freelance marketplaces.
+3. ZERO fake proof or invented stats/revenue/clients.
+4. STRICT COUNT MATCH: any number word in title, highlight, subtitle, or opening lines (e.g. "3 checks", "4 layers") MUST EXACTLY equal len(items).
+5. Keep ALL card fields (badge, title, highlight, subtitle, items, cta) strictly ASCII English punctuation.
 """
 
 
@@ -305,9 +369,19 @@ def generate_executive_post(
     slot_index: int,
     date_str: str,
     news_article: Optional[dict] = None,
+    focus_topic: str = "",
+    avoid_topics: Optional[list[str]] = None,
 ) -> Optional[dict]:
     """Try Gemini free tier, then Groq free tier. Returns None if unavailable or fails validation."""
-    prompt = _build_prompt(pillar, card_style, slot_index, date_str, news_article=news_article)
+    prompt = _build_prompt(
+        pillar,
+        card_style,
+        slot_index,
+        date_str,
+        news_article=news_article,
+        focus_topic=focus_topic,
+        avoid_topics=avoid_topics,
+    )
     for caller in (_call_gemini, _call_groq):
         raw_text = caller(prompt)
         if not raw_text:

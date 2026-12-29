@@ -1,0 +1,41 @@
+[
+  {
+    "slot": 1,
+    "id": "li_eng_01",
+    "pillar": "ENG_GUARDRAILS",
+    "card_style": "saas_framework",
+    "title": "INDIRECT INJECTION",
+    "highlight": "3 MIDDLEWARE DEFENSES",
+    "rel_image": "2026-12-30/li_slot_01_saas_framework.jpg",
+    "full_text": "Most teams defend their chat box and forget the document parser.\n\nAn agent that reads vendor PDFs, support emails, or scraped web pages is exposed to indirect prompt injection. Hidden text inside an invoice footer can quietly tell the model to change a payout flag, skip a check, or exfiltrate CRM notes.\n\nKeyword filters miss rephrased instructions. Reliable systems move enforcement out of the prompt and into middleware hooks:\n1. Strip markup: Remove hidden text and untrusted HTML before content reaches model context.\n2. Split tools: Separate read-only parsing tools from write, send, or billing permissions.\n3. Schema gate: Validate every tool argument with Pydantic models and deterministic code checks.\n\nThe model suggests. Deterministic code decides.\n\nWhere does untrusted text enter your workflows today without strict tool separation?\n\n#AIGuardrails #AIAgents #LangGraph #MCP",
+    "source": "content_bank",
+    "status": "DRY-RUN",
+    "validated": true
+  },
+  {
+    "slot": 2,
+    "id": "li_biz_roi_01",
+    "pillar": "LOCAL_BIZ_ROI",
+    "card_style": "portrait_brief",
+    "title": "STOP MISSED JOBS",
+    "highlight": "3 FIXES UNDER 60S",
+    "rel_image": "2026-12-30/li_slot_02_portrait_brief.jpg",
+    "full_text": "At 8:40 PM, a homeowner with a dead AC fills out three quote forms.\n\nBefore: That lead sits in an inbox until 9:00 AM. By morning, the first company that replied already booked the visit.\n\nAfter, 3 simple workflow checks close the gap:\n1. Instant reply: Respond in under 60 seconds so the homeowner knows a real team saw the request.\n2. Smart triage: Ask three short questions (issue type, zip code, urgency) and check real calendar openings.\n3. Safe approval: Escalate true emergencies to your on-call tech while pricing and discounts wait for your team.\n\nNo guesswork. No double-booked vans. No voicemail leaks after hours.\n\nIf slow follow-up or after-hours intake is leaking jobs, happy to share the architecture.\n\n#AIAutomation #n8n #AIAgents #AIGuardrails",
+    "source": "content_bank",
+    "status": "DRY-RUN",
+    "validated": true
+  },
+  {
+    "slot": 3,
+    "id": "li_stack_01",
+    "pillar": "DEEP_STACK",
+    "card_style": "text_only",
+    "title": "PICK THE RIGHT LAYER",
+    "highlight": "3 AGENT PATTERNS",
+    "rel_image": "",
+    "full_text": "Picking the heaviest agent framework is the fastest way to debug nondeterminism.\n\nNot every workflow needs autonomous planning. Match the abstraction strictly to how predictable the process actually is:\n1. LangChain create_agent: Best for bounded, single-loop tool calling where the task finishes in a few steps and middleware hooks enforce input, output, and retry limits.\n2. LangGraph stateful graphs: Best for production business flows that require explicit branches, typed state, persistence across pauses, and human-in-the-loop interrupts before irreversible writes.\n3. Deep Agents (AGENTS.md / SKILL.md): Best for long-horizon research, code, or multi-artifact workflows where scoped context files, sub-task delegation, and sandbox boundaries keep reasoning focused.\n\nMy default engineering rule stays boring: 70% deterministic code, 20% scoped agent, 10% human approval - backed by continuous LangSmith evals before any prompt or graph change ships.\n\nIf a simple router plus two typed Python functions solves the job, skip the autonomous loop entirely.\n\nWhat triggered your team to move from a single agent loop to an explicit stateful graph?\n\n#LangChain #LangGraph #AgenticAI #LangSmith #AIAgents",
+    "source": "content_bank",
+    "status": "DRY-RUN",
+    "validated": true
+  }
+]
