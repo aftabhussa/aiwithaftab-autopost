@@ -1001,6 +1001,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-29T18:03:35.853439+05:00"
+    },
+    {
+      "date": "2026-12-29",
+      "slot": 4,
+      "id": "ai_2026-12-29_04_ai_career_income",
+      "pillar": "AI_CAREER_INCOME",
+      "layout": "prompt_box",
+      "style": "royal_blue_tech_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "AI BUDGET AUDIT",
+      "highlight": "FREE VS PAID",
+      "rel_image": "posts/2026-12-29/slot_04_ai_2026-12-29_04_ai_career_income.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-29/slot_04_ai_2026-12-29_04_ai_career_income.jpg",
+      "full_caption": "Most founders are bleeding money every month on AI subscriptions they do not even use properly. Yeh ek common mistake hai jab log blindly tools buy karte hain bina actual workflow blueprint ke. Agar apko 2027 mein sustainable AI income build karni hai, toh aapko exact pata hona chahiye ke kahan free tools use karne hain aur kahan paid APIs par invest karna hai.\n\nAur yehi farq hai ek smart operator aur ek impulsive buyer mein.\n\n1. Use free playground tiers for testing prompts and basic logic.\n2. Move to paid API credits only when deploying client-facing bots.\n3. Keep local open-source models for sensitive data tasks.\n\nApka kaun sa AI tool sab se zyada budget kha raha hai?\n\n#BuildWithAI #TechCareers #AIwithAftab #UrduAI",
+      "results": {
+        "facebook": "558140044038859_122204015600694385",
+        "instagram": "17983026909150370"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-29T20:10:48.884497+05:00"
     }
   ],
   "bank_cursor": 11,
