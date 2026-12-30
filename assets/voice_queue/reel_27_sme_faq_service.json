@@ -1,0 +1,75 @@
+{
+  "id": "cloned_faq_service_27",
+  "pillar": "AI_CAREER_INCOME",
+  "topic": "AI INCOME 2027",
+  "title": "FAQ BOT SERVICE PATH",
+  "highlight": "HELP LOCAL BUSINESSES",
+  "caption": "Local clinics, shops aur agencies roz same WhatsApp sawalon ka jawab de kar thak jate hain. Grounded FAQ assistant bana kar demo dikhao! Zero fake hype — follow @aiwithaftab for more 2027 paths.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI INCOME 2027",
+      "heading": "Solve Repetitive Shop Questions With AI",
+      "highlight_word": "Repetitive",
+      "bullets": [
+        "Grounded doc assistants"
+      ],
+      "urdu_voice": "مقامی دکانیں اور کلینکس روزانہ ایک جیسے واٹس ایپ سوالات کے جواب دے کر تھک جاتے ہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "HOW TO BUILD",
+      "heading": "Safe Local Business Demo",
+      "highlight_word": "Demo",
+      "chart_data": [
+        {
+          "label": "FAQ DOC",
+          "detail": "Collect top 30 real questions"
+        },
+        {
+          "label": "GROUND",
+          "detail": "Restrict bot to approved docs"
+        },
+        {
+          "label": "HANDOFF",
+          "detail": "Forward orders to a human"
+        }
+      ],
+      "bullets": [
+        "Show a 60-second live test"
+      ],
+      "urdu_voice": "تیس عام سوالات کی فائل بنائیں، بوٹ کو اسی تک محدود رکھیں، اور پیچیدہ معاملہ انسان کو بھیج دیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "PITCH STYLE",
+      "heading": "Sell Calm Operations",
+      "highlight_word": "Calm",
+      "chart_data": {
+        "left_title": "BUZZWORDS",
+        "left_points": [
+          "We sell LLM RAG agents"
+        ],
+        "right_title": "PLAIN VALUE",
+        "right_points": [
+          "Faster, accurate FAQ replies"
+        ]
+      },
+      "bullets": [
+        "Businesses pay for saved hours"
+      ],
+      "urdu_voice": "تکنیکی ناموں کے بجائے کاروباری مالک کو وہ وقت بتائیں جو اس کا بچ رہا ہے۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مزید عملی بزنس اے آئی آئیڈیاز کے لیے اے آئی ود آفتاب فالو کریں۔"
+    }
+  ]
+}

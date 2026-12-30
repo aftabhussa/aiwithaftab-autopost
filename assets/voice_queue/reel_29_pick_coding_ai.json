@@ -1,0 +1,75 @@
+{
+  "id": "cloned_coding_ai_29",
+  "pillar": "AI_LEARNING",
+  "topic": "AI FEATURES",
+  "title": "AI FOR NON-CODERS",
+  "highlight": "BUILD MINI TOOLS FAST",
+  "caption": "Coding nahi aati phir bhi mini web app, calculator ya PDF tool banana chahte ho? Claude, ChatGPT ya Antigravity ke sath yeh 3 steps follow karo! Save karo & @aiwithaftab follow karo.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI FEATURES",
+      "heading": "Build Working Mini Tools Without Coding",
+      "highlight_word": "Without",
+      "bullets": [
+        "Great for students & founders"
+      ],
+      "urdu_voice": "کوڈنگ نہ آنے کے باوجود آپ اے آئی کی مدد سے چھوٹے کارآمد ٹولز خود بنا سکتے ہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 STEPS",
+      "heading": "Zero-Stress Build Loop",
+      "highlight_word": "Build",
+      "chart_data": [
+        {
+          "label": "SPEC",
+          "detail": "Write 4 plain bullet goals"
+        },
+        {
+          "label": "GENERATE",
+          "detail": "Build 1 working screen first"
+        },
+        {
+          "label": "TEST",
+          "detail": "Fix bugs one step at a time"
+        }
+      ],
+      "bullets": [
+        "Keep version 1 super tiny"
+      ],
+      "urdu_voice": "پہلے چار سادہ نکات لکھیں، ایک چھوٹی اسکرین بنوائیں، اور غلطیاں ایک ایک کر کے درست کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "BIG VS TINY",
+      "heading": "Finish Version 1 Today",
+      "highlight_word": "Version 1",
+      "chart_data": {
+        "left_title": "TOO BIG",
+        "left_points": [
+          "Build entire SaaS in 1 prompt"
+        ],
+        "right_title": "SMART",
+        "right_points": [
+          "Ship 1 tiny tool that works"
+        ]
+      },
+      "bullets": [
+        "Great portfolio proof"
+      ],
+      "urdu_voice": "پوری بڑی ایپ ایک ساتھ مانگنے کے بجائے پہلے ایک چھوٹا چلتا ہوا ٹول مکمل کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مزید آسان بلڈر گائیڈز کے لیے اے آئی ود آفتاب فالو کریں۔"
+    }
+  ]
+}

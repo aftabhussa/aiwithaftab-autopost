@@ -1,0 +1,75 @@
+{
+  "id": "cloned_excel_ai_17",
+  "pillar": "AI_CAREER_INCOME",
+  "topic": "OFFICE WORK AI",
+  "title": "AI FOR EXCEL & SHEETS",
+  "highlight": "FIX MESSY DATA FAST",
+  "caption": "Excel formulas ya messy columns pe ghante zaya ho rahe hain? Column names aur 3 sample rows paste karo — exact formula aur cleanup instant! Office friend ko share karo & @aiwithaftab follow karo.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "OFFICE WORK AI",
+      "heading": "Stop Struggling With Excel Formulas",
+      "highlight_word": "Excel",
+      "bullets": [
+        "Clean sheets in 2 minutes"
+      ],
+      "urdu_voice": "ایکسل فارمولوں اور گندی شیٹس پر گھنٹے ضائع کرنا بند کریں اور دو منٹ میں کام ختم کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 STEP TRICK",
+      "heading": "How to Ask AI Properly",
+      "highlight_word": "Properly",
+      "chart_data": [
+        {
+          "label": "COLUMNS",
+          "detail": "Share exact header names"
+        },
+        {
+          "label": "SAMPLE",
+          "detail": "Paste 3 fake example rows"
+        },
+        {
+          "label": "RESULT",
+          "detail": "Ask for formula + explain"
+        }
+      ],
+      "bullets": [
+        "Never paste private client IDs"
+      ],
+      "urdu_voice": "کالم کے نام اور تین فرضی مثالیں دیں، پھر فارمولا اور اس کی وضاحت ایک ساتھ مانگ لیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "OLD VS SMART",
+      "heading": "Zero Trial & Error",
+      "highlight_word": "Zero",
+      "chart_data": {
+        "left_title": "OLD WAY",
+        "left_points": [
+          "Googling syntax for 40 min"
+        ],
+        "right_title": "AI WAY",
+        "right_points": [
+          "Working formula + test check"
+        ]
+      },
+      "bullets": [
+        "Test on 5 rows before copy"
+      ],
+      "urdu_voice": "اصل ڈیٹا پر لگانے سے پہلے پانچ سطروں پر فارمولا ضرور چیک کر لیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مزید دفتری اے آئی ٹپس کے لیے اے آئی ود آفتاب فالو کریں اور دفتر کے دوست کو شیئر کریں۔"
+    }
+  ]
+}

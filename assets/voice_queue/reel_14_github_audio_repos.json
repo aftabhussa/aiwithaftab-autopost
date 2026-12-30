@@ -1,0 +1,75 @@
+{
+  "id": "cloned_github_audio_14",
+  "pillar": "AI_TOOLS",
+  "topic": "GITHUB REPOS",
+  "title": "TOP GITHUB AUDIO TOOLS",
+  "highlight": "FREE VOICE & SUBTITLES",
+  "caption": "Yeh 3 famous FREE GitHub audio repos creators ke thousands bacha rahe hain: OmniVoice (Urdu cloning), Whisper (subtitles), aur FFmpeg (clean mix)! Comment 'REPO' for more free GitHub finds & follow @aiwithaftab.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "GITHUB REPOS",
+      "heading": "3 Free GitHub Tools for Creators",
+      "highlight_word": "Free",
+      "bullets": [
+        "Zero subscription voice stack"
+      ],
+      "urdu_voice": "گٹ ہب پر موجود یہ تین مفت آڈیو ٹولز تخلیق کاروں کے بہت سے پیسے بچا سکتے ہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "AUDIO STACK",
+      "heading": "Must-Bookmark Repos",
+      "highlight_word": "Bookmark",
+      "chart_data": [
+        {
+          "label": "OMNIVOICE",
+          "detail": "Free Urdu voice cloning"
+        },
+        {
+          "label": "WHISPER",
+          "detail": "Fast speech-to-text captions"
+        },
+        {
+          "label": "FFMPEG",
+          "detail": "Clean mix & loudness norm"
+        }
+      ],
+      "bullets": [
+        "All free & open-source"
+      ],
+      "urdu_voice": "اومنی وائس اردو وائس کلوننگ، وسپر تیز سب ٹائٹل، اور ایف ایف ایم پیگ صاف آڈیو مکسنگ کے لیے بہترین ہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "PAID VS OPEN",
+      "heading": "Build for $0/Month",
+      "highlight_word": "$0/Month",
+      "chart_data": {
+        "left_title": "SAAS STACK",
+        "left_points": [
+          "3 separate monthly bills"
+        ],
+        "right_title": "GITHUB STACK",
+        "right_points": [
+          "Free on Colab & local PC"
+        ]
+      },
+      "bullets": [
+        "Save this repo shortlist"
+      ],
+      "urdu_voice": "تین الگ سبسکرپشنز لینے کے بجائے یہ مفت اوپن سورس ٹولز اپنے کام میں شامل کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "ایسے مفت گٹ ہب ریپوز روز جاننے کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ میں ریپو لکھیں۔"
+    }
+  ]
+}

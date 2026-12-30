@@ -1,0 +1,75 @@
+{
+  "id": "cloned_agents_chat_21",
+  "pillar": "AI_AUTOMATION",
+  "topic": "AI AGENTS",
+  "title": "CHATBOT VS AI AGENT",
+  "highlight": "UNDERSTAND IN 20 SEC",
+  "caption": "Chatbot sirf jawab deta hai — AI Agent asli kaam poora karta hai! Farq 20 seconds mein samjho aur apne builder dost ko send karo. Follow @aiwithaftab for simple Urdu AI guides!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI AGENTS",
+      "heading": "Chatbot vs AI Agent: Real Difference",
+      "highlight_word": "Difference",
+      "bullets": [
+        "Plain Urdu explanation"
+      ],
+      "urdu_voice": "چیٹ بوٹ صرف سوال کا جواب دیتا ہے، جبکہ اے آئی ایجنٹ خود قدم اٹھا کر کام مکمل کرتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "AGENT LOOP",
+      "heading": "How It Takes Action",
+      "highlight_word": "Action",
+      "chart_data": [
+        {
+          "label": "GOAL",
+          "detail": "Check lead & draft reply"
+        },
+        {
+          "label": "TOOLS",
+          "detail": "Reads sheet + sends API"
+        },
+        {
+          "label": "GUARD",
+          "detail": "Stops for approval if risky"
+        }
+      ],
+      "bullets": [
+        "Tools turn text into work"
+      ],
+      "urdu_voice": "ایجنٹ ہدف پڑھتا ہے، ٹولز یا شیٹس استعمال کرتا ہے، اور بڑے فیصلوں پر اجازت مانگتا ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "COMPARE",
+      "heading": "Know What to Build",
+      "highlight_word": "Build",
+      "chart_data": {
+        "left_title": "CHATBOT",
+        "left_points": [
+          "Talks inside one chat box"
+        ],
+        "right_title": "AI AGENT",
+        "right_points": [
+          "Connects apps & finishes tasks"
+        ]
+      },
+      "bullets": [
+        "Start small with 1 tool"
+      ],
+      "urdu_voice": "پہلے صرف ایک ٹول سے سادہ ایجنٹ بنائیں، پھر آہستہ آہستہ مزید کام جوڑیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "آسان اردو میں اے آئی ایجنٹس سیکھنے کے لیے اے آئی ود آفتاب فالو کریں۔"
+    }
+  ]
+}

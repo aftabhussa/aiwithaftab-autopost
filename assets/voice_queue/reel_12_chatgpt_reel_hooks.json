@@ -1,0 +1,75 @@
+{
+  "id": "cloned_chatgpt_hooks_12",
+  "pillar": "AI_TOOLS",
+  "topic": "CHATGPT HOOKS",
+  "title": "CHATGPT REEL HOOKS",
+  "highlight": "STOP THE SCROLL FAST",
+  "caption": "Pehle 2 seconds weak hon to puri Reel dead ho jati hai! ChatGPT se yeh 3 hook angles generate karo aur views ka farq dekho. Roz growth hacks ke liye @aiwithaftab follow karo. Comment 'HOOK' for my prompt!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "CHATGPT HOOKS",
+      "heading": "Fix Dead First 2 Seconds With ChatGPT",
+      "highlight_word": "2",
+      "bullets": [
+        "Better hooks double retention"
+      ],
+      "urdu_voice": "اگر ویڈیو کے پہلے دو سیکنڈ کمزور ہوں تو لوگ فوراً اسکرول کر جاتے ہیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 HOOK TYPES",
+      "heading": "Ask ChatGPT for These",
+      "highlight_word": "These",
+      "chart_data": [
+        {
+          "label": "PAIN HOOK",
+          "detail": "Name the exact wasted hour"
+        },
+        {
+          "label": "CONTRAST",
+          "detail": "Old slow way vs fast AI way"
+        },
+        {
+          "label": "PROOF",
+          "detail": "Lead straight with the result"
+        }
+      ],
+      "bullets": [
+        "Pick the sharpest 7-word line"
+      ],
+      "urdu_voice": "چیٹ جی پی ٹی سے ہمیشہ تین ہکس بنوائیں: وقت کا نقصان، پرانا بمقابلہ نیا، اور سیدھا نتیجہ۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "WEAK VS SHARP",
+      "heading": "Cut Throat-Clearing",
+      "highlight_word": "Sharp",
+      "chart_data": {
+        "left_title": "WEAK INTRO",
+        "left_points": [
+          "Hey guys welcome to video"
+        ],
+        "right_title": "STRONG HOOK",
+        "right_points": [
+          "Stop wasting 2 hrs editing"
+        ]
+      },
+      "bullets": [
+        "Start directly on value"
+      ],
+      "urdu_voice": "ہیلو گائز کہنے کے بجائے پہلی ہی لائن میں مسئلہ اور اس کا حل بتائیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مزید گروتھ ٹپس کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ میں ہک لکھ کر پرامپٹ لیں۔"
+    }
+  ]
+}

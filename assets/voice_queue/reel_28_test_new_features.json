@@ -1,0 +1,75 @@
+{
+  "id": "cloned_test_features_28",
+  "pillar": "AI_LEARNING",
+  "topic": "NEW AI LAUNCHES",
+  "title": "TEST NEW AI LAUNCHES",
+  "highlight": "IGNORE DEMO HYPE",
+  "caption": "Har hafte naya AI model launch hota hai — promo clip dekhne ke bajaye yeh 3-check real test lagao aur jaano kaunsa waqai better hai! Save karo & @aiwithaftab follow karo.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "NEW AI LAUNCHES",
+      "heading": "Stop Falling for Flashy AI Launch Demos",
+      "highlight_word": "Flashy",
+      "bullets": [
+        "10-minute reality test"
+      ],
+      "urdu_voice": "ہر نئے اے آئی ماڈل کی پرومو ویڈیو دیکھ کر ٹول بدلنا بند کریں، پہلے دس منٹ کا ٹیسٹ لگائیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 REAL TESTS",
+      "heading": "Benchmark on Your Work",
+      "highlight_word": "Work",
+      "chart_data": [
+        {
+          "label": "SAME TASK",
+          "detail": "Test 1 real weekly chore"
+        },
+        {
+          "label": "SPEED",
+          "detail": "Check latency & edits needed"
+        },
+        {
+          "label": "COST",
+          "detail": "Compare free limit & API bill"
+        }
+      ],
+      "bullets": [
+        "Keep winners, skip hype"
+      ],
+      "urdu_voice": "اپنا ایک اصلی کام دونوں ماڈلز پر چلائیں، وقت، درستگی اور لاگت کا صاف موازنہ کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "HYPE VS TRUTH",
+      "heading": "Practical Builders Win",
+      "highlight_word": "Practical",
+      "chart_data": {
+        "left_title": "DEMO CLIP",
+        "left_points": [
+          "Cherry-picked lab puzzle"
+        ],
+        "right_title": "REAL TEST",
+        "right_points": [
+          "Your actual email, sheet or edit"
+        ]
+      },
+      "bullets": [
+        "Trust results over tweets"
+      ],
+      "urdu_voice": "لیب کے نمائشی سوال کے بجائے اپنے روزمرہ کام کے نتیجے پر بھروسا کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "تازہ اے آئی اپڈیٹس کے سادہ ریویوز کے لیے اے آئی ود آفتاب فالو کریں۔"
+    }
+  ]
+}

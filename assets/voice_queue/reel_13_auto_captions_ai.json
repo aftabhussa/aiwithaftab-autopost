@@ -1,0 +1,75 @@
+{
+  "id": "cloned_auto_captions_13",
+  "pillar": "AI_AUTOMATION",
+  "topic": "AI CAPTIONS",
+  "title": "FREE AUTO CAPTIONS",
+  "highlight": "WHISPER + FFMPEG",
+  "caption": "Paid caption apps ke monthly bill se jaan chhurao — Whisper + FFmpeg se accurate word-level subtitles bilkul FREE lagao! Save kar lo aur @aiwithaftab follow karo roz aise $0 editing workflows ke liye. Kya aap captions lagate ho?",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "AI CAPTIONS",
+      "heading": "Stop Paying for Reel Caption Apps",
+      "highlight_word": "Paying",
+      "bullets": [
+        "100% free open-source stack"
+      ],
+      "urdu_voice": "ہر مہینے کیپشن ایپس کو پیسے دینے کے بجائے وسپر اور ایف ایف ایم پیگ بالکل مفت استعمال کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "FREE FLOW",
+      "heading": "Accurate Subtitles at $0",
+      "highlight_word": "$0",
+      "chart_data": [
+        {
+          "label": "EXTRACT",
+          "detail": "Pull clean audio track"
+        },
+        {
+          "label": "WHISPER",
+          "detail": "Create synced timestamps"
+        },
+        {
+          "label": "BURN IN",
+          "detail": "Bold high-contrast captions"
+        }
+      ],
+      "bullets": [
+        "Readable even on mute"
+      ],
+      "urdu_voice": "آڈیو الگ کریں، وسپر سے ٹائم اسٹیمپ بنائیں، اور ایف ایف ایم پیگ سے صاف بولڈ سب ٹائٹل لگا دیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "PAID VS FREE",
+      "heading": "Own Your Pipeline",
+      "highlight_word": "Own",
+      "chart_data": {
+        "left_title": "PAID APPS",
+        "left_points": [
+          "Watermarks & monthly fees"
+        ],
+        "right_title": "OPEN SOURCE",
+        "right_points": [
+          "Unlimited HD exports free"
+        ]
+      },
+      "bullets": [
+        "Works for Urdu & English"
+      ],
+      "urdu_voice": "واٹر مارک اور ماہانہ فیس کے بغیر لامحدود ویڈیوز پر صاف سب ٹائٹل حاصل کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مفت اے آئی ایڈیٹنگ سیکھنے کے لیے اے آئی ود آفتاب فالو کریں اور یہ ویڈیو محفوظ کریں۔"
+    }
+  ]
+}

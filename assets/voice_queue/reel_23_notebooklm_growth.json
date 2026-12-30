@@ -1,0 +1,75 @@
+{
+  "id": "cloned_notebooklm_23",
+  "pillar": "AI_TOOLS",
+  "topic": "GROWING TOOLS",
+  "title": "NOTEBOOKLM FOR STUDY",
+  "highlight": "ZERO GUESSING ANSWERS",
+  "caption": "Students aur researchers ke liye NotebookLM abhi sab se fastest-growing free tool hai — PDFs aur YouTube links dalo aur cited guide + audio summary pao! Student dost ko share karo & @aiwithaftab follow karo.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "GROWING TOOLS",
+      "heading": "Study 2x Faster With NotebookLM",
+      "highlight_word": "Faster",
+      "bullets": [
+        "Answers only from your files"
+      ],
+      "urdu_voice": "اسٹوڈنٹس اور ریسرچرز کے لیے نوٹ بک ایل ایم اس وقت سب سے مفید مفت ٹولز میں سے ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 USE CASES",
+      "heading": "Upload Your Own Sources",
+      "highlight_word": "Own",
+      "chart_data": [
+        {
+          "label": "NOTES",
+          "detail": "Turn PDFs into quiz points"
+        },
+        {
+          "label": "AUDIO",
+          "detail": "Listen like a short podcast"
+        },
+        {
+          "label": "CITED",
+          "detail": "Click exact source quote"
+        }
+      ],
+      "bullets": [
+        "No random internet guesses"
+      ],
+      "urdu_voice": "اپنی پی ڈی ایف اپ لوڈ کریں، کوئز بنائیں، اور آڈیو خلاصہ سفر کے دوران سن لیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "GOOGLE VS DOCS",
+      "heading": "Grounded Learning Wins",
+      "highlight_word": "Grounded",
+      "chart_data": {
+        "left_title": "OPEN CHAT",
+        "left_points": [
+          "Mixes random web claims"
+        ],
+        "right_title": "NOTEBOOKLM",
+        "right_points": [
+          "Sticks strictly to your PDFs"
+        ]
+      },
+      "bullets": [
+        "Free for students right now"
+      ],
+      "urdu_voice": "عام چیٹ میں اندازے آ جاتے ہیں، نوٹ بک ایل ایم صرف آپ کی فائلوں سے جواب دیتا ہے۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مزید مفت ٹولز جاننے کے لیے اے آئی ود آفتاب فالو کریں اور دوست کو شیئر کریں۔"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "cloned_emails_ai_18",
+  "pillar": "AI_CAREER_INCOME",
+  "topic": "OFFICE EMAILS",
+  "title": "WRITE EMAILS 5X FAST",
+  "highlight": "ZERO ROBOTIC TONE",
+  "caption": "Client email likhne mein 20 minute lagte hain ya AI robotic lagta hai? Yeh 3-line structure use karo: rough bullets + tone + 1 clear ask! Save karo & @aiwithaftab follow karo.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "OFFICE EMAILS",
+      "heading": "Stop Sending Robotic AI Emails",
+      "highlight_word": "Robotic",
+      "bullets": [
+        "Clear human replies in 30s"
+      ],
+      "urdu_voice": "کلائنٹ کو ای میل لکھنے میں بیس منٹ لگانے کی ضرورت نہیں، اور نہ ہی روبوٹک لہجہ استعمال کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 LINE FORMULA",
+      "heading": "Copy-Paste Email Rule",
+      "highlight_word": "Formula",
+      "chart_data": [
+        {
+          "label": "BULLETS",
+          "detail": "Give 3 messy raw points"
+        },
+        {
+          "label": "TONE",
+          "detail": "Direct, polite, max 5 lines"
+        },
+        {
+          "label": "ACTION",
+          "detail": "1 clear deadline at bottom"
+        }
+      ],
+      "bullets": [
+        "Always read once before sending"
+      ],
+      "urdu_voice": "تین سادہ پوائنٹس، نرم مگر مختصر لہجہ، اور آخر میں صرف ایک واضح ڈیڈ لائن مانگیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "BEFORE VS AFTER",
+      "heading": "Short Emails Get Replies",
+      "highlight_word": "Short",
+      "chart_data": {
+        "left_title": "LONG AI",
+        "left_points": [
+          "I hope this email finds you..."
+        ],
+        "right_title": "CRISP HUMAN",
+        "right_points": [
+          "Clear point + exact next step"
+        ]
+      },
+      "bullets": [
+        "Never copy stiff clichés"
+      ],
+      "urdu_voice": "لمبے رسمی جملے نکال کر سیدھی بات لکھیں، اس سے جواب جلدی ملتا ہے۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "روز ایک کاپی پیسٹ آفس ٹرک کے لیے اے آئی ود آفتاب فالو کریں۔"
+    }
+  ]
+}

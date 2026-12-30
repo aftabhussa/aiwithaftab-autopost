@@ -1,0 +1,75 @@
+{
+  "id": "cloned_github_docs_16",
+  "pillar": "AI_TOOLS",
+  "topic": "GITHUB REPOS",
+  "title": "GITHUB DOCS & PDF AI",
+  "highlight": "TURN FILES INTO ANSWERS",
+  "caption": "Lambe PDFs, Word docs aur lecture notes parhne ka time nahi? Free local RAG aur document tools se seedha exact citation nikal lo! Save karo aur @aiwithaftab follow karo. Comment 'PDF' agar guide chahiye!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "GITHUB REPOS",
+      "heading": "Stop Reading 100-Page PDFs by Hand",
+      "highlight_word": "100-Page",
+      "bullets": [
+        "Search docs with AI citations"
+      ],
+      "urdu_voice": "سو صفحے کی پی ڈی ایف ہاتھ سے پڑھنے کے بجائے اوپن سورس ڈاکیومنٹ ٹولز سے فوراً جواب نکالیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "SIMPLE STACK",
+      "heading": "Private Doc Q&A Flow",
+      "highlight_word": "Private",
+      "chart_data": [
+        {
+          "label": "EXTRACT",
+          "detail": "Clean text from PDF & docs"
+        },
+        {
+          "label": "CHUNK",
+          "detail": "Split files into small topics"
+        },
+        {
+          "label": "CITE",
+          "detail": "Answer only with source page"
+        }
+      ],
+      "bullets": [
+        "Works privately on your files"
+      ],
+      "urdu_voice": "فائل کا متن نکالیں، اسے چھوٹے حصوں میں بانٹیں، اور صرف مستند حوالے کے ساتھ جواب حاصل کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "MANUAL VS AI",
+      "heading": "Find Facts in Seconds",
+      "highlight_word": "Seconds",
+      "chart_data": {
+        "left_title": "MANUAL SEARCH",
+        "left_points": [
+          "Scrolling pages for 1 clause"
+        ],
+        "right_title": "CITED Q&A",
+        "right_points": [
+          "Exact answer + page reference"
+        ]
+      },
+      "bullets": [
+        "Great for students & teams"
+      ],
+      "urdu_voice": "طلبہ اور دفتری ٹیموں کے لیے حوالہ شدہ جوابات گھنٹوں کا وقت بچا لیتے ہیں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مفت ریسرچ ٹولز کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ میں پی ڈی ایف لکھیں۔"
+    }
+  ]
+}

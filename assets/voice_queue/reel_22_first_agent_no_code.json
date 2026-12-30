@@ -1,0 +1,75 @@
+{
+  "id": "cloned_first_agent_22",
+  "pillar": "AI_AUTOMATION",
+  "topic": "BUILD AI AGENT",
+  "title": "BUILD YOUR 1ST AGENT",
+  "highlight": "ZERO COMPLEX MATH",
+  "caption": "Pehla AI Agent banana Rocket Science nahi — bas 1 trigger, 1 AI step, aur 1 action connect karo! Save karo aur comment 'AGENT' agar step-by-step chart chahiye. Follow @aiwithaftab!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "BUILD AI AGENT",
+      "heading": "Build Your First AI Agent Today",
+      "highlight_word": "First",
+      "bullets": [
+        "No PhD or heavy math"
+      ],
+      "urdu_voice": "اپنا پہلا اے آئی ایجنٹ بنانا مشکل نہیں، بس تین سادہ حصے جوڑ دیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "MINIMAL FLOW",
+      "heading": "3-Block Beginner Agent",
+      "highlight_word": "3-Block",
+      "chart_data": [
+        {
+          "label": "TRIGGER",
+          "detail": "Google Form submission"
+        },
+        {
+          "label": "SUMMARIZE",
+          "detail": "AI extracts key lead info"
+        },
+        {
+          "label": "NOTIFY",
+          "detail": "Send clean summary to phone"
+        }
+      ],
+      "bullets": [
+        "Runs automatically in background"
+      ],
+      "urdu_voice": "گوگل فارم سے ٹرگر لیں، اے آئی سے خلاصہ بنوائیں، اور سیدھا اپنے فون پر پیغام بھیجیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "SIMPLE VS COMPLEX",
+      "heading": "Ship Small First",
+      "highlight_word": "Small",
+      "chart_data": {
+        "left_title": "OVERBUILT",
+        "left_points": [
+          "10 agents crashing daily"
+        ],
+        "right_title": "CLEAN START",
+        "right_points": [
+          "1 reliable trigger-to-alert flow"
+        ]
+      },
+      "bullets": [
+        "Reliability wins clients"
+      ],
+      "urdu_voice": "دس پیچیدہ ایجنٹ بنانے کے بجائے پہلے ایک چھوٹا اور مضبوط ورک فلو لائیو کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مزید ایجنٹ ٹیوٹوریلز کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ میں ایجنٹ لکھیں۔"
+    }
+  ]
+}

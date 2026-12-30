@@ -1,0 +1,75 @@
+{
+  "id": "cloned_antigravity_edit_10",
+  "pillar": "AI_AUTOMATION",
+  "topic": "VIDEO EDITING",
+  "title": "EDIT WITH ANTIGRAVITY",
+  "highlight": "REELS IN 10 MINUTES",
+  "caption": "CapCut pe 2 ghante lagane band karo — Antigravity + FFmpeg se silence cut, captions aur ducked music ek workflow mein lagao! Roz 1 real AI editing trick ke liye @aiwithaftab follow kar lo. Aap CapCut use karte ho (A) ya AI workflow (B)?",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "VIDEO EDITING",
+      "heading": "Cut 2 Hours of Video Editing to 10 Min",
+      "highlight_word": "10",
+      "bullets": [
+        "Antigravity + FFmpeg pipeline"
+      ],
+      "urdu_voice": "دو گھنٹے کی ویڈیو ایڈیٹنگ اب اینٹی گریویٹی اور ایف ایف ایم پیگ سے صرف دس منٹ میں ہو جاتی ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "3 STEP FLOW",
+      "heading": "Automated Reel Pipeline",
+      "highlight_word": "Pipeline",
+      "chart_data": [
+        {
+          "label": "AUTO TRIM",
+          "detail": "Cut dead pauses & breaths"
+        },
+        {
+          "label": "CAPTIONS",
+          "detail": "Burn bold synced subtitles"
+        },
+        {
+          "label": "MIX",
+          "detail": "Duck music under voice"
+        }
+      ],
+      "bullets": [
+        "Zero manual timeline dragging"
+      ],
+      "urdu_voice": "پہلے خاموشی اور سانسیں خود بخود کاٹیں، پھر کیپشنز لگائیں، اور آخر میں آواز کے نیچے میوزک ڈک کر دیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "MANUAL VS AI",
+      "heading": "Work Smart, Not Slow",
+      "highlight_word": "Smart",
+      "chart_data": {
+        "left_title": "MANUAL EDIT",
+        "left_points": [
+          "2 hours cutting every pause"
+        ],
+        "right_title": "AI PIPELINE",
+        "right_points": [
+          "Clean 1080x1920 in minutes"
+        ]
+      },
+      "bullets": [
+        "Repeatable for every Reel"
+      ],
+      "urdu_voice": "بار بار ٹائم لائن کاٹنے کے بجائے ایک بار ورک فلو بنائیں اور ہر ویڈیو منٹوں میں تیار کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "روز ایک اے آئی ایڈیٹنگ ٹرک کے لیے اے آئی ود آفتاب فالو کریں اور کمنٹ میں اے یا بی لکھیں۔"
+    }
+  ]
+}

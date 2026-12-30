@@ -1,0 +1,75 @@
+{
+  "id": "cloned_perplexity_24",
+  "pillar": "AI_TOOLS",
+  "topic": "GROWING TOOLS",
+  "title": "SEARCH SMARTER WITH AI",
+  "highlight": "PERPLEXITY WORKFLOW",
+  "caption": "20 browser tabs khol kar facts dhoondhne ka zamana gaya! Perplexity har jawab ke neeche verified clickable sources deta hai — save karo aur @aiwithaftab follow karo.",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "GROWING TOOLS",
+      "heading": "Replace 20 Browser Tabs With 1 Search",
+      "highlight_word": "1",
+      "bullets": [
+        "Cited live web research"
+      ],
+      "urdu_voice": "ایک سوال کے لیے بیس ٹیبز کھولنے کے بجائے پرپلیکسٹی سے حوالے کے ساتھ سیدھا جواب لیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "PRO HABIT",
+      "heading": "Check Facts Quickly",
+      "highlight_word": "Quickly",
+      "chart_data": [
+        {
+          "label": "ASK CLEAR",
+          "detail": "Include country & year"
+        },
+        {
+          "label": "VERIFY",
+          "detail": "Click top 2 cited links"
+        },
+        {
+          "label": "COMPARE",
+          "detail": "Ask for a short pros table"
+        }
+      ],
+      "bullets": [
+        "Always check key dates & prices"
+      ],
+      "urdu_voice": "سوال میں سال اور ملک ضرور لکھیں، پھر دیے گئے دو مستند لنکس ایک نظر خود دیکھ لیں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "OLD VS FAST",
+      "heading": "Research in 60 Seconds",
+      "highlight_word": "60",
+      "chart_data": {
+        "left_title": "20 TABS",
+        "left_points": [
+          "Slow SEO blog clutter"
+        ],
+        "right_title": "CITED AI",
+        "right_points": [
+          "Direct answer + real links"
+        ]
+      },
+      "bullets": [
+        "Ideal for founders & students"
+      ],
+      "urdu_voice": "بلاگز میں گم ہونے کے بجائے ساٹھ سیکنڈ میں صاف خلاصہ اور اصل لنک حاصل کریں۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "مزید کام کے اے آئی ٹولز کے لیے اے آئی ود آفتاب فالو کریں۔"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "cloned_routine_ai_20",
+  "pillar": "AI_LEARNING",
+  "topic": "DAILY ROUTINE",
+  "title": "15 MIN DAILY AI HABIT",
+  "highlight": "BEAT OVERWHELM FAST",
+  "caption": "AI seekhne ke liye roz 4 ghante nahi chahiye — sirf 15 minute ki simple routine kafi hai! Save kar lo aur kal subah se try karo. Follow @aiwithaftab roz aise easy tips ke liye!",
+  "scenes": [
+    {
+      "role": "intro",
+      "label": "DAILY ROUTINE",
+      "heading": "The 15-Minute Daily AI Routine",
+      "highlight_word": "15-Minute",
+      "bullets": [
+        "Consistency beats courses"
+      ],
+      "urdu_voice": "اے آئی سیکھنے کے لیے روز چار گھنٹے نہیں، صرف پندرہ منٹ کی سادہ روٹین کافی ہے۔"
+    },
+    {
+      "role": "point",
+      "visual": "flow_diagram",
+      "label": "DAILY SPLIT",
+      "heading": "Morning to Evening Plan",
+      "highlight_word": "Plan",
+      "chart_data": [
+        {
+          "label": "3 MIN",
+          "detail": "Sort top 3 daily priorities"
+        },
+        {
+          "label": "7 MIN",
+          "detail": "Automate 1 email or sheet"
+        },
+        {
+          "label": "5 MIN",
+          "detail": "Save 1 prompt that worked"
+        }
+      ],
+      "bullets": [
+        "Zero burnout, real daily skill"
+      ],
+      "urdu_voice": "تین منٹ میں ترجیحات طے کریں، سات منٹ میں ایک کام آسان بنائیں، اور پانچ منٹ میں بہترین پرامپٹ محفوظ کریں۔"
+    },
+    {
+      "role": "point",
+      "visual": "comparison",
+      "label": "HYPE VS HABIT",
+      "heading": "Build Muscle Memory",
+      "highlight_word": "Habit",
+      "chart_data": {
+        "left_title": "RANDOM SCROLL",
+        "left_points": [
+          "Saving 50 unused reels"
+        ],
+        "right_title": "15 MIN HABIT",
+        "right_points": [
+          "Applying 1 real trick daily"
+        ]
+      },
+      "bullets": [
+        "Compounds fast in 30 days"
+      ],
+      "urdu_voice": "پچاس ریلز محفوظ کر کے چھوڑنے سے بہتر ہے روز صرف ایک ٹرک استعمال کر لینا۔"
+    },
+    {
+      "role": "outro",
+      "label": "AI WITH AFTAB",
+      "heading": "Follow @aiwithaftab",
+      "bullets": [
+        "Daily AI Tools · Video · Agents · Repos"
+      ],
+      "urdu_voice": "ایسی آسان روٹین ٹپس کے لیے اے آئی ود آفتاب فالو کریں اور کل سے شروع کریں۔"
+    }
+  ]
+}
