@@ -1112,6 +1112,29 @@
       ],
       "status": "PARTIAL",
       "published_at": "2026-12-30T18:02:13.354304+05:00"
+    },
+    {
+      "date": "2026-12-31",
+      "slot": 1,
+      "id": "ai_2026-12-31_01_ai_tools",
+      "pillar": "AI_TOOLS",
+      "layout": "checklist",
+      "style": "electric_blue_hud_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "4 AI INCOME STREAMS",
+      "highlight": "WORKFLOW BLUEPRINT",
+      "rel_image": "posts/2026-12-31/slot_01_ai_2026-12-31_01_ai_tools.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-31/slot_01_ai_2026-12-31_01_ai_tools.jpg",
+      "full_caption": "Local businesses are ready to pay for practical automation, but they do not want complicated tech jargon. They want systems that save time and cut daily operational costs.\n\nAgar aap apni digital services ko next level par le jana chahte hain, to yeh 4 high-demand paths follow karein:\n\n1. Video editing ops setup karein jo Antigravity aur Claude ke zariye repetitive cuts aur captions automate karein.\n2. Small business clients ke liye grounded FAQ bots banayein jo customer queries ka accurate jawab dein.\n3. Daily office tasks jese invoice sorting aur data entry ke liye basic workflows automate karein.\n4. Useful free GitHub repos ko pakad kar local brands ke liye customized solutions deploy karein.\n\nRoz 1 real AI workflow, GitHub repo ya editing trick seekhna ho to @aiwithaftab follow kar lo.\n\nComment 2027\n\n#AIWorkflow #TechTips #AIwithAftab #UrduTech",
+      "results": {
+        "facebook": "558140044038859_122204169968694385"
+      },
+      "errors": [
+        "Instagram publish failed: Meta API error 24/2207006: The requested resource does not exist"
+      ],
+      "status": "PARTIAL",
+      "published_at": "2026-12-31T03:13:17.948260+05:00"
     }
   ],
   "bank_cursor": 14,
