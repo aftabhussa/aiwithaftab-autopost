@@ -254,9 +254,26 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-30T09:30:48.350577+05:00"
+    },
+    {
+      "date": "2026-12-30",
+      "slot": 3,
+      "id": "li_stack_01",
+      "pillar": "DEEP_STACK",
+      "card_style": "text_only",
+      "title": "PICK THE RIGHT LAYER",
+      "highlight": "3 AGENT PATTERNS",
+      "rel_image": "",
+      "full_text": "Picking the heaviest agent framework is the fastest way to debug nondeterminism.\n\nNot every workflow needs autonomous planning. Match the abstraction strictly to how predictable the process actually is:\n1. LangChain create_agent: Best for bounded, single-loop tool calling where the task finishes in a few steps and middleware hooks enforce input, output, and retry limits.\n2. LangGraph stateful graphs: Best for production business flows that require explicit branches, typed state, persistence across pauses, and human-in-the-loop interrupts before irreversible writes.\n3. Deep Agents (AGENTS.md / SKILL.md): Best for long-horizon research, code, or multi-artifact workflows where scoped context files, sub-task delegation, and sandbox boundaries keep reasoning focused.\n\nMy default engineering rule stays boring: 70% deterministic code, 20% scoped agent, 10% human approval - backed by continuous LangSmith evals before any prompt or graph change ships.\n\nIf a simple router plus two typed Python functions solves the job, skip the autonomous loop entirely.\n\nWhat triggered your team to move from a single agent loop to an explicit stateful graph?\n\n#LangChain #LangGraph #AgenticAI #LangSmith #AIAgents",
+      "post_urn": "urn:li:share:7543971828579618816",
+      "image_urn": null,
+      "api_version": "202611",
+      "source": "content_bank",
+      "status": "LIVE",
+      "published_at": "2026-12-30T14:30:43.127038+05:00"
     }
   ],
-  "bank_cursor": 25,
+  "bank_cursor": 3,
   "news_urls": [
     "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
     "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/"
