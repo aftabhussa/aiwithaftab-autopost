@@ -190,12 +190,53 @@ def post_facebook_comment(fb_page_id: str, access_token: str, post_id: str, mess
         return None
 
 
+def upload_facebook_video_thumbnail(
+    fb_page_id: str,
+    access_token: str,
+    video_id: str,
+    thumb_path: str,
+    attempts: int = 3,
+) -> Optional[dict]:
+    """Attach a custom preferred cover thumbnail to a published Facebook video/Reel."""
+    import pathlib
+
+    p = pathlib.Path(thumb_path)
+    if not (video_id and p.exists()):
+        return None
+    page_token = _resolve_page_access_token(fb_page_id, access_token)
+    url = f"{_graph_base()}/{video_id}/thumbnails"
+    last_err = ""
+    for attempt in range(1, attempts + 1):
+        try:
+            with p.open("rb") as fh:
+                mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
+                resp = requests.post(
+                    url,
+                    data={"is_preferred": "true", "access_token": page_token},
+                    files={"source": (p.name, fh, mime)},
+                    timeout=60,
+                )
+            if resp.status_code == 200:
+                print(f"[meta] FB Reel thumbnail attached -> video_id={video_id} ({p.name})")
+                return resp.json()
+            last_err = _format_error(resp)
+            print(f"[meta] FB thumbnail attempt {attempt}/{attempts} warning: {last_err}")
+        except Exception as exc:
+            last_err = str(exc)
+            print(f"[meta] FB thumbnail attempt {attempt}/{attempts} error: {exc}")
+        if attempt < attempts:
+            time.sleep(4)
+    print(f"[meta] FB thumbnail skipped after {attempts} attempts on {video_id}: {last_err}")
+    return None
+
+
 def publish_instagram_reel(
     ig_user_id: str,
     access_token: str,
     video_url: str,
     caption: str,
     max_poll_seconds: int = 180,
+    cover_url: Optional[str] = None,
 ) -> dict:
     """Two-step Instagram Graph API REELS publish (create REELS container -> poll -> publish)."""
     base = _graph_base()
@@ -205,15 +246,20 @@ def publish_instagram_reel(
             f"Instagram 24h publishing quota reached ({quota['usage']}/{quota['total']}). Skipping safely."
         )
 
+    payload = {
+        "media_type": "REELS",
+        "video_url": video_url,
+        "caption": caption,
+        "share_to_feed": "true",
+        "access_token": access_token,
+    }
+    if cover_url:
+        payload["cover_url"] = cover_url
+        print(f"[meta] IG Reel using custom cover_url: {cover_url}")
+
     create_resp = requests.post(
         f"{base}/{ig_user_id}/media",
-        data={
-            "media_type": "REELS",
-            "video_url": video_url,
-            "caption": caption,
-            "share_to_feed": "true",
-            "access_token": access_token,
-        },
+        data=payload,
         timeout=60,
     )
     if create_resp.status_code != 200:

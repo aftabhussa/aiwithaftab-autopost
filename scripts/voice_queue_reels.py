@@ -36,9 +36,11 @@ from meta_publisher import (  # noqa: E402
     post_facebook_comment,
     publish_facebook_video,
     publish_instagram_reel,
+    upload_facebook_video_thumbnail,
     wait_for_public_image,
 )
 from reel_builder import render_urdu_reel_mp4  # noqa: E402
+from thumbnail_builder import render_thumbnail  # noqa: E402
 from run_autopost import (  # noqa: E402
     HASHTAG_POOLS,
     _pick_hashtags,
@@ -225,6 +227,15 @@ def cmd_prepare() -> None:
     out_path = day_dir / filename
     _, duration = render_urdu_reel_mp4(script, out_path, handle=handle, voice_audio_path=voice_path)
 
+    thumb_filename = f"vq_reel_{slot_num:02d}_{voice_path.stem}_thumb.jpg"
+    thumb_path = day_dir / thumb_filename
+    rel_thumb = ""
+    try:
+        render_thumbnail(script, thumb_path, orientation="vertical", use_ai=False, handle=handle)
+        rel_thumb = f"posts/{date_str}/{thumb_filename}"
+    except Exception as exc:
+        print(f"[voice_queue_reels] Thumbnail render warning ({exc}); continuing without custom cover.")
+
     clean_cap = _sanitize_handle_and_links(str(script.get("caption", "")).strip(), handle)
     tags = _pick_hashtags(pillar, date_str, slot_num + 10)
     full_caption = f"{clean_cap}\n\n{tags} #UrduAI"
@@ -242,6 +253,7 @@ def cmd_prepare() -> None:
         "audio_hash": audio_hash,
         "duration_sec": round(duration, 2),
         "rel_video": f"posts/{date_str}/{filename}",
+        "rel_thumb": rel_thumb,
         "full_caption": full_caption,
         "prepared_at": now.isoformat(),
     }
@@ -269,16 +281,32 @@ def cmd_publish() -> None:
     if not wait_for_public_image(video_url):
         raise RuntimeError(f"Reel MP4 did not become reachable via HTTPS in time: {video_url}")
 
+    rel_thumb = str(pending.get("rel_thumb", "")).strip()
+    thumb_url: Optional[str] = None
+    thumb_local = ROOT / "docs" / rel_thumb if rel_thumb else None
+    if rel_thumb:
+        cand_url = f"{base_url}/{rel_thumb}"
+        if wait_for_public_image(cand_url, timeout_seconds=90, interval=5):
+            thumb_url = cand_url
+        else:
+            print(f"[voice_queue_reels] Cover thumbnail URL not reachable yet: {cand_url}")
+
     results: Dict[str, dict] = {}
     errors: List[str] = []
+    thumb_status: Dict[str, str] = {}
 
     if fb_page_id:
         try:
             fb_cap = _sanitize_handle_and_links(pending["full_caption"], handle)
             results["facebook"] = publish_facebook_video(fb_page_id, token, video_url, pending["title"], fb_cap)
-            print(f"[voice_queue_reels] Facebook Reel OK -> {results['facebook']['post_id']}")
-            news_url = str(pending.get("news_url", "")).strip()
             fb_post_id = str(results["facebook"].get("post_id", ""))
+            print(f"[voice_queue_reels] Facebook Reel OK -> {fb_post_id}")
+            if fb_post_id and thumb_local and thumb_local.exists():
+                t_res = upload_facebook_video_thumbnail(fb_page_id, token, fb_post_id, str(thumb_local))
+                thumb_status["facebook"] = "custom" if t_res else "failed"
+            else:
+                thumb_status["facebook"] = "none"
+            news_url = str(pending.get("news_url", "")).strip()
             if news_url and fb_post_id:
                 post_facebook_comment(fb_page_id, token, fb_post_id, f"Source: {news_url}")
         except Exception as exc:
@@ -287,8 +315,11 @@ def cmd_publish() -> None:
 
     if ig_user_id:
         try:
-            results["instagram"] = publish_instagram_reel(ig_user_id, token, video_url, pending["full_caption"])
-            print(f"[voice_queue_reels] Instagram Reel OK -> {results['instagram']['post_id']}")
+            results["instagram"] = publish_instagram_reel(
+                ig_user_id, token, video_url, pending["full_caption"], cover_url=thumb_url
+            )
+            thumb_status["instagram"] = "cover_url" if thumb_url else "none"
+            print(f"[voice_queue_reels] Instagram Reel OK -> {results['instagram']['post_id']} (cover={thumb_status['instagram']})")
         except Exception as exc:
             errors.append(str(exc))
             print(f"[voice_queue_reels] IG ERROR {exc}")
@@ -317,6 +348,8 @@ def cmd_publish() -> None:
         "audio_hash": ah,
         "duration_sec": pending["duration_sec"],
         "rel_video": pending["rel_video"],
+        "rel_thumb": rel_thumb,
+        "thumbnail_status": thumb_status,
         "video_url": video_url,
         "results": {k: v.get("post_id") for k, v in results.items()},
         "errors": errors,

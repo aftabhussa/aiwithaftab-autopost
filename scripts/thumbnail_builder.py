@@ -1,19 +1,24 @@
 """
-High-CTR Editorial Tech Thumbnail Builder for AI With Aftab (@ai_with_aftab).
+Viral Yellow-Ribbon Thumbnail Builder for AI With Aftab (@aiwithaftab).
 
-Matches Aftab's approved reference design (1080x1920 vertical Shorts + 1280x720 landscape):
-  - Deep obsidian-to-emerald-teal dark gradient + fine blueprint grid + concentric radar rings
-  - Hero 2-line tilted headline block:
-      * Line 1: Bold condensed white uppercase (Bebas Neue / Archivo Black) + 3 sparkle burst rays
-      * Line 2: Massive rounded highlighter-yellow banner with dark toggle icon chip + bold black text
-  - Middle infographic stage (auto-extracted from every video's script JSON):
-      * Left: Tilted dark smartphone/settings card with glowing emerald border & 4 ON/OFF toggle rows
-      * Right: 4 slightly tilted color-coded callout cards linked by dashed leader lines
-  - Lower-center: Aftab's navy-kurta arms-crossed studio cutout (assets/aftab_kurta_cutout.png)
-    with soft diffused emerald-teal rim glow
-  - Bottom-right: Sleek dark channel pill (logo + AI With Aftab + @ai_with_aftab)
+Matches the approved `5_instagram_settings` thumbnail look across EVERY video:
+  - Facebook Reels (1080x1920)
+  - Instagram Reels (1080x1920 cover_url)
+  - YouTube Shorts (1080x1920 thumbnails.set)
+  - YouTube Landscape Videos (1280x720 thumbnails.set)
 
-Pure Pillow ($0/month, GitHub Actions ready, JPEG < 2 MB for YouTube thumbnails.set).
+Visual DNA:
+  - Dark obsidian #04070B with emerald/cyan/blue/gold radial glow (crimson tint for news)
+  - Subtle 64px blueprint grid, concentric aura rings, soft bokeh orbs
+  - Slanted bold white Bebas Neue top headline with yellow/cyan spark bursts
+  - Tilted yellow ribbon banner (gradient fill, black border, hard offset shadow, vector icon)
+  - Center tilted glowing card (4 rows with realistic ON/OFF toggles) linked by dashed
+    Bezier connectors to 4 rotated neon callout pills (vector ✓, ✓, ✕, ★ icons)
+  - Aftab Hussain's real navy-kurta cutout (assets/avatars/aftab_navy_kurta_gold.png)
+    with emerald/cyan backlight glow and clean bottom fade
+  - Bottom-right brand pill (AI With Aftab · @aiwithaftab)
+
+Pure Pillow ($0/month, fast on GitHub Actions Ubuntu with zero browser overhead).
 """
 
 from __future__ import annotations
@@ -23,56 +28,53 @@ import pathlib
 import re
 from typing import List, Optional, Tuple
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
 FONTS_DIR = ASSETS_DIR / "fonts"
-KURTA_CUTOUT_PATH = ASSETS_DIR / "aftab_kurta_cutout.png"
-FALLBACK_CUTOUT_PATH = ASSETS_DIR / "aftab_portrait_cutout.png"
+CUTOUT_CANDIDATES = [
+    ASSETS_DIR / "avatars" / "aftab_navy_kurta_gold.png",
+    ASSETS_DIR / "aftab_portrait_cutout.png",
+]
 LOGO_PATH = ASSETS_DIR / "ai_with_aftab_logo.png"
 
-BG_DARK = (3, 9, 12)
-PANEL_DARK = (10, 17, 22)
-WHITE = (255, 255, 255)
-INK = (8, 10, 12)
-YELLOW = (249, 223, 80)
-YELLOW_DEEP = (232, 192, 42)
+# Palette — exact match to _ig5_thumb_hf/index.html
+BG = (4, 7, 11)
+CARD_BG = (10, 16, 24)
+ROW_BG = (17, 27, 38)
+PILL_BG = (7, 16, 22)
 EMERALD = (0, 230, 118)
-BLUE = (41, 182, 246)
-CRIMSON = (239, 83, 80)
-MUTED = (165, 190, 196)
+CYAN = (41, 197, 230)
+BLUE = (14, 158, 248)
+YELLOW = (249, 223, 80)
+YELLOW_TOP = (255, 232, 90)
+YELLOW_BOT = (229, 184, 42)
+RED = (255, 92, 108)
+RED_SOFT = (255, 142, 153)
+MUTED = (148, 163, 184)
+SLATE = (51, 65, 85)
+WHITE = (255, 255, 255)
+INK = (5, 5, 7)
 
-ROW_PALETTE = [
-    (EMERALD, True, "check"),   # Row 1: Green ON + checkmark
-    (BLUE,    True, "check"),   # Row 2: Blue ON + checkmark
-    (CRIMSON, False, "cross"),  # Row 3: Red OFF + X
-    (YELLOW,  True, "star"),    # Row 4: Yellow ON + star
-]
+_STOP = {
+    "THE", "A", "AN", "TO", "OF", "FOR", "AND", "IN", "ON", "WITH", "YOUR",
+    "IS", "ARE", "THIS", "THAT", "IT", "BE", "BY", "AT", "FROM", "OR", "HOW",
+}
 
 
 # ==============================================================================
 # FONT & TEXT HELPERS
 # ==============================================================================
 def _font(name: str, size: int) -> ImageFont.FreeTypeFont:
-    for cand in (name, "BebasNeue-Regular.ttf", "ArchivoBlack-Regular.ttf", "Poppins-Bold.ttf"):
-        p = FONTS_DIR / cand
-        if p.exists():
-            return ImageFont.truetype(str(p), size=size)
-    return ImageFont.load_default()  # type: ignore[return-value]
-
-
-def _inter(size: int, weight: str = "Bold") -> ImageFont.FreeTypeFont:
-    p = FONTS_DIR / "Inter.ttf"
+    p = FONTS_DIR / name
     if p.exists():
-        f = ImageFont.truetype(str(p), size=size)
-        if hasattr(f, "set_variation_by_name"):
-            try:
-                f.set_variation_by_name(weight)
-            except Exception:
-                pass
-        return f
-    return _font("Poppins-Bold.ttf", size)
+        return ImageFont.truetype(str(p), size=max(8, size))
+    for fb in ("BebasNeue-Regular.ttf", "ArchivoBlack-Regular.ttf", "Inter.ttf", "JetBrainsMono-Bold.ttf"):
+        fp = FONTS_DIR / fb
+        if fp.exists():
+            return ImageFont.truetype(str(fp), size=max(8, size))
+    return ImageFont.load_default()  # type: ignore[return-value]
 
 
 def _tsize(font: ImageFont.FreeTypeFont, text: str) -> Tuple[int, int, int, int]:
@@ -81,448 +83,622 @@ def _tsize(font: ImageFont.FreeTypeFont, text: str) -> Tuple[int, int, int, int]
 
 
 def _clean_ascii(text: str) -> str:
-    text = re.sub(r"[^A-Za-z0-9 &%$+\-!?:'/.]", " ", str(text or ""))
+    text = re.sub(r"[^A-Za-z0-9 &%$+\-!?:'/.#]", " ", str(text or ""))
     return " ".join(text.split()).strip()
 
 
-_TRAILING_STOP = {"&", "AND", "OR", "TO", "FROM", "THE", "A", "AN", "IN", "ON", "OF", "WITH", "BY", "FOR", "AS", "AT", "-"}
-_KEEP_UPPER = {"AI", "API", "APIS", "LLM", "LLMS", "GPT", "RAG", "PDF", "PDFS", "UI", "UX", "SEO", "TTS", "CRM", "ROI", "JSON", "SME", "FAQ", "ID", "VS", "DM", "FB", "IG", "YT", "HD"}
-
-
-def _smart_title(text: str) -> str:
-    out: List[str] = []
-    for w in _clean_ascii(text).split():
-        core = re.sub(r"[^A-Za-z0-9]", "", w).upper()
-        if core in _KEEP_UPPER:
-            out.append(w.upper())
+def _trim_words(text: str, max_chars: int) -> str:
+    text = _clean_ascii(text)
+    if len(text) <= max_chars:
+        return text
+    words = text.split()
+    out = ""
+    for w in words:
+        cand = f"{out} {w}".strip()
+        if len(cand) <= max_chars:
+            out = cand
         else:
-            out.append(w.capitalize())
+            break
+    result = out or text[: max_chars - 1].rstrip()
+    # Never leave a dangling connector word or punctuation at the end
+    trailing = {"&", "AND", "OR", "IN", "OF", "TO", "THE", "A", "AN", "WITH", "FOR", "EVERY"}
+    parts = result.split()
+    while len(parts) > 1 and parts[-1].upper().rstrip(".,;:") in trailing:
+        parts.pop()
+    return " ".join(parts).rstrip(".,;:-/")
+
+
+_BRAND_CASE = {
+    "AI": "AI",
+    "API": "API",
+    "APIS": "APIs",
+    "JSON": "JSON",
+    "HTML": "HTML",
+    "GITHUB": "GitHub",
+    "OMNIVOICE": "OmniVoice",
+    "WHISPER": "Whisper",
+    "FFMPEG": "FFmpeg",
+    "SAAS": "SaaS",
+    "OPENAI": "OpenAI",
+    "CHATGPT": "ChatGPT",
+    "ANTIGRAVITY": "Antigravity",
+    "YOUTUBE": "YouTube",
+    "INSTAGRAM": "Instagram",
+    "FACEBOOK": "Facebook",
+    "WHATSAPP": "WhatsApp",
+    "HD": "HD",
+    "PDF": "PDF",
+    "RAG": "RAG",
+    "URL": "URL",
+    "SEO": "SEO",
+    "ROI": "ROI",
+    "EIM1": "EIM1",
+    "SME": "SME",
+    "SMES": "SMEs",
+    "DM": "DM",
+}
+
+
+def _smart_title(s: str) -> str:
+    out = []
+    for w in _clean_ascii(s).split():
+        up = w.upper()
+        if up in _BRAND_CASE:
+            out.append(_BRAND_CASE[up])
+        elif w.isupper() and len(w) > 3:
+            out.append(w.title())
+        elif w.islower():
+            out.append(w.title())
+        else:
+            out.append(w)
     return " ".join(out)
 
 
-def _shorten(text: str, max_chars: int, strip_trailing: bool = True) -> str:
-    t = _clean_ascii(text)
-    if len(t) <= max_chars:
-        words = t.split()
-    else:
-        words = []
-        cur = ""
-        for w in t.split():
-            cand = f"{cur} {w}".strip()
-            if len(cand) <= max_chars:
-                cur = cand
-                words.append(w)
-            else:
-                break
-        if not words:
-            return t[:max_chars]
-    if strip_trailing:
-        while len(words) > 1 and words[-1].upper().strip(".,:") in _TRAILING_STOP:
-            words.pop()
-    return " ".join(words)
-
-
-def _split_headline(script: dict, headline_override: Optional[str] = None) -> Tuple[str, str]:
-    """Return (top_white_line, yellow_banner_line) in punchy uppercase."""
-    if headline_override:
-        words = _clean_ascii(headline_override).upper().split()
-        if len(words) <= 2:
-            return (" ".join(words[:1]) or "AI GUIDE"), (" ".join(words[1:]) or "EXPLAINED")
-        return " ".join(words[:2]), " ".join(words[2:5])
-
-    title = _clean_ascii(script.get("title", "")).upper()
-    highlight = _clean_ascii(script.get("highlight", "")).upper()
-    if title and highlight and title != highlight:
-        return _shorten(title, 22), _shorten(highlight, 24)
-
-    words = (title or _clean_ascii(script.get("topic", "AI GUIDE")).upper()).split()
-    if len(words) >= 4:
-        return " ".join(words[:2]), " ".join(words[2:4])
-    if len(words) == 3:
-        return " ".join(words[:2]), words[2]
-    return (words[0] if words else "AI"), ("GUIDE" if len(words) < 2 else words[1])
-
-
-def _extract_rows(script: dict) -> List[Tuple[str, str, str]]:
-    """Extract 4 crisp (title, short_sub, row_mode) tuples from script JSON."""
-    rows: List[Tuple[str, str, str]] = []
-    scenes = script.get("scenes", []) or []
-
-    # 1) Pull flow_diagram / bar_chart items first
-    for sc in scenes:
-        cd = sc.get("chart_data")
-        if isinstance(cd, list):
-            for item in cd:
-                if isinstance(item, dict):
-                    lbl = _shorten(_smart_title(str(item.get("label", ""))), 18)
-                    det = _shorten(str(item.get("detail", item.get("note", ""))).upper(), 24)
-                    if lbl:
-                        rows.append((lbl, det or "KEY STEP", "on"))
-        elif isinstance(cd, dict) and cd.get("left_title"):
-            lp = cd.get("left_points") or [""]
-            rp = cd.get("right_points") or [""]
-            rows.append((_shorten(_smart_title(str(cd.get("left_title", "Avoid This"))), 18),
-                         _shorten(str(lp[0] if lp else "STOP DOING").upper(), 24), "off"))
-            rows.append((_shorten(_smart_title(str(cd.get("right_title", "Smart Move"))), 18),
-                         _shorten(str(rp[0] if rp else "BEST PRACTICE").upper(), 24), "on"))
-
-    # 2) Fill remaining slots from scene bullets / headings
-    for sc in scenes[1:-1]:
-        if len(rows) >= 4:
-            break
-        for b in sc.get("bullets", []) or []:
-            if len(rows) >= 4:
-                break
-            b_clean = _shorten(str(b), 24)
-            if b_clean and all(b_clean.lower() not in r[0].lower() for r in rows):
-                rows.append((_shorten(b_clean.title(), 18), "RECOMMENDED", "on"))
-
-    # 3) Clean fallback if a minimal dict was passed
-    defaults = [
-        ("Clear Rules", "SET STRICT LIMITS", "on"),
-        ("Cite Sources", "VERIFY OUTPUTS", "on"),
-        ("Blind Guessing", "KEEP TURNED OFF", "off"),
-        ("Human Check", "FINAL APPROVAL", "on"),
-    ]
-    for d in defaults:
-        if len(rows) >= 4:
-            break
-        rows.append(d)
-
-    # Place any "off" row at index 2 (matches the crimson row in reference!)
-    off_rows = [r for r in rows[:4] if r[2] == "off"]
-    on_rows = [r for r in rows[:4] if r[2] != "off"]
-    if off_rows and len(on_rows) >= 3:
-        ordered = [on_rows[0], on_rows[1], off_rows[0], on_rows[2]]
-    else:
-        ordered = rows[:4]
-    return ordered[:4]
-
-
-# ==============================================================================
-# BACKGROUND (Obsidian -> Emerald-Teal Glow + Grid + Concentric Radar Rings)
-# ==============================================================================
-def _radial_glow(size: Tuple[int, int], center: Tuple[int, int], radius: int, color: Tuple[int, int, int], alpha: int) -> Image.Image:
-    w, h = size
-    small = Image.new("RGBA", (max(8, w // 8), max(8, h // 8)), (0, 0, 0, 0))
-    d = ImageDraw.Draw(small)
-    cx, cy, r = center[0] // 8, center[1] // 8, max(2, radius // 8)
-    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(*color, alpha))
-    small = small.filter(ImageFilter.GaussianBlur(radius=max(2, r * 0.58)))
-    return small.resize((w, h), Image.Resampling.BILINEAR)
-
-
-def _build_background(w: int, h: int, is_news: bool = False) -> Image.Image:
-    img = Image.new("RGBA", (w, h), (*BG_DARK, 255))
-    glow_main = (16, 130, 108) if not is_news else (18, 108, 132)
-    glow_soft = (0, 210, 145) if not is_news else (41, 182, 246)
-    img.alpha_composite(_radial_glow((w, h), (int(w * 0.50), int(h * 0.70)), int(max(w, h) * 0.56), glow_main, 210))
-    img.alpha_composite(_radial_glow((w, h), (int(w * 0.45), int(h * 0.44)), int(max(w, h) * 0.42), glow_soft, 68))
-    img.alpha_composite(_radial_glow((w, h), (int(w * 0.85), int(h * 0.16)), int(max(w, h) * 0.28), (249, 223, 80), 42))
-
-    # Subtle blueprint grid
-    grid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(grid)
-    step = max(46, w // 19)
-    for x in range(0, w, step):
-        gd.line([(x, 0), (x, h)], fill=(120, 230, 210, 16), width=1)
-    for y in range(0, h, step):
-        gd.line([(0, y), (w, y)], fill=(120, 230, 210, 16), width=1)
-
-    # Concentric radar rings behind subject
-    rcx, rcy = int(w * 0.48), int(h * 0.74)
-    for rad, a in ((int(w * 0.24), 52), (int(w * 0.40), 40), (int(w * 0.56), 28)):
-        gd.ellipse((rcx - rad, rcy - rad, rcx + rad, rcy + rad), outline=(*glow_soft, a), width=2)
-    img.alpha_composite(grid)
-
-    # Soft vignette around extreme top/bottom edges
-    vig = Image.new("L", (w, h), 0)
-    vd = ImageDraw.Draw(vig)
-    vd.rectangle((0, 0, w, h), fill=135)
-    vd.ellipse((-int(w * 0.20), -int(h * 0.05), int(w * 1.20), int(h * 1.05)), fill=0)
-    vig = vig.filter(ImageFilter.GaussianBlur(max(w, h) // 10))
-    dark = Image.new("RGBA", (w, h), (0, 0, 0, 255))
-    dark.putalpha(vig)
-    img.alpha_composite(dark)
-    return img
-
-
-# ==============================================================================
-# HERO HEADLINE (White Condensed Line 1 + Giant Rounded Yellow Banner Line 2)
-# ==============================================================================
-def _fit_font(font_name: str, text: str, max_w: int, start: int, minimum: int) -> ImageFont.FreeTypeFont:
-    s = start
-    while s >= minimum:
-        f = _font(font_name, s)
+def _fit_font(font_name: str, text: str, max_w: int, start_size: int, min_size: int = 14) -> ImageFont.FreeTypeFont:
+    size = start_size
+    while size > min_size:
+        f = _font(font_name, size)
         bb = _tsize(f, text)
         if (bb[2] - bb[0]) <= max_w:
             return f
-        s -= 4
-    return _font(font_name, minimum)
+        size -= 2
+    return _font(font_name, min_size)
 
 
-def _draw_toggle_chip(draw: ImageDraw.ImageDraw, box: Tuple[int, int, int, int], on: bool = True, accent: Tuple[int, int, int] = EMERALD) -> None:
-    x1, y1, x2, y2 = box
-    h = y2 - y1
-    draw.rounded_rectangle(box, radius=h // 2, fill=(14, 24, 28, 255) if not on else (*accent, 255),
-                           outline=(255, 255, 255, 80) if not on else None, width=2)
-    pad = max(4, h // 9)
-    knob_d = h - pad * 2
-    kx = (x2 - pad - knob_d) if on else (x1 + pad)
-    draw.ellipse((kx, y1 + pad, kx + knob_d, y1 + pad + knob_d), fill=(255, 255, 255, 255))
-
-
-def _render_headline_block(top_line: str, banner_line: str, max_w: int = 960) -> Image.Image:
-    W, H = 1040, 420
-    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-
-    # Line 1: Bold condensed white uppercase
-    f_top = _fit_font("BebasNeue-Regular.ttf", top_line, max_w - 80, 182, 86)
-    tb = _tsize(f_top, top_line)
-    tw = tb[2] - tb[0]
-    tx = (W - tw) // 2 - tb[0]
-    ty = 34 - tb[1]
-    # Hard shadow behind white text
-    d.text((tx + 5, ty + 7), top_line, font=f_top, fill=(0, 0, 0, 195))
-    d.text((tx, ty), top_line, font=f_top, fill=WHITE)
-
-    # 3 comic sparkle burst rays on top-right
-    sx = (W + tw) // 2 + 12
-    sy = 46
-    d.line([(sx, sy + 18), (sx + 28, sy - 2)], fill=YELLOW, width=9)
-    d.line([(sx + 8, sy + 36), (sx + 44, sy + 32)], fill=BLUE, width=8)
-    d.line([(sx - 2, sy + 6), (sx + 10, sy - 22)], fill=YELLOW, width=7)
-
-    # Line 2: Massive rounded yellow banner + dark toggle icon chip + bold black text
-    f_ban = _fit_font("BebasNeue-Regular.ttf", banner_line, max_w - 190, 162, 74)
-    bb = _tsize(f_ban, banner_line)
-    bw_txt, bh_txt = bb[2] - bb[0], bb[3] - bb[1]
-    icon_sz = 102
-    inner_w = icon_sz + 24 + bw_txt
-    pill_w = min(max_w, max(680, inner_w + 96))
-    pill_h = 166
-    px1 = (W - pill_w) // 2
-    py1 = 210
-    px2, py2 = px1 + pill_w, py1 + pill_h
-
-    # Golden outer ambient glow
-    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).rounded_rectangle((px1 - 6, py1 - 6, px2 + 6, py2 + 6), radius=38, fill=(*YELLOW, 120))
-    glow = glow.filter(ImageFilter.GaussianBlur(22))
-    layer.alpha_composite(glow)
-
-    # Drop shadow + yellow vertical gradient pill
-    d = ImageDraw.Draw(layer)
-    d.rounded_rectangle((px1, py1 + 10, px2, py2 + 10), radius=34, fill=(0, 0, 0, 210))
-    grad = Image.new("RGBA", (pill_w, pill_h), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(grad)
-    for yy in range(pill_h):
-        t = yy / max(1, pill_h - 1)
-        col = (
-            int(YELLOW[0] * (1 - t) + YELLOW_DEEP[0] * t),
-            int(YELLOW[1] * (1 - t) + YELLOW_DEEP[1] * t),
-            int(YELLOW[2] * (1 - t) + YELLOW_DEEP[2] * t),
-            255,
-        )
-        gd.line([(0, yy), (pill_w, yy)], fill=col)
-    mask = Image.new("L", (pill_w, pill_h), 0)
-    ImageDraw.Draw(mask).rounded_rectangle((0, 0, pill_w - 1, pill_h - 1), radius=32, fill=255)
-    grad.putalpha(mask)
-    layer.alpha_composite(grad, (px1, py1))
-    d = ImageDraw.Draw(layer)
-    d.rounded_rectangle((px1, py1, px2, py2), radius=32, outline=(12, 14, 16, 255), width=6)
-
-    # Dark rounded icon badge + mini toggle on left side of yellow banner
-    start_x = (W - inner_w) // 2
-    ix1 = start_x
-    iy1 = py1 + (pill_h - icon_sz) // 2
-    d.rounded_rectangle((ix1, iy1, ix1 + icon_sz, iy1 + icon_sz), radius=22, fill=(10, 14, 18, 255))
-    d.rounded_rectangle((ix1 + 15, iy1 + 29, ix1 + icon_sz - 15, iy1 + 73), radius=22, fill=YELLOW)
-    # Green check dot inside toggle knob
-    d.ellipse((ix1 + icon_sz - 53, iy1 + 35, ix1 + icon_sz - 21, iy1 + 67), fill=INK)
-    d.line([(ix1 + icon_sz - 43, iy1 + 51), (ix1 + icon_sz - 37, iy1 + 57), (ix1 + icon_sz - 28, iy1 + 44)],
-           fill=EMERALD, width=5)
-
-    # Banner bold black text
-    bx = ix1 + icon_sz + 24 - bb[0]
-    by = py1 + (pill_h - bh_txt) // 2 - bb[1] - 2
-    d.text((bx, by), banner_line, font=f_ban, fill=INK)
-
-    # Subtle energetic tilt (-2.6 deg)
-    return layer.rotate(2.6, resample=Image.Resampling.BICUBIC, expand=True)
-
-
-# ==============================================================================
-# MIDDLE INFOGRAPHIC (Left Tilted Phone Card + Right 4 Callout Cards + Dashes)
-# ==============================================================================
-def _draw_icon_glyph(draw: ImageDraw.ImageDraw, cx: int, cy: int, kind: str, color: Tuple[int, int, int]) -> None:
-    if kind == "check":
-        draw.line([(cx - 12, cy + 1), (cx - 3, cy + 10), (cx + 13, cy - 10)], fill=color, width=6)
-    elif kind == "cross":
-        draw.line([(cx - 10, cy - 10), (cx + 10, cy + 10)], fill=color, width=6)
-        draw.line([(cx + 10, cy - 10), (cx - 10, cy + 10)], fill=color, width=6)
-    else:  # star
-        pts = []
-        for i in range(10):
-            r = 14 if i % 2 == 0 else 6
-            ang = math.radians(i * 36 - 90)
-            pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
-        draw.polygon(pts, fill=color)
-
-
-def _draw_dashed_line(draw: ImageDraw.ImageDraw, p0: Tuple[float, float], p1: Tuple[float, float], color: Tuple[int, int, int], width: int = 5) -> None:
-    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
-    dist = math.hypot(dx, dy)
-    if dist < 1:
-        return
-    ux, uy = dx / dist, dy / dist
-    pos = 0.0
-    while pos < dist:
-        end = min(dist, pos + 14)
-        draw.line([(p0[0] + ux * pos, p0[1] + uy * pos), (p0[0] + ux * end, p0[1] + uy * end)], fill=(*color, 220), width=width)
-        pos += 26
-
-
-def _render_infographic(topic: str, rows: List[Tuple[str, str, str]]) -> Image.Image:
-    W, H = 1080, 620
-    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-
-    # --- LEFT: Tilted smartphone/settings card ---
-    pw, ph = 468, 520
-    phone = Image.new("RGBA", (pw + 40, ph + 40), (0, 0, 0, 0))
-    px0, py0 = 20, 20
-    # Soft emerald border glow
-    pg = Image.new("RGBA", phone.size, (0, 0, 0, 0))
-    ImageDraw.Draw(pg).rounded_rectangle((px0 - 4, py0 - 4, px0 + pw + 4, py0 + ph + 4), radius=46, outline=(*EMERALD, 150), width=10)
-    phone.alpha_composite(pg.filter(ImageFilter.GaussianBlur(12)))
-    pd = ImageDraw.Draw(phone)
-    pd.rounded_rectangle((px0, py0, px0 + pw, py0 + ph), radius=42, fill=(*PANEL_DARK, 248), outline=(*EMERALD, 255), width=6)
-
-    # Phone header
-    pd.rounded_rectangle((px0 + 28, py0 + 30, px0 + 82, py0 + 84), radius=14, fill=(10, 42, 36), outline=EMERALD, width=3)
-    pd.ellipse((px0 + 44, py0 + 46, px0 + 66, py0 + 68), outline=EMERALD, width=4)
-    hdr_txt = _shorten(_smart_title(topic), 20)
-    f_hdr = _fit_font("Poppins-Bold.ttf", hdr_txt, pw - 130, 29, 20)
-    pd.text((px0 + 98, py0 + 31), hdr_txt, font=f_hdr, fill=WHITE)
-    pd.ellipse((px0 + 98, py0 + 70, px0 + 109, py0 + 81), fill=EMERALD)
-    pd.text((px0 + 116, py0 + 66), "OPTIMIZED WORKFLOW", font=_font("JetBrainsMono-Bold.ttf", 14), fill=EMERALD)
-
-    # 4 toggle rows inside phone
-    ry = py0 + 116
-    row_h = 84
-    gap = 14
-    phone_anchor_pts_local: List[Tuple[int, int]] = []
-    for idx, (rt, rs, _) in enumerate(rows[:4]):
-        col, is_on, _ = ROW_PALETTE[idx % 4]
-        bg_row = (col[0] // 8 + 6, col[1] // 8 + 8, col[2] // 8 + 10, 235)
-        pd.rounded_rectangle((px0 + 24, ry, px0 + pw - 24, ry + row_h), radius=16, fill=bg_row, outline=(*col, 155), width=2)
-        pd.text((px0 + 42, ry + 16), _shorten(rt, 16), font=_inter(23, "Bold"), fill=WHITE)
-        pd.text((px0 + 42, ry + 48), _shorten(rs, 22), font=_font("JetBrainsMono-Bold.ttf", 13), fill=MUTED)
-        _draw_toggle_chip(pd, (px0 + pw - 114, ry + 22, px0 + pw - 40, ry + 62), on=is_on, accent=col)
-        phone_anchor_pts_local.append((px0 + pw - 12, ry + row_h // 2))
-        ry += row_h + gap
-
-    phone_rot = phone.rotate(4.0, resample=Image.Resampling.BICUBIC, expand=True)
-    p_paste_x, p_paste_y = 18, 22
-    canvas.alpha_composite(phone_rot, (p_paste_x, p_paste_y))
-
-    # --- RIGHT: 4 stacked callout cards ---
-    right_x = 560
-    cw, ch = 482, 102
-    card_ys = [36, 162, 288, 414]
-    leader_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(leader_layer)
-
-    for idx, (rt, rs, _) in enumerate(rows[:4]):
-        col, _, icon_kind = ROW_PALETTE[idx % 4]
-        cy = card_ys[idx]
-        # Dashed connector line from left phone edge to card left edge
-        p0 = (496, 195 + idx * 96)
-        p1 = (right_x + 4, cy + ch // 2)
-        _draw_dashed_line(ld, p0, p1, col, width=5)
-
-        card = Image.new("RGBA", (cw + 24, ch + 24), (0, 0, 0, 0))
-        cg = Image.new("RGBA", card.size, (0, 0, 0, 0))
-        ImageDraw.Draw(cg).rounded_rectangle((10, 10, 14 + cw, 14 + ch), radius=24, outline=(*col, 140), width=6)
-        card.alpha_composite(cg.filter(ImageFilter.GaussianBlur(7)))
-        cd = ImageDraw.Draw(card)
-        cd.rounded_rectangle((12, 12, 12 + cw, 12 + ch), radius=22, fill=(*PANEL_DARK, 246), outline=(*col, 245), width=4)
-
-        # Icon chip on left
-        cd.rounded_rectangle((28, 26, 28 + 74, 26 + 74), radius=16, fill=col)
-        _draw_icon_glyph(cd, 28 + 37, 26 + 37, icon_kind, WHITE if icon_kind != "star" and col != YELLOW else INK)
-
-        cd.text((120, 26), _shorten(rt, 18), font=_inter(31, "Bold"), fill=WHITE)
-        cd.text((120, 68), _shorten(rs, 25), font=_font("JetBrainsMono-Bold.ttf", 18), fill=col)
-
-        card_rot = card.rotate(2.2, resample=Image.Resampling.BICUBIC, expand=True)
-        canvas.alpha_composite(card_rot, (right_x - 8, cy - 12))
-
-    # Draw connectors behind cards cleanly by compositing behind cards
-    final = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    final.alpha_composite(leader_layer)
-    final.alpha_composite(canvas)
-    return final
-
-
-# ==============================================================================
-# HERO KURTA CUTOUT + SOFT EMERALD-TEAL RIM GLOW
-# ==============================================================================
-def _hero_portrait(target_h: int = 890) -> Optional[Image.Image]:
-    src_path = KURTA_CUTOUT_PATH if KURTA_CUTOUT_PATH.exists() else FALLBACK_CUTOUT_PATH
-    if not src_path.exists():
-        return None
-    src = Image.open(src_path).convert("RGBA")
-    bbox = src.getchannel("A").getbbox()
-    if bbox:
-        src = src.crop(bbox)
-    scale = target_h / src.height
-    person = src.resize((int(src.width * scale), target_h), Image.Resampling.LANCZOS)
-
-    # Light clarity sharpen so eyes/face stay super crisp on mobile
-    rgb = person.convert("RGB")
-    rgb = Image.blend(rgb, rgb.filter(ImageFilter.UnsharpMask(radius=2.5, percent=80, threshold=2)), 0.75)
-    person = Image.merge("RGBA", (*rgb.split(), person.getchannel("A")))
-
-    pad = 48
-    out = Image.new("RGBA", (person.width + pad * 2, person.height + pad), (0, 0, 0, 0))
-    alpha = Image.new("L", out.size, 0)
-    alpha.paste(person.getchannel("A"), (pad, pad))
-
-    # Soft diffused emerald-teal halo (sleek studio rim light — no harsh white sticker!)
-    glow_a = alpha.filter(ImageFilter.MaxFilter(25)).filter(ImageFilter.GaussianBlur(30))
-    glow = Image.new("RGBA", out.size, (*EMERALD, 0))
-    glow.putalpha(glow_a.point(lambda v: int(v * 0.55)))
-    out.alpha_composite(glow)
-    out.alpha_composite(person, (pad, pad))
+def _skew_and_rotate(img: Image.Image, angle_deg: float, skew_x: float = 0.0) -> Image.Image:
+    """Apply smooth horizontal shear + slight rotation (CSS rotate(-2deg) skewX(-6deg))."""
+    out = img
+    if abs(skew_x) > 1e-4:
+        w, h = out.size
+        shift = abs(skew_x) * h
+        new_w = int(w + shift)
+        # Positive skew_x tilts top to the right (matching CSS negative skewX)
+        data = (1, skew_x, -shift if skew_x > 0 else 0, 0, 1, 0)
+        out = out.transform((new_w, h), Image.Transform.AFFINE, data, resample=Image.Resampling.BICUBIC)
+    if abs(angle_deg) > 1e-4:
+        out = out.rotate(angle_deg, resample=Image.Resampling.BICUBIC, expand=True)
     return out
 
 
 # ==============================================================================
-# BOTTOM-RIGHT CHANNEL PILL
+# TOPIC ICON & COPY EXTRACTION
 # ==============================================================================
-def _draw_channel_pill(img: Image.Image, handle: str = "@ai_with_aftab") -> None:
-    pw, ph = 338, 86
-    x1, y1 = img.width - pw - 40, img.height - ph - 36
-    pill = Image.new("RGBA", (pw + 24, ph + 24), (0, 0, 0, 0))
-    pg = Image.new("RGBA", pill.size, (0, 0, 0, 0))
-    ImageDraw.Draw(pg).rounded_rectangle((10, 10, 14 + pw, 14 + ph), radius=46, outline=(*BLUE, 145), width=6)
-    pill.alpha_composite(pg.filter(ImageFilter.GaussianBlur(8)))
-    d = ImageDraw.Draw(pill)
-    d.rounded_rectangle((12, 12, 12 + pw, 12 + ph), radius=43, fill=(8, 16, 22, 240), outline=(*BLUE, 220), width=3)
+def _pick_icon_kind(script: dict, headline: str) -> str:
+    low = (
+        str(script.get("topic", "")) + " " + str(script.get("title", "")) + " "
+        + str(script.get("pillar", "")) + " " + headline
+    ).lower()
+    if script.get("is_news") or any(k in low for k in ("hack", "rogue", "alert", "inject", "incident", "scam", "danger", "ban")):
+        return "alert"
+    if any(k in low for k in ("video", "edit", "reel", "ffmpeg", "capcut", "caption", "audio")):
+        return "play"
+    if any(k in low for k in ("github", "repo", "code", "open source", "api", "json", "link", "html")):
+        return "link"
+    if any(k in low for k in ("guardrail", "safety", "security", "protect", "privacy")):
+        return "shield"
+    if any(k in low for k in ("agent", "automat", "workflow", "swarm", "tool", "bot")):
+        return "bolt"
+    if any(k in low for k in ("habit", "routine", "checklist", "study", "roadmap", "student", "kid")):
+        return "check"
+    return "toggle"
 
+
+def _split_two_lines(title: str, highlight: str) -> Tuple[str, str]:
+    t = _clean_ascii(title).upper()
+    h = _clean_ascii(highlight).upper()
+    words = t.split()
+    if len(words) == 3 and len(words[0]) + len(words[1]) + 1 <= 13:
+        return f"{words[0]} {words[1]}", _trim_words(words[2], 16)
+    if len(words) >= 3 and len(t) >= 12:
+        mid = max(1, min(len(words) - 1, (len(words) + 1) // 2))
+        l1 = " ".join(words[:mid])
+        l2 = " ".join(words[mid:])
+        return _trim_words(l1, 15), _trim_words(l2, 16)
+    if h and h != t:
+        return _trim_words(t, 15), _trim_words(h, 16)
+    if len(words) == 2:
+        return words[0], words[1]
+    return _trim_words(t, 14) or "AI UPDATE", "QUICK GUIDE"
+
+
+def _build_card_and_pills(script: dict) -> Tuple[str, str, List[Tuple[str, str, str, str]], List[Tuple[str, str, str, str]]]:
+    """Extract real video-specific (card_title, card_sub, 4 rows, 4 pills) from script JSON."""
+    topic = _clean_ascii(script.get("topic", "AI GUIDE")).upper() or "AI GUIDE"
+    card_title = _trim_words(_smart_title(topic), 16)
+    card_sub = _trim_words(_clean_ascii(script.get("highlight", "PRACTICAL GUIDE")).upper(), 26) or "PRACTICAL GUIDE"
+
+    scenes = script.get("scenes") if isinstance(script.get("scenes"), list) else []
+    flow_items: List[Tuple[str, str]] = []
+    comp_left: Optional[Tuple[str, str]] = None
+    comp_right: Optional[Tuple[str, str]] = None
+    extra_bullets: List[Tuple[str, str]] = []
+
+    for sc in scenes:
+        if not isinstance(sc, dict):
+            continue
+        cd = sc.get("chart_data")
+        if isinstance(cd, list):
+            for it in cd:
+                if isinstance(it, dict) and it.get("label"):
+                    flow_items.append((str(it.get("label", "")), str(it.get("detail", ""))))
+        elif isinstance(cd, dict):
+            lt = str(cd.get("left_title", "")).strip()
+            lp = cd.get("left_points") or []
+            rt = str(cd.get("right_title", "")).strip()
+            rp = cd.get("right_points") or []
+            if lt:
+                comp_left = (lt, str(lp[0]) if lp else "AVOID MISTAKE")
+            if rt:
+                comp_right = (rt, str(rp[0]) if rp else "BETTER WAY")
+        for b in sc.get("bullets") or []:
+            bs = _clean_ascii(str(b))
+            if bs and "follow" not in bs.lower() and "@" not in bs:
+                extra_bullets.append((bs, str(sc.get("label", topic))))
+
+    # Assemble 4 structured rows: (color_key, title, subtitle, toggle_state)
+    # color_key: 'g' (emerald), 'c' (cyan/blue), 'r' (red), 'y' (yellow)
+    r_g = flow_items[0] if len(flow_items) >= 1 else (extra_bullets[0] if len(extra_bullets) >= 1 else ("STEP 1", "CORE SETUP"))
+    r_c = flow_items[1] if len(flow_items) >= 2 else (extra_bullets[1] if len(extra_bullets) >= 2 else ("STEP 2", "SMART WORKFLOW"))
+    if comp_left:
+        r_r = comp_left
+    elif len(extra_bullets) >= 3:
+        r_r = ("SKIP OLD WAY", extra_bullets[2][0])
+    else:
+        r_r = ("MANUAL WORK", "SLOW & ERROR PRONE")
+    if comp_right:
+        r_y = comp_right
+    elif len(flow_items) >= 3:
+        r_y = flow_items[2]
+    else:
+        r_y = ("FASTER RESULT", "READY TO USE")
+
+    def _fmt_title(s: str, max_c: int = 18) -> str:
+        return _trim_words(_smart_title(s), max_c) or "Key Point"
+
+    def _fmt_sub(s: str, max_c: int = 28) -> str:
+        return _trim_words(_clean_ascii(s).upper(), max_c) or "PRACTICAL TIP"
+
+    rows = [
+        ("g", _fmt_title(r_g[0], 16), _fmt_sub(r_g[1], 27), "on-g"),
+        ("c", _fmt_title(r_c[0], 16), _fmt_sub(r_c[1], 27), "on-b"),
+        ("r", _fmt_title(r_r[0], 16), _fmt_sub(r_r[1], 27), "off"),
+        ("y", _fmt_title(r_y[0], 16), _fmt_sub(r_y[1], 27), "on-y"),
+    ]
+
+    # Assemble 4 neon callout pills: (color_key, icon_type, title, subtitle)
+    p3_src = flow_items[2] if (len(flow_items) >= 3 and comp_right) else None
+    pills = [
+        ("g", "check", _fmt_title(r_g[0], 18), _fmt_sub(r_g[1], 28)),
+        ("c", "check", _fmt_title(r_c[0], 18), _fmt_sub(r_c[1], 28)),
+        ("r", "cross", _fmt_title(r_r[0], 18), _fmt_sub(r_r[1], 28)),
+        ("y", "star", _fmt_title(p3_src[0] if p3_src else r_y[0], 18), _fmt_sub(p3_src[1] if p3_src else r_y[1], 28)),
+    ]
+    return card_title, card_sub, rows, pills
+
+
+def generate_thumbnail_copy(script: dict, use_ai: bool = True) -> Tuple[str, str]:
+    """Return (line1, line2) short punchy ALL-CAPS English hook lines."""
+    if use_ai:
+        try:
+            from ai_generator import _call_gemini, _extract_json  # noqa: WPS433
+
+            prompt = (
+                "You write high-CTR Reel/Shorts thumbnail headlines for 'AI With Aftab' (@aiwithaftab).\n"
+                f"Video title: {script.get('title', '')}\n"
+                f"Subtitle: {script.get('highlight', '')}\n"
+                f"Topic: {script.get('topic', '')}\n"
+                "Return ONLY raw JSON: {\"line1\": \"...\", \"line2\": \"...\"}\n"
+                "- line1: 2 short ALL CAPS words (max 12 chars, e.g. 'FREE AI', '5 INSTAGRAM', 'FIX BLANK').\n"
+                "- line2: 2 to 3 short ALL CAPS words (max 15 chars, e.g. 'VIDEO EDITOR', 'REACH SETTINGS').\n"
+                "ASCII only, zero emojis, zero fake numbers, curiosity + benefit driven."
+            )
+            raw = _call_gemini(prompt)
+            data = _extract_json(raw) if raw else None
+            if data:
+                l1 = _clean_ascii(data.get("line1", "")).upper()
+                l2 = _clean_ascii(data.get("line2", "")).upper()
+                if 2 <= len(l1) <= 15 and 2 <= len(l2) <= 18:
+                    return l1, l2
+        except Exception as exc:  # pragma: no cover
+            print(f"[thumbnail] AI copy skipped ({exc}); using script fallback.")
+    return _split_two_lines(str(script.get("title", "AI UPDATE")), str(script.get("highlight", "")))
+
+
+# ==============================================================================
+# VECTOR ICONS (zero missing-glyph tofu boxes on Linux!)
+# ==============================================================================
+def _draw_ribbon_icon(kind: str, size: int = 96) -> Image.Image:
+    ss = 2
+    S = size * ss
+    tile = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(tile)
+    d.rounded_rectangle((0, 0, S - 1, S - 1), radius=22 * ss, fill=(*INK, 255))
+    c = S // 2
+    if kind == "play":
+        d.rounded_rectangle((18 * ss, 30 * ss, 78 * ss, 74 * ss), radius=8 * ss, fill=(*YELLOW, 255))
+        d.polygon([(18 * ss, 30 * ss), (76 * ss, 18 * ss), (80 * ss, 32 * ss), (22 * ss, 44 * ss)], fill=(*EMERALD, 255))
+        d.polygon([(42 * ss, 42 * ss), (62 * ss, 52 * ss), (42 * ss, 62 * ss)], fill=(*INK, 255))
+    elif kind == "alert":
+        d.polygon([(c, 16 * ss), (16 * ss, 78 * ss), (80 * ss, 78 * ss)], fill=(*RED, 255))
+        d.rounded_rectangle((c - 5 * ss, 36 * ss, c + 5 * ss, 58 * ss), radius=4 * ss, fill=(*INK, 255))
+        d.ellipse((c - 5 * ss, 63 * ss, c + 5 * ss, 73 * ss), fill=(*INK, 255))
+    elif kind == "bolt":
+        d.polygon([
+            (54 * ss, 14 * ss), (22 * ss, 52 * ss), (44 * ss, 52 * ss),
+            (38 * ss, 82 * ss), (74 * ss, 42 * ss), (52 * ss, 42 * ss),
+        ], fill=(*YELLOW, 255))
+    elif kind == "link":
+        d.line([(36 * ss, 60 * ss), (60 * ss, 36 * ss)], fill=(*EMERALD, 255), width=8 * ss)
+        d.arc((18 * ss, 40 * ss, 52 * ss, 74 * ss), 45, 270, fill=(*YELLOW, 255), width=8 * ss)
+        d.arc((44 * ss, 22 * ss, 78 * ss, 56 * ss), 225, 90, fill=(*YELLOW, 255), width=8 * ss)
+    elif kind == "shield":
+        d.polygon([(c, 16 * ss), (76 * ss, 28 * ss), (72 * ss, 56 * ss), (c, 80 * ss), (24 * ss, 56 * ss), (20 * ss, 28 * ss)], fill=(*EMERALD, 255))
+        d.line([(34 * ss, 49 * ss), (45 * ss, 60 * ss), (63 * ss, 38 * ss)], fill=(*INK, 255), width=8 * ss, joint="curve")
+    elif kind == "check":
+        d.ellipse((16 * ss, 16 * ss, 80 * ss, 80 * ss), fill=(*EMERALD, 255))
+        d.line([(32 * ss, 49 * ss), (44 * ss, 61 * ss), (66 * ss, 37 * ss)], fill=(*INK, 255), width=9 * ss, joint="curve")
+    else:  # toggle (matches 5_instagram_settings!)
+        d.rounded_rectangle((14 * ss, 26 * ss, 82 * ss, 70 * ss), radius=22 * ss, fill=(*YELLOW, 255))
+        d.ellipse((42 * ss, 32 * ss, 74 * ss, 64 * ss), fill=(*INK, 255))
+        d.line([(49 * ss, 48 * ss), (56 * ss, 55 * ss), (67 * ss, 41 * ss)], fill=(*EMERALD, 255), width=6 * ss, joint="curve")
+    return tile.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def _draw_pill_icon(ico_type: str, bg_color: Tuple[int, int, int], fg_color: Tuple[int, int, int], size: int = 58) -> Image.Image:
+    ss = 2
+    S = size * ss
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, S - 1, S - 1), radius=16 * ss, fill=(*bg_color, 255))
+    c = S / 2.0
+    if ico_type == "check":
+        d.line([(c - 13 * ss, c + 1 * ss), (c - 4 * ss, c + 10 * ss), (c + 14 * ss, c - 10 * ss)], fill=(*fg_color, 255), width=7 * ss, joint="curve")
+    elif ico_type == "cross":
+        r = 11 * ss
+        d.line([(c - r, c - r), (c + r, c + r)], fill=(*fg_color, 255), width=7 * ss)
+        d.line([(c + r, c - r), (c - r, c + r)], fill=(*fg_color, 255), width=7 * ss)
+    else:  # star
+        pts = []
+        for i in range(10):
+            ang = math.radians(-90 + i * 36)
+            rad = (15 if i % 2 == 0 else 6.8) * ss
+            pts.append((c + math.cos(ang) * rad, c + math.sin(ang) * rad))
+        d.polygon(pts, fill=(*fg_color, 255))
+    return img.resize((size, size), Image.Resampling.LANCZOS)
+
+
+# ==============================================================================
+# BACKGROUND, GLOWS & PORTRAIT
+# ==============================================================================
+def _radial_glow(size: Tuple[int, int], center: Tuple[int, int], radius: int, color: Tuple[int, int, int], alpha: int) -> Image.Image:
+    w, h = size
+    sw, sh = max(8, w // 8), max(8, h // 8)
+    small = Image.new("RGBA", (sw, sh), (0, 0, 0, 0))
+    d = ImageDraw.Draw(small)
+    cx, cy, r = center[0] // 8, center[1] // 8, max(2, radius // 8)
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(*color, alpha))
+    small = small.filter(ImageFilter.GaussianBlur(radius=max(2, int(r * 0.52))))
+    return small.resize((w, h), Image.Resampling.BILINEAR)
+
+
+def _build_background(w: int, h: int, accent: Tuple[int, int, int]) -> Image.Image:
+    img = Image.new("RGBA", (w, h), (*BG, 255))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.26), int(h * 0.42)), int(max(w, h) * 0.42), accent, 66))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.76), int(h * 0.36)), int(max(w, h) * 0.36), CYAN, 56))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.50), int(h * 0.66)), int(max(w, h) * 0.40), BLUE, 64))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.50), int(h * 0.10)), int(max(w, h) * 0.26), YELLOW, 34))
+
+    # Subtle 64px blueprint grid with smooth vertical fade
+    grid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grid)
+    step = 64
+    for x in range(0, w, step):
+        gd.line([(x, 0), (x, h)], fill=(255, 255, 255, 13), width=1)
+    for y in range(0, h, step):
+        gd.line([(0, y), (w, y)], fill=(255, 255, 255, 13), width=1)
+    mask = Image.new("L", (w, h), 0)
+    md = ImageDraw.Draw(mask)
+    for y in range(h):
+        t = y / max(1, h - 1)
+        a = int(220 * (1.0 - 0.85 * t))
+        md.line([(0, y), (w, y)], fill=a)
+    grid.putalpha(ImageChops.multiply(grid.getchannel("A"), mask))
+    img.alpha_composite(grid)
+
+    # Concentric aura rings behind portrait
+    rings = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rings)
+    if h > w:
+        rd.ellipse((130, 820, 950, 1640), outline=(*accent, 65), width=3)
+        rd.ellipse((30, 720, 1050, 1740), outline=(*BLUE, 42), width=3)
+    else:
+        rd.ellipse((w - 580, 120, w + 40, 740), outline=(*accent, 60), width=3)
+        rd.ellipse((w - 670, 30, w + 130, 830), outline=(*BLUE, 38), width=3)
+    img.alpha_composite(rings.filter(ImageFilter.GaussianBlur(1)))
+
+    # Soft bokeh orbs
+    img.alpha_composite(_radial_glow((w, h), (40, int(h * 0.44)), 140, accent, 80))
+    img.alpha_composite(_radial_glow((w, h), (w - 30, int(h * 0.36)), 170, CYAN, 75))
+    img.alpha_composite(_radial_glow((w, h), (w - 130, int(h * 0.10)), 110, YELLOW, 55))
+    return img
+
+
+def _load_portrait(target_h: int, accent: Tuple[int, int, int]) -> Optional[Image.Image]:
+    cutout_path = next((p for p in CUTOUT_CANDIDATES if p.exists()), None)
+    if cutout_path is None:
+        return None
+    src = Image.open(cutout_path).convert("RGBA")
+    bbox = src.getchannel("A").getbbox()
+    if bbox:
+        src = src.crop(bbox)
+    scale = target_h / max(1, src.height)
+    person = src.resize((int(src.width * scale), target_h), Image.Resampling.LANCZOS)
+
+    rgb = person.convert("RGB")
+    rgb = ImageEnhance.Contrast(rgb).enhance(1.06)
+    rgb = ImageEnhance.Brightness(rgb).enhance(1.03)
+    person = Image.merge("RGBA", (*rgb.split(), person.getchannel("A")))
+
+    pad = 44
+    canvas = Image.new("RGBA", (person.width + pad * 2, person.height + pad * 2), (0, 0, 0, 0))
+    alpha = Image.new("L", canvas.size, 0)
+    alpha.paste(person.getchannel("A"), (pad, pad))
+
+    # Crisp emerald + cyan rim halo glow
+    g1_a = alpha.filter(ImageFilter.GaussianBlur(24)).point(lambda v: min(255, int(v * 0.65)))
+    g1 = Image.new("RGBA", canvas.size, (*accent, 0))
+    g1.putalpha(g1_a)
+    canvas.alpha_composite(g1)
+
+    g2_a = alpha.filter(ImageFilter.GaussianBlur(14)).point(lambda v: min(255, int(v * 0.55)))
+    g2 = Image.new("RGBA", canvas.size, (*CYAN, 0))
+    g2.putalpha(g2_a)
+    canvas.alpha_composite(g2)
+
+    canvas.alpha_composite(person, (pad, pad))
+    return canvas
+
+
+# ==============================================================================
+# HEADLINE & YELLOW RIBBON
+# ==============================================================================
+def _render_top_headline(line1: str, line2: str, icon_kind: str, max_w: int) -> Image.Image:
+    W, H = max_w + 80, 420
+    canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+
+    # Line 1: massive slanted white Bebas Neue + hard shadow + spark rays
+    f1 = _fit_font("BebasNeue-Regular.ttf", line1, max_w - 130, 178, 96)
+    bb1 = _tsize(f1, line1)
+    tw1, th1 = bb1[2] - bb1[0], bb1[3] - bb1[1]
+    t1_layer = Image.new("RGBA", (tw1 + 120, th1 + 90), (0, 0, 0, 0))
+    d1 = ImageDraw.Draw(t1_layer)
+    tx, ty = 30 - bb1[0], 34 - bb1[1]
+    # Soft cyan glow
+    gl1 = Image.new("RGBA", t1_layer.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl1).text((tx, ty), line1, font=f1, fill=(*CYAN, 110))
+    t1_layer.alpha_composite(gl1.filter(ImageFilter.GaussianBlur(14)))
+    # Hard dark shadow
+    d1.text((tx, ty + 8), line1, font=f1, fill=(*INK, 255))
+    d1.text((tx, ty), line1, font=f1, fill=(*WHITE, 255))
+    # Yellow/cyan burst sparks on right side
+    sx, sy = 30 + tw1 + 12, 16
+    d1.line([(sx, sy + 20), (sx + 18, sy + 2)], fill=(*YELLOW, 255), width=8)
+    d1.line([(sx + 12, sy + 36), (sx + 44, sy + 20)], fill=(*YELLOW, 255), width=8)
+    d1.line([(sx + 14, sy + 52), (sx + 40, sy + 54)], fill=(*CYAN, 255), width=7)
+    t1_slanted = _skew_and_rotate(t1_layer, angle_deg=2.0, skew_x=0.10)
+
+    # Line 2: tilted yellow ribbon banner with dark icon square + bold dark text
+    f2 = _fit_font("BebasNeue-Regular.ttf", line2, max_w - 230, 142, 76)
+    bb2 = _tsize(f2, line2)
+    tw2, th2 = bb2[2] - bb2[0], bb2[3] - bb2[1]
+    ico = _draw_ribbon_icon(icon_kind, size=92)
+    pad_l, pad_r, gap = 24, 38, 20
+    rib_w = pad_l + ico.width + gap + tw2 + pad_r
+    rib_h = max(124, th2 + 34)
+    rib_pad = 38
+    rib_canvas = Image.new("RGBA", (rib_w + rib_pad * 2, rib_h + rib_pad * 2), (0, 0, 0, 0))
+    rx, ry = rib_pad, rib_pad
+
+    # Yellow glow behind ribbon
+    rg = Image.new("RGBA", rib_canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(rg).rounded_rectangle((rx, ry, rx + rib_w, ry + rib_h), radius=26, fill=(*YELLOW, 120))
+    rib_canvas.alpha_composite(rg.filter(ImageFilter.GaussianBlur(18)))
+
+    rd = ImageDraw.Draw(rib_canvas)
+    # Hard black offset shadow
+    rd.rounded_rectangle((rx, ry + 13, rx + rib_w, ry + rib_h + 13), radius=26, fill=(*INK, 255))
+
+    # Gradient fill clipped to rounded rect
+    grad = Image.new("RGBA", (rib_w, rib_h), (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grad)
+    for y in range(rib_h):
+        t = y / max(1, rib_h - 1)
+        if t < 0.58:
+            u = t / 0.58
+            col = tuple(int(YELLOW_TOP[i] + (YELLOW[i] - YELLOW_TOP[i]) * u) for i in range(3))
+        else:
+            u = (t - 0.58) / 0.42
+            col = tuple(int(YELLOW[i] + (YELLOW_BOT[i] - YELLOW[i]) * u) for i in range(3))
+        gd.line([(0, y), (rib_w, y)], fill=(*col, 255))
+    rmask = Image.new("L", (rib_w, rib_h), 0)
+    ImageDraw.Draw(rmask).rounded_rectangle((0, 0, rib_w - 1, rib_h - 1), radius=26, fill=255)
+    grad.putalpha(rmask)
+    rib_canvas.alpha_composite(grad, (rx, ry))
+    rd.rounded_rectangle((rx, ry, rx + rib_w, ry + rib_h), radius=26, outline=(*INK, 255), width=6)
+
+    rib_canvas.alpha_composite(ico, (rx + pad_l, ry + (rib_h - ico.height) // 2))
+    rd.text((rx + pad_l + ico.width + gap - bb2[0], ry + (rib_h - th2) // 2 - bb2[1] + 2), line2, font=f2, fill=(*INK, 255))
+    rib_slanted = _skew_and_rotate(rib_canvas, angle_deg=2.4, skew_x=0.085)
+
+    canvas.alpha_composite(t1_slanted, ((W - t1_slanted.width) // 2 + 12, 0))
+    canvas.alpha_composite(rib_slanted, ((W - rib_slanted.width) // 2, 148))
+    return canvas
+
+
+# ==============================================================================
+# LEFT GLOWING CARD, CONNECTORS & RIGHT NEON PILLS
+# ==============================================================================
+def _color_for_key(key: str) -> Tuple[Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int]]:
+    """Return (border/accent, subtext_color, icon_fg)."""
+    if key == "g":
+        return EMERALD, EMERALD, INK
+    if key == "c":
+        return CYAN, CYAN, INK
+    if key == "r":
+        return RED, RED_SOFT, WHITE
+    return YELLOW, YELLOW, INK
+
+
+def _render_phone_card(
+    card_title: str,
+    card_sub: str,
+    rows: List[Tuple[str, str, str, str]],
+    accent: Tuple[int, int, int],
+) -> Image.Image:
+    CW, CH = 452, 540
+    PAD = 36
+    canvas = Image.new("RGBA", (CW + PAD * 2, CH + PAD * 2), (0, 0, 0, 0))
+    ox, oy = PAD, PAD
+
+    # Outer neon glow
+    gl = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((ox, oy, ox + CW, oy + CH), radius=50, fill=(*accent, 115))
+    canvas.alpha_composite(gl.filter(ImageFilter.GaussianBlur(22)))
+
+    d = ImageDraw.Draw(canvas)
+    # Dark outer rim + main body + neon border
+    d.rounded_rectangle((ox - 7, oy - 7, ox + CW + 7, oy + CH + 7), radius=56, fill=(5, 10, 14, 255))
+    d.rounded_rectangle((ox, oy, ox + CW, oy + CH), radius=50, fill=(*CARD_BG, 255), outline=(*accent, 255), width=6)
+    # Notch
+    d.rounded_rectangle((ox + CW // 2 - 54, oy + 12, ox + CW // 2 + 54, oy + 32), radius=10, fill=(3, 5, 8, 255))
+
+    # Header
+    bx, by, bs = ox + 26, oy + 46, 52
+    d.rounded_rectangle((bx, by, bx + bs, by + bs), radius=15, fill=(*accent, 255))
+    d.polygon([(bx + 19, by + 14), (bx + 37, by + 26), (bx + 19, by + 38)], fill=(*INK, 255))
+
+    ft = _fit_font("ArchivoBlack-Regular.ttf", card_title, CW - 126, 26, 18)
+    fs = _fit_font("JetBrainsMono-Bold.ttf", f"* {card_sub}", CW - 126, 13, 10)
+    d.text((bx + bs + 14, by + 4), card_title, font=ft, fill=(*WHITE, 255))
+    d.ellipse((bx + bs + 14, by + 36, bx + bs + 22, by + 44), fill=(*accent, 255))
+    d.text((bx + bs + 28, by + 32), card_sub, font=fs, fill=(*accent, 255))
+    d.line([(ox + 26, by + bs + 16), (ox + CW - 26, by + bs + 16)], fill=(255, 255, 255, 34), width=2)
+
+    # 4 toggle rows
+    ry = by + bs + 30
+    row_h = 84
+    gap = 15
+    for key, rtitle, rsub, state in rows[:4]:
+        col, _, _ = _color_for_key(key)
+        bg_rgba = (*col, 28) if key in ("g", "r", "y") else (*ROW_BG, 245)
+        bdr_rgba = (*col, 175) if key in ("g", "r", "y") else (*CYAN, 110)
+        d.rounded_rectangle((ox + 24, ry, ox + CW - 24, ry + row_h), radius=18, fill=bg_rgba, outline=bdr_rgba, width=2)
+
+        frt = _fit_font("Poppins-ExtraBold.ttf", rtitle, 265, 20, 14)
+        frs = _fit_font("JetBrainsMono-Bold.ttf", rsub, 265, 11, 9)
+        d.text((ox + 42, ry + 17), rtitle, font=frt, fill=(*WHITE, 255))
+        d.text((ox + 42, ry + 50), rsub, font=frs, fill=(*MUTED, 255))
+
+        # Toggle switch
+        tw, th = 68, 36
+        tx, ty = ox + CW - 42 - tw, ry + (row_h - th) // 2
+        if state == "off":
+            d.rounded_rectangle((tx, ty, tx + tw, ty + th), radius=18, fill=(*SLATE, 255))
+            d.ellipse((tx + 4, ty + 4, tx + 32, ty + 32), fill=(*WHITE, 255))
+        else:
+            tcol = EMERALD if state == "on-g" else (BLUE if state == "on-b" else YELLOW)
+            d.rounded_rectangle((tx, ty, tx + tw, ty + th), radius=18, fill=(*tcol, 255))
+            d.ellipse((tx + 36, ty + 4, tx + 64, ty + 32), fill=(*WHITE, 255))
+        ry += row_h + gap
+
+    return canvas.rotate(4.0, resample=Image.Resampling.BICUBIC, expand=True)
+
+
+def _render_neon_pill(key: str, ico_type: str, title: str, subtitle: str, angle: float, width: int = 478) -> Image.Image:
+    col, sub_col, ico_fg = _color_for_key(key)
+    H = 92
+    PAD = 22
+    canvas = Image.new("RGBA", (width + PAD * 2, H + PAD * 2), (0, 0, 0, 0))
+    ox, oy = PAD, PAD
+
+    gl = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((ox, oy, ox + width, oy + H), radius=24, fill=(*col, 90))
+    canvas.alpha_composite(gl.filter(ImageFilter.GaussianBlur(14)))
+
+    d = ImageDraw.Draw(canvas)
+    d.rounded_rectangle((ox, oy, ox + width, oy + H), radius=24, fill=(*PILL_BG, 244), outline=(*col, 255), width=3)
+
+    ico = _draw_pill_icon(ico_type, col, ico_fg, size=56)
+    canvas.alpha_composite(ico, (ox + 18, oy + (H - ico.height) // 2))
+
+    tx = ox + 90
+    ft = _fit_font("ArchivoBlack-Regular.ttf", title, width - 110, 27, 18)
+    fs = _fit_font("JetBrainsMono-Bold.ttf", subtitle, width - 110, 14, 10)
+    d.text((tx, oy + 19), title, font=ft, fill=(*WHITE, 255))
+    d.text((tx, oy + 55), subtitle, font=fs, fill=(*sub_col, 255))
+
+    return canvas.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
+
+
+def _draw_dashed_bezier(draw: ImageDraw.ImageDraw, p0, p1, p2, color, width=4) -> None:
+    # Draw crisp rounded dash segments spaced cleanly along a quadratic Bezier
+    samples = 80
+    pts = []
+    for i in range(samples + 1):
+        t = i / samples
+        x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t ** 2 * p2[0]
+        y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t ** 2 * p2[1]
+        pts.append((x, y))
+    i = 0
+    while i < samples:
+        j = min(i + 5, samples)
+        draw.line(pts[i : j + 1], fill=(*color, 255), width=width)
+        i += 10
+
+
+def _draw_brand_badge(img: Image.Image, right_x: int, bottom_y: int, handle: str = "@aiwithaftab") -> None:
+    bw, bh = 276, 74
+    x0, y0 = right_x - bw, bottom_y - bh
+    gl = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    ImageDraw.Draw(gl).rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=37, fill=(*CYAN, 85))
+    img.alpha_composite(gl.filter(ImageFilter.GaussianBlur(12)))
+
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((x0, y0, x0 + bw, y0 + bh), radius=37, fill=(5, 10, 16, 232), outline=(*CYAN, 255), width=3)
+
+    # Logo circle
+    ls = 52
+    lx, ly = x0 + 12, y0 + (bh - ls) // 2
+    d.ellipse((lx, ly, lx + ls, ly + ls), fill=(10, 14, 17, 255), outline=(*YELLOW, 255), width=3)
     if LOGO_PATH.exists():
         lg = Image.open(LOGO_PATH).convert("RGBA")
-        lg.thumbnail((58, 58), Image.Resampling.LANCZOS)
-        # Circular frame behind logo
-        d.ellipse((24, 24, 86, 86), fill=(10, 14, 17, 255), outline=BLUE, width=2)
-        pill.alpha_composite(lg, (55 - lg.width // 2, 55 - lg.height // 2))
-        d = ImageDraw.Draw(pill)
+        lg.thumbnail((ls - 10, ls - 10), Image.Resampling.LANCZOS)
+        img.alpha_composite(lg, (lx + (ls - lg.width) // 2, ly + (ls - lg.height) // 2))
 
-    d.text((100, 25), "AI With Aftab", font=_inter(26, "Bold"), fill=WHITE)
-    d.text((100, 58), handle, font=_font("JetBrainsMono-Bold.ttf", 19), fill=BLUE)
-    img.alpha_composite(pill, (x1 - 12, y1 - 12))
+    fn = _font("ArchivoBlack-Regular.ttf", 21)
+    fh = _font("JetBrainsMono-Bold.ttf", 14)
+    d.text((lx + ls + 14, y0 + 16), "AI With Aftab", font=fn, fill=(*WHITE, 255))
+    d.text((lx + ls + 14, y0 + 42), handle, font=fh, fill=(*YELLOW, 255))
 
 
 # ==============================================================================
@@ -536,48 +712,88 @@ def render_thumbnail(
     highlight: Optional[str] = None,
     use_ai: bool = True,
     is_news: Optional[bool] = None,
+    handle: str = "@aiwithaftab",
 ) -> pathlib.Path:
-    """Render Aftab's reference-style tech thumbnail JPEG (< 2 MB, YouTube ready)."""
-    if is_news is None:
-        is_news = bool(script.get("is_news"))
-    topic = _clean_ascii(script.get("topic", "AI GUIDE")).upper()[:20] or "AI GUIDE"
-    if headline:
-        top_line, banner_line = _split_headline(script, headline_override=headline)
-        if highlight:
-            banner_line = _shorten(_clean_ascii(highlight).upper(), 20)
+    """Render a viral yellow-ribbon thumbnail JPEG (< 1.95 MB) for FB, IG, and YouTube."""
+    if headline is None:
+        line1, line2 = generate_thumbnail_copy(script, use_ai=use_ai)
+    elif highlight and _clean_ascii(highlight).upper() != _clean_ascii(headline).upper():
+        line1 = _trim_words(_clean_ascii(headline).upper(), 15)
+        line2 = _trim_words(_clean_ascii(highlight).upper(), 16)
     else:
-        top_line, banner_line = _split_headline(script)
-    rows = _extract_rows(script)
+        line1, line2 = _split_two_lines(headline, "")
+
+    if is_news is None:
+        is_news = bool(script.get("is_news")) or any(
+            k in str(script.get("title", "")).lower() for k in ("hack", "incident", "rogue", "inject", "alert")
+        )
+    accent = RED if is_news else EMERALD
+    icon_kind = _pick_icon_kind(script, f"{line1} {line2}")
+    card_title, card_sub, rows, pills = _build_card_and_pills(script)
 
     if orientation == "landscape":
         W, H = 1280, 720
-        img = _build_background(W, H, is_news=is_news)
-        portrait = _hero_portrait(target_h=690)
+        img = _build_background(W, H, accent)
+        portrait = _load_portrait(int(H * 0.96), accent)
         if portrait is not None:
-            img.alpha_composite(portrait, (W - portrait.width + 60, H - portrait.height + 15))
-        head = _render_headline_block(top_line, banner_line, max_w=760)
-        head.thumbnail((760, 320), Image.Resampling.LANCZOS)
-        img.alpha_composite(head, (10, 110))
-        _draw_channel_pill(img, "@ai_with_aftab")
+            img.alpha_composite(portrait, (W - portrait.width + 60, H - portrait.height + 44))
+        head = _render_top_headline(line1, line2, icon_kind, max_w=760)
+        head_sm = head.resize((int(head.width * 0.90), int(head.height * 0.90)), Image.Resampling.LANCZOS)
+        img.alpha_composite(head_sm, (14, 34))
+        # Compact 3 stacked pills under headline on left
+        py = 365
+        for idx, (key, itype, pt, ps) in enumerate(pills[:3]):
+            pimg = _render_neon_pill(key, itype, pt, ps, angle=(-1.2 if idx % 2 else 1.2), width=430)
+            p_sm = pimg.resize((int(pimg.width * 0.86), int(pimg.height * 0.86)), Image.Resampling.LANCZOS)
+            img.alpha_composite(p_sm, (36 + (16 if idx == 1 else 0), py))
+            py += 92
+        _draw_brand_badge(img, W - 28, H - 24, handle=handle)
     else:
         W, H = 1080, 1920
-        img = _build_background(W, H, is_news=is_news)
+        img = _build_background(W, H, accent)
 
-        # 1) Top tilted headline block + yellow pill banner
-        head = _render_headline_block(top_line, banner_line, max_w=960)
-        img.alpha_composite(head, ((W - head.width) // 2, 16))
+        # Dashed connectors linking card rows cleanly to the 4 right pills
+        conn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        cd = ImageDraw.Draw(conn)
+        _draw_dashed_bezier(cd, (462, 578), (522, 548), (584, 514), EMERALD, 5)
+        _draw_dashed_bezier(cd, (470, 678), (534, 650), (598, 622), CYAN, 5)
+        _draw_dashed_bezier(cd, (478, 774), (530, 756), (584, 738), RED, 5)
+        _draw_dashed_bezier(cd, (468, 876), (528, 862), (590, 848), YELLOW, 5)
+        img.alpha_composite(conn)
 
-        # 2) Middle infographic (left tilted phone + right 4 callout cards)
-        info = _render_infographic(topic, rows)
-        img.alpha_composite(info, (0, 456))
+        # Tilted left card + 4 stacked neon right pills (slight breathing room for dashed links)
+        card = _render_phone_card(card_title, card_sub, rows, accent)
+        img.alpha_composite(card, (-6, 404))
 
-        # 3) Lower-center navy-kurta studio cutout with emerald rim glow
-        portrait = _hero_portrait(target_h=910)
+        pill_specs = [
+            (562, 434, -1.5, 464),
+            (576, 546, 1.2, 464),
+            (562, 658, -1.0, 464),
+            (570, 770, 1.5, 464),
+        ]
+        for (px, py, ang, pw), (key, itype, pt, ps) in zip(pill_specs, pills[:4]):
+            pimg = _render_neon_pill(key, itype, pt, ps, angle=ang, width=pw)
+            img.alpha_composite(pimg, (px, py))
+
+        # Top slanted headline + yellow ribbon banner
+        head = _render_top_headline(line1, line2, icon_kind, max_w=1000)
+        img.alpha_composite(head, ((W - head.width) // 2, 48))
+
+        # Foreground Aftab navy-kurta cutout + subtle bottom fade
+        portrait = _load_portrait(int(H * 0.49), accent)
         if portrait is not None:
-            img.alpha_composite(portrait, ((W - portrait.width) // 2, H - portrait.height + 18))
+            px = (W - portrait.width) // 2
+            py = H - portrait.height + 52
+            img.alpha_composite(portrait, (px, py))
 
-        # 4) Bottom-right channel badge
-        _draw_channel_pill(img, "@ai_with_aftab")
+        fade = Image.new("RGBA", (W, 150), (0, 0, 0, 0))
+        fd = ImageDraw.Draw(fade)
+        for y in range(150):
+            fd.line([(0, y), (W, y)], fill=(*BG, int(210 * (y / 149.0))))
+        img.alpha_composite(fade, (0, H - 150))
+
+        # Clean bottom-right brand pill (leaves bottom-left view counter clear!)
+        _draw_brand_badge(img, W - 44, H - 48, handle=handle)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     rgb = img.convert("RGB")
@@ -586,7 +802,7 @@ def render_thumbnail(
     while out_path.stat().st_size > 1_950_000 and quality > 60:
         quality -= 8
         rgb.save(out_path, "JPEG", quality=quality, optimize=True, progressive=True)
-    print(f"[thumbnail] {orientation} -> {out_path.name} ({out_path.stat().st_size // 1024} KB) '{top_line}' / '{banner_line}'")
+    print(f"[thumbnail] {orientation} -> {out_path.name} ({out_path.stat().st_size // 1024} KB) l1='{line1}' l2='{line2}' icon={icon_kind}")
     return out_path
 
 
@@ -594,7 +810,7 @@ if __name__ == "__main__":
     import argparse
     import json
 
-    ap = argparse.ArgumentParser(description="Render AI With Aftab reference-style thumbnail")
+    ap = argparse.ArgumentParser(description="Render AI With Aftab yellow-ribbon thumbnail")
     ap.add_argument("--script-file", type=str, default="")
     ap.add_argument("--text", type=str, default="")
     ap.add_argument("--highlight", type=str, default="")
@@ -607,7 +823,7 @@ if __name__ == "__main__":
     scr = (
         json.loads(pathlib.Path(a.script_file).read_text(encoding="utf-8"))
         if a.script_file
-        else {"title": a.text or "AI Agents", "highlight": a.highlight or "Safe Loop", "topic": a.topic}
+        else {"title": a.text or "AI Agents Explained", "highlight": a.highlight or "WORKFLOW GUIDE", "topic": a.topic}
     )
     if a.news:
         scr["is_news"] = True
