@@ -237,6 +237,23 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-30T02:22:52.213773+05:00"
+    },
+    {
+      "date": "2026-12-30",
+      "slot": 2,
+      "id": "li_ai_2026-12-30_02_local_biz_",
+      "pillar": "LOCAL_BIZ_ROI",
+      "card_style": "portrait_brief",
+      "title": "FAST AC QUOTES",
+      "highlight": "WIN AFTER-HOURS CALLS",
+      "rel_image": "2026-12-30/li_slot_02_li_ai_2026-12-30_02_local_biz_.jpg",
+      "full_text": "When a midnight heater failure hits, the first contractor to reply wins the job. Waiting until morning leaks high-ticket repairs to local competitors.\n\n1. Night requests for quotes get read instantly by automated system.\n2. Checks equipment specs and service zone before pricing is sent.\n3. Secures emergency dispatch time slot directly into calendar.\n\nIf slow follow-up or manual intake is leaking jobs, happy to share the architecture.\n\n#AIAutomation #n8n #AIAgents #AIGuardrails",
+      "post_urn": "urn:li:share:7543896391874592768",
+      "image_urn": "urn:li:image:D4D10AQEX40nF9UjzYA",
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-30T09:30:48.350577+05:00"
     }
   ],
   "bank_cursor": 25,
