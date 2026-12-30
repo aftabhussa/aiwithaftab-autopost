@@ -294,6 +294,83 @@ def validate_linkedin_post(post: dict) -> List[str]:
 # Handcrafted Executive Content Bank (15 evergreen posts, 3 per pillar)
 # ------------------------------------------------------------------------------
 EXECUTIVE_CONTENT_BANK: List[dict] = [
+    # --- BONUS SCHEDULED FRESH TOPICS (Verified + High-Authority) ---
+    {
+        "id": "li_bonus_01",
+        "pillar": "DEEP_STACK",
+        "card_style": "text_only",
+        "badge": "LANGSMITH EVALS",
+        "title": "TRACE VS EVAL GAP",
+        "highlight": "3 EVAL LOOP STEPS",
+        "subtitle": "Nearly 90% trace agents. Only 52% actually evaluate them before shipping.",
+        "items": [
+            ("SAVE TRACES", "Capture real messy inputs, tool calls, and silent failures from production runs."),
+            ("BUILD DATASET", "Turn 30 to 50 recurring edge cases into a repeatable regression test set."),
+            ("SCORE CHANGES", "Run deterministic code checks first, then scoped LLM-as-a-judge checks."),
+        ],
+        "cta": "DISCUSS @AIWITHAFTAB",
+        "post_text": (
+            "Nearly 90% of teams trace their AI agents. Only 52% actually evaluate them.\n\n"
+            "According to LangChain's State of Agent Engineering report (~89% observability vs 52% offline evals), most teams can see when an agent breaks - they just cannot prove a fix didn't break something else.\n\n"
+            "Tracing shows you yesterday's mistake. Evaluation prevents tomorrow's regression.\n\n"
+            "A practical 3-step LangSmith loop closes the gap without enterprise bloat:\n"
+            "1. Save real traces: Collect messy customer messages, failed tool calls, and edge cases from live runs.\n"
+            "2. Build a small dataset: Group 30 to 50 realistic scenarios into a fixed test set you re-run on every change.\n"
+            "3. Score with code first: Use deterministic checks for schemas, routing, and math - reserve LLM-as-a-judge strictly for tone or completeness.\n\n"
+            "My rule stays simple: no prompt or graph update ships on vibes alone.\n\n"
+            "Are you already running offline evals on your agents, or still debugging strictly from traces?"
+        ),
+    },
+    {
+        "id": "li_bonus_02",
+        "pillar": "ENG_GUARDRAILS",
+        "card_style": "saas_framework",
+        "badge": "ARCHITECTURE",
+        "title": "AGENTEXECUTOR IS DEAD",
+        "highlight": "3 MIDDLEWARE HOOKS",
+        "subtitle": "Replace scattered prompt rules with deterministic middleware checkpoints.",
+        "items": [
+            ("BEFORE MODEL", "Strip PII, normalize text, and inject strict dynamic policy rules upfront."),
+            ("WRAP TOOLS", "Enforce Pydantic schemas, RBAC scopes, step limits, and human approval gates."),
+            ("AFTER MODEL", "Check citations, banned phrasing, and output format before any send."),
+        ],
+        "cta": "DISCUSS @AIWITHAFTAB",
+        "post_text": (
+            "Legacy AgentExecutor loops didn't fail because models were weak.\n\n"
+            "They failed because every safety rule lived scattered across giant prompts, ad-hoc try/except blocks, and fragile callbacks.\n\n"
+            "Modern agent middleware moves control into 3 predictable lifecycle hooks:\n"
+            "1. Before-model hook: Clean untrusted text, redact sensitive fields, and trim bloated context before calling the API.\n"
+            "2. Tool-call hook: Validate every argument with Pydantic, block unauthorized writes, cap retries, and pause for human approval on high-risk actions.\n"
+            "3. After-model hook: Run deterministic policy checks on format, tone, and required fields before results leave the graph.\n\n"
+            "The model handles ambiguity. Middleware handles enforcement.\n\n"
+            "If you migrated off AgentExecutor, which guardrail was the biggest relief to move into middleware?"
+        ),
+    },
+    {
+        "id": "li_bonus_03",
+        "pillar": "ENG_GUARDRAILS",
+        "card_style": "model_comparison",
+        "badge": "COST ROUTING",
+        "title": "SMART MODEL ROUTING",
+        "highlight": "3 COMPLEXITY TIERS",
+        "subtitle": "Single-model agents burn budget sending simple triage to frontier models.",
+        "table_headers": ("TIER", "BEST TASK TYPE", "COST TRAP"),
+        "items": [
+            ("FAST TIER", "Intent tagging, extraction, simple triage", "Too weak for multi-step logic"),
+            ("BALANCED", "Drafting, summaries, scoped tool calls", "Overkill for yes/no routing"),
+            ("REASONING", "Hard planning, edge cases, code fixes", "Slow and expensive per run"),
+        ],
+        "cta": "DISCUSS @AIWITHAFTAB",
+        "post_text": (
+            "Sending every intake message to a flagship reasoning model is like taking a freight truck to buy milk.\n\n"
+            "Single-model agents quietly burn budget and add unnecessary latency on routine steps. Smart routing fixes that by matching task complexity to 3 clear tiers:\n"
+            "1. Fast tier: Handle classification, intent tagging, spam checks, and clean field extraction at a fraction of the cost and latency.\n"
+            "2. Balanced tier: Handle standard drafting, ticket summaries, and bounded single-loop tool calls once inputs are structured.\n"
+            "3. Reasoning tier: Escalate only when confidence drops, multi-step conflicts appear, or complex code/planning is actually required.\n\n"
+            "Put a plain deterministic router in front of the models, trace token spend in LangSmith, and keep every escalation measurable.\n\n"
+            "Do your production workflows route by task complexity, or still run one default model end-to-end?"
+        ),
+    },
     # --- SLOT 1: ENG_GUARDRAILS (Engineering & Guardrails for CTOs / founders) ---
     {
         "id": "li_eng_01",

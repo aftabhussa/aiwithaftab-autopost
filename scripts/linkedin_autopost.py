@@ -67,6 +67,8 @@ WEEKLY_PLAN: List[Tuple[str, str]] = [
 ]
 
 SLOT1_ENG_TOPICS: List[Tuple[str, str]] = [
+    ("Why legacy AgentExecutor is dead and middleware hooks replaced scattered guardrails (pre-model, tool, and post-model hooks)", "saas_framework"),
+    ("Why single-model agents burn budget: smart routing by task complexity (fast/cheap vs balanced vs reasoning model)", "model_comparison"),
     ("Indirect Prompt Injection in PDFs, emails, and scraped pages + middleware defense", "saas_framework"),
     ("Deterministic Code vs AI: the 70% code / 20% agent / 10% human approval split", "model_comparison"),
     ("Pydantic Schema Validation and typed tool-call guardrails before execution", "saas_framework"),
@@ -85,6 +87,9 @@ SLOT2_LOCAL_BIZ_TOPICS: List[Tuple[str, str]] = [
 ]
 
 SLOT3_DEEP_STACK_TOPICS: List[str] = [
+    "LangChain State of Agent Engineering report: ~89% (nearly 90%) of teams trace agents, yet only 52% run offline evaluations (traces -> datasets -> repeated experiments -> code vs LLM-as-a-Judge)",
+    "Why legacy AgentExecutor is dead and middleware hooks replaced scattered guardrails in production agents",
+    "Why single-model agents burn budget: smart routing by task complexity (deterministic router + cheap fast model + reasoning escalation)",
     "LangChain create_agent vs LangGraph stateful graphs vs Deep Agents (AGENTS and SKILL markdown specs — do NOT write .md!)",
     "Production Loop: LangSmith Traces -> Datasets -> Repeated Experiments -> Code vs LLM-as-a-Judge",
     "Tool Safety: MCP read/write separation, least-privilege RBAC, and cost/loop circuit breakers",
@@ -103,6 +108,13 @@ PERSONAL_BRAND_TOPICS: List[str] = [
 DAY_SCHEDULES: List[List[Tuple[str, str, bool]]] = [
     [(p, s, False)] for p, s in WEEKLY_PLAN
 ]
+
+# One-off pinned queue dates (guarantees requested bonus posts publish on exact matching slots)
+PINNED_DATE_POST_IDS: dict[str, str] = {
+    "2027-01-01": "li_bonus_03",  # Fri (model_comparison): Smart model routing by task complexity
+    "2027-01-04": "li_bonus_01",  # Mon (text_only): ~89% trace vs 52% evaluate (LangChain report)
+    "2027-01-05": "li_bonus_02",  # Tue (saas_framework): Why AgentExecutor is dead + middleware hooks
+}
 
 WEEKLY_OFFER_WEEKDAY = 3  # Thursday (Monday=0 ... Sunday=6) — 1 calm availability post/week
 MIN_SPACING_MINUTES = 720  # 12h guard prevents accidental double-posts on the same day
@@ -184,10 +196,10 @@ def _pick_slot_spec(date_str: str, slot_index: int) -> Tuple[str, str, bool, str
     pillar, style = WEEKLY_PLAN[eff_weekday]
 
     if pillar == "DEEP_STACK":
-        return (pillar, style, False, SLOT3_DEEP_STACK_TOPICS[week_num % len(SLOT3_DEEP_STACK_TOPICS)])
+        return (pillar, style, False, SLOT3_DEEP_STACK_TOPICS[(week_num + 1) % len(SLOT3_DEEP_STACK_TOPICS)])
     if pillar == "ENG_GUARDRAILS":
         matching = [t for t, st in SLOT1_ENG_TOPICS if st == style] or [t for t, _ in SLOT1_ENG_TOPICS]
-        return (pillar, style, False, matching[(week_num + eff_weekday) % len(matching)])
+        return (pillar, style, False, matching[week_num % len(matching)])
     if pillar == "LOCAL_BIZ_ROI":
         # Wed & Sun get distinct niches automatically (even/odd index offset)
         offset = 0 if eff_weekday == 2 else 1
@@ -283,6 +295,15 @@ def _build_next_post(
     allow_ai: bool = True,
     force_visual: bool = False,
 ) -> dict:
+    # Honor explicit pinned bonus-topic dates first (exact verified copy & matching card style)
+    pinned_id = PINNED_DATE_POST_IDS.get(date_str)
+    if pinned_id and slot_index == 0:
+        for cand in EXECUTIVE_CONTENT_BANK:
+            if cand.get("id") == pinned_id:
+                chosen = cand.copy()
+                chosen["source"] = "pinned_schedule"
+                return chosen
+
     pillar, card_style, allow_rss, focus_topic = _pick_slot_spec(date_str, slot_index)
     if force_visual and card_style == "text_only":
         card_style = ("saas_framework", "portrait_brief", "model_comparison")[slot_index % 3]
