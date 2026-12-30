@@ -1089,6 +1089,29 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-30T14:01:56.829969+05:00"
+    },
+    {
+      "date": "2026-12-30",
+      "slot": 4,
+      "id": "ai_2026-12-30_04_ai_learning",
+      "pillar": "AI_LEARNING",
+      "layout": "prompt_box",
+      "style": "royal_blue_tech_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "SAFE AGENT FLOW",
+      "highlight": "4 STEP COST CAP HABIT",
+      "rel_image": "posts/2026-12-30/slot_04_ai_2026-12-30_04_ai_learning.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-30/slot_04_ai_2026-12-30_04_ai_learning.jpg",
+      "full_caption": "Jab bhi local AI agent run karo, ek chota sa loop poora mahine ka API bill uda sakta hai. Bina guardrails ke agent chalana matlab khuli tijori chhor dena!\n\nRoz ki office automation safe rakhne ke liye ye choti si habit bana lo:\n\n1. Token limit aur max execution steps hamesha define karo.\n2. Koi bhi file overwrite hone se pehle manual prompt approval lagao.\n3. Agent ko sirf specific test directory ka access do.\n\nKitne logon ke sath API bill achanak barh gaya hai? Mujhe comment mein batao.\n\nRoz 1 real AI workflow, GitHub repo ya editing trick seekhna ho to @aiwithaftab follow kar lo.\n\nSafe\n\n#BuildWithAI #AIForBeginners #AIwithAftab #PakistanTech",
+      "results": {
+        "facebook": "558140044038859_122204124278694385"
+      },
+      "errors": [
+        "Instagram publish failed: Meta API error 24/2207006: The requested resource does not exist"
+      ],
+      "status": "PARTIAL",
+      "published_at": "2026-12-30T18:02:13.354304+05:00"
     }
   ],
   "bank_cursor": 14,
