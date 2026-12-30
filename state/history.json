@@ -1067,9 +1067,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-30T11:02:10.631491+05:00"
+    },
+    {
+      "date": "2026-12-30",
+      "slot": 3,
+      "id": "income_04",
+      "pillar": "AI_CAREER_INCOME",
+      "layout": "checklist",
+      "style": "isometric_emerald_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "BUILD A FIRST",
+      "highlight": "AI SERVICE OFFER",
+      "rel_image": "posts/2026-12-30/slot_03_income_04.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-30/slot_03_income_04.jpg",
+      "full_caption": "Saying 'I do everything with AI' confuses clients.\n\nTry this 4-step service offer instead:\n1. Choose 1 specific niche\n2. Solve 1 expensive time-waster\n3. Prototype it cleanly with free tools\n4. Share a 60-second demo and test a small pilot\n\nEarning potential grows once one workflow proves reliable value. Which niche would you pick first?\n\n#BuildWithAI #TechCareers #AIwithAftab #UrduAI",
+      "results": {
+        "facebook": "558140044038859_122204102474694385",
+        "instagram": "18112954214255915"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-30T14:01:56.829969+05:00"
     }
   ],
-  "bank_cursor": 13,
+  "bank_cursor": 14,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
