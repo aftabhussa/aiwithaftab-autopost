@@ -18,18 +18,40 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-29T21:50:15.164204+05:00"
+    },
+    {
+      "date": "2026-12-30",
+      "slot": 1,
+      "id": "cloned_prompt_injection_04",
+      "pillar": "AI_GUARDRAILS",
+      "title": "STOP PROMPT INJECTION",
+      "voice_file": "reel_04_prompt_injection.wav",
+      "audio_hash": "d9993c04d104f75faf37dcd7e02b9481937e674267689c0633eb6bef4d6f05f6",
+      "duration_sec": 21.76,
+      "rel_video": "posts/2026-12-30/vq_reel_01_reel_04_prompt_injection.mp4",
+      "video_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-30/vq_reel_01_reel_04_prompt_injection.mp4",
+      "results": {
+        "facebook": "1514687167266046",
+        "instagram": "18141897370739490"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-30T21:36:16.535292+05:00"
     }
   ],
   "used_voice_files": [
     "reel_05_which_ai_model.wav",
-    "reel_03_ai_income_2027.wav"
+    "reel_03_ai_income_2027.wav",
+    "reel_04_prompt_injection.wav"
   ],
   "used_audio_hashes": [
     "5be69ff4712c14bd51c38e872e47d32c70961a21278b39a1e1c2f0d64b891d53",
-    "b27c8bf7797b02dee2b5856a5c386d3fd0c1bf9dd78d3f20be4e31405d6baabd"
+    "b27c8bf7797b02dee2b5856a5c386d3fd0c1bf9dd78d3f20be4e31405d6baabd",
+    "d9993c04d104f75faf37dcd7e02b9481937e674267689c0633eb6bef4d6f05f6"
   ],
   "used_titles": [
     "WHICH AI MODEL TO USE",
-    "ENTER AI IN 2027"
+    "ENTER AI IN 2027",
+    "STOP PROMPT INJECTION"
   ]
 }
