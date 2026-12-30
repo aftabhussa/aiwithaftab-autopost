@@ -22,13 +22,16 @@ from content_bank import PILLAR_META
 VALID_LAYOUTS = ("checklist", "tool_card", "myth_fact", "prompt_box", "stat_tip")
 
 # Rotating growth angles so every post earns a specific algorithm signal (Saves, Shares, Comments, Follows)
+# Audience-first viral hooks & follow-conversion angles matching @aiwithaftab's real winners!
 GROWTH_ANGLES = [
-    ("SAVE_MAGNET", "Give a concrete, step-by-step blueprint people immediately bookmark to use later. End caption with a Save reminder + 1 specific question."),
-    ("AUTHORITY_TAKE", "Share a sharp, grounded consultant opinion on a common mistake businesses or learners make with AI. No hype — clear practical judgment. End with a real debate question."),
-    ("COST_REALITY", "Break down what is genuinely FREE vs worth paying for so founders avoid wasted subscriptions. End asking what AI tool eats their budget or time."),
-    ("CLIENT_BLUEPRINT", "Show a practical workflow an AI Consultant builds for small businesses (leads, support, SOPs, content, reporting). Do NOT invent fake client names or fake revenue numbers. End inviting viewers to comment their #1 bottleneck."),
-    ("SHARE_WORTHY_INSIGHT", "Explain a complex AI concept (agents, RAG, webhooks, evals, models) in plain, crisp founder language so readers share it with a teammate or student friend."),
-    ("DEBATE_HOOK", "Compare two approaches honestly (free vs paid, simple workflow vs overbuilt agent, manual vs automated) and take a clear stance. End with a sharp A-vs-B comment prompt."),
+    ("VIDEO_EDITING_AI", "Show how to edit videos/Reels faster using Antigravity, Claude, ChatGPT, auto-captions, pause cutting, or FFmpeg workflows. Hook with hours saved (e.g. '2 ghante ki editing ab 5 minute mein'). End with Save reminder + easy A-vs-B comment prompt."),
+    ("GITHUB_REPOS", "Highlight real, useful, FREE open-source GitHub repos/categories (video editing, voice, automation, PDFs, agents, coding) — NEVER invent fake repo URLs or fake star counts! Hook with 'Yeh free GitHub tools paid apps ka kaam kar rahe hain.' End with 'Comment REPO' or Save trigger."),
+    ("DAILY_OFFICE_AI", "Show practical daily routine & office work wins (Excel/Sheets formulas, email triage, meeting notes, reports, slide outlines, WhatsApp drafts). Hook with a specific relatable office pain. End asking which office task wastes the most time."),
+    ("TRENDING_TOOLS", "Spotlight fast-growing AI tools people are actually adopting right now — honest free vs paid reality. Hook with curiosity + practical payoff. End asking which tool they use daily."),
+    ("HOW_AGENTS_WORK", "Explain how AI agents actually work (Trigger -> Plan/Tool -> Check -> Action) in plain, everyday Urdu/English — zero intimidating jargon! Make it shareable for beginners and builders. End with a 1-word question."),
+    ("AI_INCOME_STREAMS", "Give step-by-step realistic AI income paths for 2027 (workflow setups, video editing ops, grounded FAQ bots, small business automation). NO 100% guaranteed income claims or fake dollar amounts! End with 'Comment 2027' or A-vs-B poll."),
+    ("NEW_MODEL_LAUNCHES", "Explain how to test and actually use new AI model features (ChatGPT, Claude, Gemini, Antigravity) inside real workflows instead of just reading hype headlines. End asking which model is #1 for them right now."),
+    ("SAFE_WORKFLOW_TIP", "Share 1 practical safety/guardrail habit (privacy, citations, human approval, cost caps) folded naturally into a daily tool/agent workflow — crisp & practical, never dry corporate jargon."),
 ]
 
 
@@ -104,32 +107,32 @@ def _build_prompt(pillar: str, slot_index: int, date_str: str, recent_titles: Op
         sample = [t.strip() for t in recent_titles if str(t).strip()][-20:]
         if sample:
             avoid_block = "\nDO NOT REPEAT OR CLOSELY PARAPHRASE ANY RECENT HEADLINE:\n- " + "\n- ".join(sample) + "\n"
-    return f"""You are Aftab Hussain (@aiwithaftab), an AI Agent, Automation & Consultant educator and entrepreneur.
-Write ONE high-authority, high-engagement educational social media post designed to grow real followers, saves, comments, and shares.
+    return f"""You are Aftab Hussain (@aiwithaftab), Pakistan's sharpest practical AI educator (AI Agents, Video Editing with Antigravity/Claude/ChatGPT, Useful Free GitHub Repos, Daily Office Work, Trending AI Tools, AI Income Streams, New Model Features).
+Write ONE highly SAVEABLE, SHAREABLE, COMMENT-WORTHY post built to turn viewers into loyal followers.
 Date: {date_str}, Slot: {slot_index + 1}
-Pillar: {meta['label']} (core focus: AI Guardrails + How to Make Money with AI / 2027 Roadmap; plus AI tools, AI learning, AI for businesses, AI automation skills).{guardrail_hint}{avoid_block}
-Strategic Growth Angle: {angle_name} — {angle_rule}
+Pillar: {meta['label']}.{guardrail_hint}{avoid_block}
+Primary Topic & Hook Angle: {angle_name} — {angle_rule}
 Layout: {layout}
 
 Return ONLY a valid raw JSON object (NO markdown fences, NO commentary) with these exact keys:
-- "title": sharp uppercase headline (<= 22 chars, authority/benefit-driven, NO emojis)
+- "title": sharp, curiosity/benefit uppercase headline (<= 22 chars, NO emojis, NO dry jargon)
 - "highlight": punchy uppercase second line (<= 24 chars, NO emojis)
-- "badge": short uppercase topic key (<= 18 chars, NO emojis, internal metadata only)
-- "subtitle": 1 concise sharp sentence (<= 88 chars, NO emojis)
+- "badge": short uppercase topic key (<= 18 chars, NO emojis)
+- "subtitle": 1 crisp relatable line (<= 88 chars, NO emojis)
 - {layout_spec}
-- "cta": uppercase bottom CTA (<= 36 chars, NO emojis — e.g. "DM 'AUDIT' FOR WORKFLOW HELP")
-- "caption": scroll-stopping Facebook/Instagram caption (450-750 chars, natural English with occasional subtle Roman Urdu connector ONLY where it feels authentic):
-    * Line 1: bold, specific thumb-stopping hook (no fluff!)
-    * Short 1-2 line paragraphs; use single newlines between numbered list items (no blank lines between 1., 2., 3.)
-    * Clear consultant-level takeaway (show real judgment, NOT generic textbook definitions)
-    * Final line: 1 specific question or A-vs-B prompt to spark real comments (NO hashtags — appended automatically).
+- "cta": uppercase bottom CTA (<= 34 chars, NO emojis — e.g. "SAVE THIS & FOLLOW @AIWITHAFTAB")
+- "caption": scroll-stopping Facebook/Instagram caption (420-680 chars, NATURAL Pakistani Roman Urdu + clean English tech terms!):
+    * Line 1 (HOOK — critical!): Specific pain, surprising contrast, or time-saving outcome. NEVER start with "Most people...", "Most small business owners...", "Let's be honest...", or "In today's fast-paced world"!
+    * Body: Tight 1-2 line paragraphs + single-spaced numbered steps (1., 2., 3.) so readers immediately SAVE it or SEND it to a friend/colleague.
+    * Follow Trigger (1 short natural line): Tie following to value, NOT begging — e.g. "Roz 1 real AI workflow, GitHub repo ya editing trick seekhna ho to @aiwithaftab follow kar lo."
+    * Final Line (COMMENT MAGNET): Easy 1-word keyword OR crisp A-vs-B question people love answering (NO hashtags — appended automatically).
 
-STRICT ANTI-GENERIC RULES:
-- BANNED cliché words/phrases: "In today's fast-paced world", "game-changer", "revolutionize", "unlock the power", "unleash", "delve", "let's dive in", "skyrocket", "secret hack", "Consultant reality:".
+STRICT ANTI-GENERIC & HONESTY RULES:
+- BANNED openers/clichés: "Most people", "Most small business owners", "Let's be honest", "In today's fast-paced world", "game-changer", "revolutionize", "unlock the power", "unleash", "delve", "let's dive in", "skyrocket", "secret hack", "Consultant reality:", "blind agents", "autonomy needs".
+- Do NOT invent fake GitHub URLs, fake star counts, fake revenue figures, or fake client names.
 - Do NOT write "@ai_with_aftab" — ALWAYS write "@aiwithaftab" (no underscores).
 - Do NOT include external http/https URLs inside "caption" (links go in the first comment).
 - Do NOT mention Contra or external freelancer marketplaces.
-- Do NOT invent fake revenue figures, fake client counts, fake testimonials, or unverified prices.
 - EXACT COUNT RULE: If "title", "highlight", or "subtitle" mentions ANY count (e.g. "3-part", "4 tips", "5 steps"), it MUST EXACTLY match the exact number of items in "items". Never write "4-part" when returning 3 items!
 - ASCII punctuation only on image fields (title, highlight, badge, subtitle, items, cta) so fonts render cleanly.
 """

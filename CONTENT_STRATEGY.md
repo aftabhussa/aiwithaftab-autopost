@@ -24,23 +24,31 @@ All remaining **6 image slots/day** stay full-width, big-font, tight-spacing car
 
 ---
 
-## 2. Daily 4-Post Architecture: Image Designs + Motion Posts (`11:23 AM – 9:23 PM PKT`) *(Updated 2026-12-28)*
+## 2. Daily Audience-First Growth Architecture *(Updated 2026-12-30 After Live Meta Insights Audit)*
 
-Reels & voice cloning have been **removed** from daily FB/IG posting — replaced by **2 sleek `6.0s` silent looping `1080×1350` motion posts + 2 crisp static image designs** using Aftab's 4 approved real faded photos:
+Data showed **spoken Urdu Reels drove real discovery** (`89` unique viewers & `2` saves on IG for `0:22` `ENTER AI IN 2027`), while silent `6s` Motion MP4s only got `1` unique viewer on FB. Therefore:
 
-| Slot (PKT) | Format | Pillar | Primary Algorithm Signal |
+### A. 4 Bold Static Faded-Photo Designs/Day (`daily_autopost.yml` — `11:23, 14:23, 18:23, 21:23 PKT`)
+| Slot (PKT) | Visual Design | Topic Focus | Algorithm Goal |
 | --- | --- | --- | --- |
-| **01** (`11:23`) | **`motion_electric_blue_hud`** *(`6s` silent looping MP4 + polo fade)* | **AI Guardrails** | **Saves & Autoplay Reach** |
-| **02** (`14:23`) | `dark_gold_executive_hero` *(Static image + navy kurta & watch fade)* | **AI Income & 2027** | **Authority & Follows** |
-| **03** (`18:23`) | **`motion_isometric_emerald`** *(`6s` silent looping MP4 + mustard laptop fade)* | **AI Guardrails** | **Saves & DMs** |
-| **04** (`21:23`) | `royal_blue_tech_photo` *(Static image + black kurta hands folded fade)* | **AI Income & 2027** | **Shares & Reach** |
+| **01** (`11:23`) | `electric_blue_hud_photo` *(polo fade)* | **Free GitHub Repos & Growing AI Tools** | **Saves & Shares** |
+| **02** (`14:23`) | `dark_gold_executive_hero` *(navy kurta fade)* | **How AI Agents Work & Video Editing (Antigravity/Claude/ChatGPT)** | **Shares & Follows** |
+| **03** (`18:23`) | `isometric_emerald_photo` *(mustard laptop fade)* | **AI Income Streams & Daily Office Routine** | **Comments & DMs** |
+| **04** (`21:23`) | `royal_blue_tech_photo` *(black kurta fade)* | **New AI Model Feature Launches & Copy-Paste Prompts** | **Follows & Saves** |
 
-### Growth Rules Enforced in Code
-- **Zero Voice Clone / Zero Reels:** Motion posts are crisp silent `4:5` looping MP4s (`Pillow` + `numpy` + `FFmpeg` — `$0/month`, instant autoplay in FB & IG feeds!).
-- **Rotating Hashtag Pools:** `4` unique niche tags per post (no repeated blocks across posts).
-- **Zero Outbound URLs in Captions:** Source links move to the **first Facebook comment**.
-- **Exact Handle Lock:** `@ai_with_aftab` is automatically sanitized to **`@aiwithaftab`** everywhere.
-- **Duplicate-Title Guard:** Passes the last 16 headlines to AI generators and skips near-duplicate content-bank headlines.
+### B. 2 Spoken Cloned-Voice Urdu Reels/Day (`voice_queue_reels.yml` — `1:43 PM & 8:43 PM PKT`)
+- Strictly consumes unused WAV + JSON pairs in `assets/voice_queue/` (`reel_04..reel_09` ready!) — 3-layer zero-repeat lock, auto-stops cleanly when queue completes.
+
+### 4-Part Hook & Follow-Conversion Formula (Enforced in `ai_generator.py`)
+1. **Line 1 Hook:** Specific time saved, pain point, or curiosity contrast *(never `"Most people..."` or dry jargon)*.
+2. **Saveable Body:** Tight numbered steps, real repo/tool names, or copy-paste prompt workflow.
+3. **Value-Driven Follow Trigger:** Recurring daily promise tied to **`@aiwithaftab`**.
+4. **Comment Magnet:** Easy 1-word keyword (`REPO`, `2027`, `GUIDE`) or A-vs-B poll (`A: ChatGPT / B: Claude`).
+
+### Technical Guards
+- **Zero-Repeat Lock:** `60`-post title window, `used_ids` tracking, caption-opener dedupe, `4`-set rotating hashtags/pillar.
+- **Zero Outbound URLs in Captions:** Source links go in the **first Facebook comment**.
+- **Exact Handle Lock:** `@ai_with_aftab` automatically converted to **`@aiwithaftab`**.
 
 ---
 

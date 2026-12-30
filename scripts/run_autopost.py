@@ -50,16 +50,18 @@ from motion_post_builder import render_motion_post_mp4  # noqa: E402
 from news_fetcher import fetch_latest_ai_news  # noqa: E402
 from render_post import render_post_jpeg  # noqa: E402
 
-# HIGH-RETENTION 4-POST/DAY SCHEDULE (Peak PKT hours: 11:23, 14:23, 18:23, 21:23):
-#   - 2 sleek silent 6.0s looping MOTION POSTS (1080x1350 4:5 MP4 — NO Reels, NO voice clone!)
-#   - 2 crisp static IMAGE DESIGNS using Aftab's approved faded portraits
-#   - Rotating unique hashtag pools (4-5 crisp tags/post — zero duplicate blocks!)
-#   - External URLs stripped from FB captions & posted in the FIRST COMMENT automatically!
+# HIGH-DEMAND 4-POST/DAY STATIC FADED-PHOTO SCHEDULE (Peak PKT: 11:23, 14:23, 18:23, 21:23)
+# Updated 2026-12-30 after Meta Insights audit:
+#   - Spoken cloned-voice Urdu Reels (voice_queue_reels.yml, 1:43 & 8:43 PM PKT) drive discovery (89+ IG viewers!)
+#   - Silent 6s Motion MP4s only got 1 unique viewer on FB -> replaced with bold static faded-photo designs!
+#   - Topic focus shifted to audience-first SAVES/SHARES/COMMENTS:
+#       AI Tools & Free GitHub Repos -> AI Agents & Video Editing (Antigravity/Claude/ChatGPT)
+#       -> AI Income Streams & Office Routine -> New AI Model Launches & Practical Guides
 SLOT_SCHEDULE = [
-    ("motion_electric_blue_hud",  "AI_GUARDRAILS"),     # 01 · 11:23 PKT ★ Motion Post #1 (polo arms crossed fade)
-    ("dark_gold_executive_hero",  "AI_CAREER_INCOME"),  # 02 · 14:23 PKT ★ Image Design #1 (navy kurta & watch fade)
-    ("motion_isometric_emerald",  "AI_GUARDRAILS"),     # 03 · 18:23 PKT ★ Motion Post #2 (mustard shirt + laptop fade)
-    ("royal_blue_tech_photo",     "AI_CAREER_INCOME"),  # 04 · 21:23 PKT ★ Image Design #2 (black kurta hands folded fade)
+    ("electric_blue_hud_photo",   "AI_TOOLS"),          # 01 · 11:23 PKT ★ Polo fade (GitHub repos & growing AI tools)
+    ("dark_gold_executive_hero",  "AI_AUTOMATION"),     # 02 · 14:23 PKT ★ Navy kurta fade (AI Agents & Video Editing)
+    ("isometric_emerald_photo",   "AI_CAREER_INCOME"),  # 03 · 18:23 PKT ★ Mustard laptop fade (AI Income & Office Routine)
+    ("royal_blue_tech_photo",     "AI_LEARNING"),       # 04 · 21:23 PKT ★ Black kurta fade (New AI Model Launches & Prompts)
 ]
 
 # 4-5 crisp rotating niche hashtags per pillar (prevents Meta duplicate-hashtag spam suppression!)
@@ -254,6 +256,7 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
         style = "dark_grid_tech"
 
     recent_posted = history.get("posted", [])[-60:]
+    last_pillar = str(recent_posted[-1].get("pillar", "")) if recent_posted else ""
     recent_titles = [str(x.get("title", "")) for x in recent_posted if x.get("title")]
     used_ids = {str(x.get("id", "")) for x in history.get("posted", []) if x.get("id")}
     recent_openers = {
@@ -273,9 +276,10 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
     cursor = int(history.get("bank_cursor", 0))
     chosen = None
     # Pass 1: unused ID + matching slot pillar + distinct title & caption opening
-    # Pass 2: unused ID (any pillar) + distinct title
-    # Pass 3: any distinct title (after full 90-post cycle completes)
-    for mode in ("pillar_fresh", "any_fresh", "title_only"):
+    # Pass 2: unused ID (different from last post's pillar) + distinct title
+    # Pass 3: unused ID (any pillar) + distinct title
+    # Pass 4: any distinct title (after full 102-post cycle completes)
+    for mode in ("pillar_fresh", "any_fresh_alt", "any_fresh", "title_only"):
         for offset in range(len(bank)):
             idx = (cursor + offset) % len(bank)
             cand = bank[idx]
@@ -286,6 +290,9 @@ def _pick_next_post(history: dict, date_str: str, slot_index: int, allow_ai: boo
                 if cand.get("pillar") != pillar or cid in used_ids:
                     continue
                 if _is_too_similar_title(ctitle, recent_titles) or (copener and copener in recent_openers):
+                    continue
+            elif mode == "any_fresh_alt":
+                if cid in used_ids or cand.get("pillar") == last_pillar or _is_too_similar_title(ctitle, recent_titles):
                     continue
             elif mode == "any_fresh":
                 if cid in used_ids or _is_too_similar_title(ctitle, recent_titles):
