@@ -211,6 +211,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-29T22:30:44.580913+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2026-12-30_s01_thumb.jpg",
+      "date": "2026-12-30",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "STOP HALLUCINATIONS",
+      "title": "FIX AI HALLUCINATIONS",
+      "yt_title": "Fix AI Hallucinations: Force Real Citations #Shorts",
+      "description": "Customer chatbot jab ghalat pricing ya fake policy bolta hai to trust toot jata hai. Yeh 3 RAG grounding rules bot ko sirf aap ke approved docs par bound rakhte hain! Kya aap RAG use kar rahe hain?\n\nKey Takeaways:\n• 3 Rules to Stop Guessing\n• Honest Bots Win Clients\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "Stop Hallucinations",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 21.68,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_06_rag_hallucinations.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "TgIbNmU6m4U",
+      "url": "https://youtube.com/shorts/TgIbNmU6m4U",
+      "studio_url": "https://studio.youtube.com/video/TgIbNmU6m4U/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2026-12-30T21:56:26.831900+05:00"
     }
   ],
   "news_urls": [
@@ -221,7 +257,8 @@
     "reel_01_ai_agents.wav",
     "reel_02_ai_agents.wav",
     "reel_03_ai_income_2027.wav",
-    "reel_04_prompt_injection.wav"
+    "reel_04_prompt_injection.wav",
+    "reel_06_rag_hallucinations.wav"
   ],
   "used_avatar_files": []
 }
