@@ -30,19 +30,23 @@ Every post is mapped to one of six authority pillars designed to attract founder
 
 ---
 
-## 2. Daily Content Engine Cadence (3 Distinct Posts/Day + 1 Calm Weekly Offer Post)
+## 2. Option A Weekly Cadence (`1 High-Impact Post/Day` — 4 Images + 3 Text/Week)
 
-No daily "I'm available / hire me" sales posts. Every day publishes **2 image posts + 1 text-only post** with **zero overlapping topics**, **1 calm soft CTA line on Slot 02 only**, and **1 weekly availability post every Thursday (Slot 03)**:
+Live analytics proved posting 3–6×/day cannibalized impressions (`14–35` impr/post vs `380` impr on a standalone text post). The automation now publishes **exactly 1 high-impact post/day** at **`09:30 AM PKT`** (`cron: "27 4 * * *"` UTC backup; `cron-job.org`: `30 9 * * *` `Asia/Karachi`) with a **12-hour spacing guard**, **30-day duplicate ID cooldown**, **zero outbound links in post bodies**, and **`.md` auto-link sanitization**:
 
-| Slot | Time (PKT) | Format | Pillar & Audience | CTA Rule |
-| --- | --- | --- | --- | --- |
-| **01** | `09:30 AM` | **Image #1** (`saas_framework` / `model_comparison`) | **`ENG_GUARDRAILS`** — CTOs, founders, technical buyers (Guardrails, Prompt Injection, Middleware Hooks, Pydantic Validation, LangSmith Evals, 70/20/10 split) | Soft technical question (no sales pitch) |
-| **02** | `02:30 PM` | **Image #2** (`portrait_brief`) | **`LOCAL_BIZ_ROI`** — HVAC, roofing, plumbing, dental, med spas & B2B ops (Speed-to-Lead `<60s`, Missed Calls, Fake Quotes, Double-Booking, Emergency Escalation, Intake) | **1 calm soft CTA line** (only 1/day!) |
-| **03** | `07:30 PM` | **Text-Only** (`text_only`) | **`DEEP_STACK`** — `create_agent` vs `LangGraph` vs `Deep Agents`, LangSmith eval loop, MCP read/write & RBAC, myth-busting (**Thursdays ONLY:** `WEEKLY_OFFER` calm availability summary) | Genuine question (Thursdays: calm Services/DM invite) |
+| Day | Format | Pillar & Focus | CTA Rule |
+| --- | --- | --- | --- |
+| **Mon** | **Text-Only** | **`DEEP_STACK`** — `LangGraph`, `MCP`, `LangSmith`, myth-busting | Genuine discussion question |
+| **Tue** | **Image Design** (`saas_framework`) | **`ENG_GUARDRAILS`** — CTOs, founders, architecture & guardrails | Technical question |
+| **Wed** | **Image Design** (`portrait_brief`) | **`LOCAL_BIZ_ROI`** — HVAC, plumbing, roofing speed-to-lead & approvals | **1 calm soft CTA line** |
+| **Thu** | **Text-Only** | **`WEEKLY_OFFER`** — Calm *"How I Can Help"* availability summary | Profile Services / DM invite |
+| **Fri** | **Image Design** (`model_comparison`) | **`ENG_GUARDRAILS`** — 3-column engineering comparison matrix | Technical question |
+| **Sat** | **Text-Only** | **`PERSONAL_BRAND`** — Build-in-Public / honest practitioner lesson | Discussion question |
+| **Sun** | **Image Design** (`portrait_brief`) | **`LOCAL_BIZ_ROI`** — Dental, med spa, B2B ops intake & booking safeguards | **1 calm soft CTA line** |
 
 **Approved rotating hashtags:** `#AIAgents #LangChain #LangGraph #LangSmith #AIGuardrails #AIAutomation #MCP #n8n #AgenticAI` (clean plain `#Hashtags`, never `{hashtag|#|...}`).
 
-*Note:* The legacy 6 pillars remain supported in `scripts/linkedin_content_bank.py` for history compatibility. `state/linkedin_history.json` feeds recent topics back into `generate_executive_post()` so consecutive days do not repeat angles.
+*Note:* The legacy 6 pillars remain supported in `scripts/linkedin_content_bank.py` for history compatibility. `state/linkedin_history.json` enforces both a **30-day duplicate post-ID block** and recent-topic avoidance in `generate_executive_post()`.
 
 ---
 

@@ -1,13 +1,12 @@
 name: Executive LinkedIn Autopost (Free)
 
 on:
-  # 3 prime executive slots/day (Asia/Karachi UTC+5):
+  # 1 high-impact executive post/day (Option A — Asia/Karachi UTC+5):
   #   04:27 UTC ≈ 09:27 AM PKT
-  #   09:27 UTC ≈ 02:27 PM PKT
-  #   14:27 UTC ≈ 07:27 PM PKT
+  # Weekly mix: 4 Image Designs + 3 Text-Only posts (zero feed cannibalization).
   # Offset off :00/:30 reduces GitHub Actions queue drops/delays.
   schedule:
-    - cron: "27 4,9,14 * * *"
+    - cron: "27 4 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -60,7 +59,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           BRAND_HANDLE: "@aiwithaftab"
           TIMEZONE: "Asia/Karachi"
-          LINKEDIN_POSTS_PER_DAY: "3"
+          LINKEDIN_POSTS_PER_DAY: "1"
         run: python scripts/linkedin_autopost.py --dry-run --count "${{ inputs.count || '3' }}"
 
       - name: Commit LinkedIn dry-run previews (isolated under docs/linkedin/)
@@ -81,7 +80,7 @@ jobs:
           LINKEDIN_ACCESS_TOKEN: ${{ secrets.LINKEDIN_ACCESS_TOKEN }}
           LINKEDIN_PERSON_URN: ${{ secrets.LINKEDIN_PERSON_URN }}
           LINKEDIN_API_VERSION: "202611"
-          LINKEDIN_POSTS_PER_DAY: "3"
+          LINKEDIN_POSTS_PER_DAY: "1"
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           BRAND_HANDLE: "@aiwithaftab"

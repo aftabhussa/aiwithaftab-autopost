@@ -416,7 +416,7 @@ EXECUTIVE_CONTENT_BANK: List[dict] = [
             "Not every workflow needs autonomous planning. Match the abstraction strictly to how predictable the process actually is:\n"
             "1. LangChain create_agent: Best for bounded, single-loop tool calling where the task finishes in a few steps and middleware hooks enforce input, output, and retry limits.\n"
             "2. LangGraph stateful graphs: Best for production business flows that require explicit branches, typed state, persistence across pauses, and human-in-the-loop interrupts before irreversible writes.\n"
-            "3. Deep Agents (AGENTS.md / SKILL.md): Best for long-horizon research, code, or multi-artifact workflows where scoped context files, sub-task delegation, and sandbox boundaries keep reasoning focused.\n\n"
+            "3. Deep Agents (AGENTS and SKILL markdown specs): Best for long-horizon research, code, or multi-artifact workflows where scoped context files, sub-task delegation, and sandbox boundaries keep reasoning focused.\n\n"
             "My default engineering rule stays boring: 70% deterministic code, 20% scoped agent, 10% human approval - backed by continuous LangSmith evals before any prompt or graph change ships.\n\n"
             "If a simple router plus two typed Python functions solves the job, skip the autonomous loop entirely.\n\n"
             "What triggered your team to move from a single agent loop to an explicit stateful graph?"

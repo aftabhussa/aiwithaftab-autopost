@@ -224,8 +224,11 @@ STRICT STYLE & QUALITY RULES:
 1. BANNED words/phrases (zero tolerance): {banned_list}.
 2. Do NOT mention Contra or external freelance marketplaces.
 3. ZERO fake proof or invented stats/revenue/clients.
-4. STRICT COUNT MATCH: any number word in title, highlight, subtitle, or opening lines (e.g. "3 checks", "4 layers") MUST EXACTLY equal len(items).
-5. Keep ALL card fields (badge, title, highlight, subtitle, items, cta) strictly ASCII English punctuation.
+4. ZERO outbound URLs (no http:// or https:// links) inside post_text — LinkedIn throttles posts with external links.
+5. NEVER write literal ".md" filenames (like AGENTS.md or SKILL.md) because LinkedIn auto-links ".md" as a website domain. Write "AGENTS markdown spec" or "SKILL markdown spec" instead.
+6. EXACT COPY/IMAGE ALIGNMENT: if post_text mentions heating, AC, dental, roofing, or plumbing, the image card title, highlight, and subtitle MUST reference the exact same service.
+7. STRICT COUNT MATCH: any number word in title, highlight, subtitle, or opening lines (e.g. "3 checks", "4 layers") MUST EXACTLY equal len(items).
+8. Keep ALL card fields (badge, title, highlight, subtitle, items, cta) strictly ASCII English punctuation.
 """
 
 
@@ -273,9 +276,20 @@ def _call_groq(prompt: str) -> Optional[str]:
         return None
 
 
+def _sanitize_linkedin_autolinks(text: str) -> str:
+    """Prevent LinkedIn from turning '.md' filenames into clickable Moldova (.md) links
+    and strip any stray raw URLs from post bodies to protect organic reach."""
+    # Rewrite e.g. AGENTS.md / SKILL.md -> AGENTS markdown spec / SKILL markdown spec
+    text = re.sub(r"\b([A-Za-z][A-Za-z0-9_-]*)\.md\b", r"\1 markdown spec", text)
+    # Remove any stray http/https URLs appended by the model
+    text = re.sub(r"\s*\(?https?://\S+\)?", "", text)
+    return text.strip()
+
+
 def _compact_post_spacing(text: str) -> str:
     """Remove excessive blank lines, especially between consecutive numbered list items."""
     text = text.replace("\r\n", "\n").strip()
+    text = _sanitize_linkedin_autolinks(text)
     # Collapse 3+ newlines down to 2
     text = re.sub(r"\n{3,}", "\n\n", text)
     # Remove blank lines between numbered list items (e.g. "1. ...\n\n2. ..." -> "1. ...\n2. ...")
@@ -330,9 +344,7 @@ def _normalize(
 
     count = len(normalized_items)
     post_text = _compact_post_spacing(str(raw.get("post_text", "")).replace("**", ""))
-    if news_article and news_article.get("link") and news_article["link"] not in post_text:
-        source_name = news_article.get("source", "Source")
-        post_text = f"{post_text}\n\nSource ({source_name}): {news_article['link']}"
+    # Intentionally do NOT append outbound news URLs inside post bodies — keeps LinkedIn reach healthy.
 
     post = {
         "id": f"li_ai_{date_str}_{slot_index + 1:02d}_{pillar.lower()[:10]}",

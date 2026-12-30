@@ -45,13 +45,27 @@ HISTORY_FILE = STATE_DIR / "linkedin_history.json"
 LINKEDIN_DOCS_DIR = ROOT / "docs" / "linkedin"
 INDEX_HTML = LINKEDIN_DOCS_DIR / "index.html"
 
-# Daily Content Engine Schedule — EXACTLY 2 IMAGE POSTS + 1 TEXT POST EVERY DAY
-# Zero overlapping topics on the same day; 1 calm soft CTA per day (Slot 2);
-# 1 calm weekly "How I Can Help / Availability" post every Thursday (Slot 3).
+# Option A — 1 high-impact post/day (4 Image Designs + 3 Text-Only posts/week)
+# Maximizes reach per post (zero feed cannibalization) + 30-day duplicate block +
+# zero outbound links inside post bodies + zero '.md' auto-linking.
 #
-#   Slot 01 (09:30 AM PKT) — Image #1: ENG_GUARDRAILS (CTOs, founders, technical buyers)
-#   Slot 02 (02:30 PM PKT) — Image #2: LOCAL_BIZ_ROI  (HVAC/roofing/plumbing/dental/med spas/B2B ops — soft CTA)
-#   Slot 03 (07:30 PM PKT) — Text-Only: DEEP_STACK    (Thursday ONLY: WEEKLY_OFFER availability post)
+#   Mon (0): Text-Only     — DEEP_STACK      (LangGraph / MCP / LangSmith / myth-busting)
+#   Tue (1): Image Design  — ENG_GUARDRAILS  (saas_framework — architecture / guardrails)
+#   Wed (2): Image Design  — LOCAL_BIZ_ROI   (portrait_brief — HVAC / plumbing / roofing + 1 soft CTA)
+#   Thu (3): Text-Only     — WEEKLY_OFFER    (calm "How I Can Help" availability summary)
+#   Fri (4): Image Design  — ENG_GUARDRAILS  (model_comparison — 3-col matrix card)
+#   Sat (5): Text-Only     — PERSONAL_BRAND  (Build-in-Public / honest practitioner lesson)
+#   Sun (6): Image Design  — LOCAL_BIZ_ROI   (portrait_brief — dental / med spa / B2B ops + 1 soft CTA)
+WEEKLY_PLAN: List[Tuple[str, str]] = [
+    ("DEEP_STACK", "text_only"),             # Mon
+    ("ENG_GUARDRAILS", "saas_framework"),    # Tue
+    ("LOCAL_BIZ_ROI", "portrait_brief"),     # Wed
+    ("WEEKLY_OFFER", "text_only"),           # Thu
+    ("ENG_GUARDRAILS", "model_comparison"),  # Fri
+    ("PERSONAL_BRAND", "text_only"),         # Sat
+    ("LOCAL_BIZ_ROI", "portrait_brief"),     # Sun
+]
+
 SLOT1_ENG_TOPICS: List[Tuple[str, str]] = [
     ("Indirect Prompt Injection in PDFs, emails, and scraped pages + middleware defense", "saas_framework"),
     ("Deterministic Code vs AI: the 70% code / 20% agent / 10% human approval split", "model_comparison"),
@@ -62,16 +76,16 @@ SLOT1_ENG_TOPICS: List[Tuple[str, str]] = [
 ]
 
 SLOT2_LOCAL_BIZ_TOPICS: List[Tuple[str, str]] = [
-    ("HVAC — Speed-to-Lead under 60 seconds for after-hours AC/heat quote requests", "portrait_brief"),
+    ("HVAC — Speed-to-Lead under 60 seconds for after-hours AC or heating repair requests (match headline & copy to same service!)", "portrait_brief"),
     ("Dental clinics — Preventing double-bookings and manual patient intake copy-paste", "portrait_brief"),
-    ("Plumbing — Emergency escalation routing straight to on-call tech while filtering spam", "portrait_brief"),
+    ("Plumbing — Emergency leak escalation routing straight to on-call tech while filtering spam", "portrait_brief"),
     ("Roofing — Stopping fake or guessed pricing quotes with human-in-the-loop approvals", "portrait_brief"),
     ("Med spas — Missed calls converted into structured intake and front-desk review", "portrait_brief"),
     ("B2B operations — Turning messy PDF/email document intake into clean CRM checklists", "portrait_brief"),
 ]
 
 SLOT3_DEEP_STACK_TOPICS: List[str] = [
-    "LangChain create_agent vs LangGraph stateful graphs vs Deep Agents (AGENTS.md / SKILL.md)",
+    "LangChain create_agent vs LangGraph stateful graphs vs Deep Agents (AGENTS and SKILL markdown specs — do NOT write .md!)",
     "Production Loop: LangSmith Traces -> Datasets -> Repeated Experiments -> Code vs LLM-as-a-Judge",
     "Tool Safety: MCP read/write separation, least-privilege RBAC, and cost/loop circuit breakers",
     "Architecture Myth-Busting: why you do not need 5 autonomous agents when a router works",
@@ -79,22 +93,20 @@ SLOT3_DEEP_STACK_TOPICS: List[str] = [
     "Architecture Myth-Busting: why keyword blocks fail against indirect prompt injection",
 ]
 
+PERSONAL_BRAND_TOPICS: List[str] = [
+    "Build in public: sharing one concrete failure mode beats polished AI hype posts",
+    "Why boring engineering judgment outlasts every new model release",
+    "What changes when you design automations for real customers instead of demos",
+    "Plain English beats buzzwords: how technical founders earn buyer trust on LinkedIn",
+]
+
 DAY_SCHEDULES: List[List[Tuple[str, str, bool]]] = [
-    [
-        ("ENG_GUARDRAILS", "saas_framework", True),
-        ("LOCAL_BIZ_ROI", "portrait_brief", False),
-        ("DEEP_STACK", "text_only", False),
-    ],
-    [
-        ("ENG_GUARDRAILS", "model_comparison", False),
-        ("LOCAL_BIZ_ROI", "portrait_brief", False),
-        ("DEEP_STACK", "text_only", False),
-    ],
+    [(p, s, False)] for p, s in WEEKLY_PLAN
 ]
 
 WEEKLY_OFFER_WEEKDAY = 3  # Thursday (Monday=0 ... Sunday=6) — 1 calm availability post/week
-
-MIN_SPACING_MINUTES = 120
+MIN_SPACING_MINUTES = 720  # 12h guard prevents accidental double-posts on the same day
+DUPLICATE_COOLDOWN_DAYS = 30  # Hard 30-day block against reusing any content-bank post ID
 
 
 def _load_dotenv() -> None:
@@ -160,29 +172,58 @@ def _pick_slot_spec(date_str: str, slot_index: int) -> Tuple[str, str, bool, str
         d_obj = dt.date.fromisoformat(date_str)
         day_ord = d_obj.toordinal()
         weekday = d_obj.weekday()
+        week_num = day_ord // 7
     except ValueError:
         day_ord = 0
         weekday = 0
+        week_num = 0
 
-    slot = slot_index % 3
-    if slot == 0:
-        topic, style = SLOT1_ENG_TOPICS[day_ord % len(SLOT1_ENG_TOPICS)]
-        return ("ENG_GUARDRAILS", style, day_ord % 3 == 0, topic)
-    if slot == 1:
-        topic, style = SLOT2_LOCAL_BIZ_TOPICS[day_ord % len(SLOT2_LOCAL_BIZ_TOPICS)]
-        return ("LOCAL_BIZ_ROI", style, False, topic)
-    if weekday == WEEKLY_OFFER_WEEKDAY:
+    # Option A (1 post/day): rotate cleanly through the 7-day weekly mix.
+    # If slot_index > 0 (e.g. --dry-run --count 3), offset forward by day cleanly.
+    eff_weekday = (weekday + slot_index) % 7
+    pillar, style = WEEKLY_PLAN[eff_weekday]
+
+    if pillar == "DEEP_STACK":
+        return (pillar, style, False, SLOT3_DEEP_STACK_TOPICS[week_num % len(SLOT3_DEEP_STACK_TOPICS)])
+    if pillar == "ENG_GUARDRAILS":
+        matching = [t for t, st in SLOT1_ENG_TOPICS if st == style] or [t for t, _ in SLOT1_ENG_TOPICS]
+        return (pillar, style, False, matching[(week_num + eff_weekday) % len(matching)])
+    if pillar == "LOCAL_BIZ_ROI":
+        # Wed & Sun get distinct niches automatically (even/odd index offset)
+        offset = 0 if eff_weekday == 2 else 1
+        topic, _ = SLOT2_LOCAL_BIZ_TOPICS[(week_num * 2 + offset) % len(SLOT2_LOCAL_BIZ_TOPICS)]
+        return (pillar, style, False, topic)
+    if pillar == "WEEKLY_OFFER":
         return (
-            "WEEKLY_OFFER",
-            "text_only",
+            pillar,
+            style,
             False,
             "Weekly calm summary: AI guardrails audits, local service speed-to-lead/intake workflows, and custom LangGraph/MCP builds",
         )
-    topic = SLOT3_DEEP_STACK_TOPICS[day_ord % len(SLOT3_DEEP_STACK_TOPICS)]
-    return ("DEEP_STACK", "text_only", False, topic)
+    return (pillar, style, False, PERSONAL_BRAND_TOPICS[week_num % len(PERSONAL_BRAND_TOPICS)])
 
 
-def _recent_topics(history: dict, limit: int = 6) -> List[str]:
+def _recent_posted_ids(history: dict, date_str: str, cooldown_days: int = DUPLICATE_COOLDOWN_DAYS) -> set:
+    try:
+        ref = dt.date.fromisoformat(date_str)
+    except ValueError:
+        return set()
+    recent: set = set()
+    for it in history.get("posted", []):
+        p_date = str(it.get("date", ""))
+        pid = str(it.get("id", "")).strip()
+        if not pid or not p_date:
+            continue
+        try:
+            age = (ref - dt.date.fromisoformat(p_date)).days
+        except ValueError:
+            continue
+        if 0 <= age < cooldown_days:
+            recent.add(pid)
+    return recent
+
+
+def _recent_topics(history: dict, limit: int = 8) -> List[str]:
     items = history.get("posted", [])[-limit:]
     out: List[str] = []
     for it in items:
@@ -192,9 +233,11 @@ def _recent_topics(history: dict, limit: int = 6) -> List[str]:
     return out
 
 
-def _pick_post_from_bank(history: dict, pillar: str, preferred_style: str) -> dict:
+def _pick_post_from_bank(history: dict, pillar: str, preferred_style: str, date_str: str = "") -> dict:
     bank = get_pillar_balanced_bank()
     cursor = int(history.get("bank_cursor", 0))
+    blocked_ids = _recent_posted_ids(history, date_str) if date_str else set()
+
     # Prefer items matching the target layout shape (triples for tables, pairs for card stacks)
     def _matches_shape(cand: dict, style: str) -> bool:
         items = cand.get("items", [])
@@ -203,36 +246,33 @@ def _pick_post_from_bank(history: dict, pillar: str, preferred_style: str) -> di
         has_triples = all(isinstance(x, (list, tuple)) and len(x) >= 3 for x in items)
         return has_triples if style == "model_comparison" else (not has_triples)
 
-    for offset in range(len(bank)):
-        cand = bank[(cursor + offset) % len(bank)]
-        if cand["pillar"] == pillar and _matches_shape(cand, preferred_style):
-            chosen = cand.copy()
-            chosen["card_style"] = preferred_style
-            chosen["source"] = "content_bank"
-            history["bank_cursor"] = (cursor + offset + 1) % len(bank)
-            return chosen
-    if preferred_style == "model_comparison":
+    def _select(require_pillar: bool, require_shape: bool, respect_cooldown: bool):
         for offset in range(len(bank)):
             cand = bank[(cursor + offset) % len(bank)]
-            if _matches_shape(cand, preferred_style):
-                chosen = cand.copy()
-                chosen["card_style"] = preferred_style
-                chosen["source"] = "content_bank"
-                history["bank_cursor"] = (cursor + offset + 1) % len(bank)
-                return chosen
-    # First try matching pillar starting from cursor so topics stay balanced and fresh
-    for offset in range(len(bank)):
-        cand = bank[(cursor + offset) % len(bank)]
-        if cand["pillar"] == pillar:
-            chosen = cand.copy()
-            chosen["card_style"] = preferred_style
-            chosen["source"] = "content_bank"
-            history["bank_cursor"] = (cursor + offset + 1) % len(bank)
-            return chosen
-    chosen = bank[cursor % len(bank)].copy()
+            if respect_cooldown and cand["id"] in blocked_ids:
+                continue
+            if require_pillar and cand["pillar"] != pillar:
+                continue
+            if require_shape and not _matches_shape(cand, preferred_style):
+                continue
+            return offset, cand
+        return None
+
+    # Try strictest match first, relaxing only if exhausted (hard 30-day cooldown takes top priority!)
+    pick = (
+        _select(True, True, True)
+        or _select(True, False, True)
+        or _select(False, True, True)
+        or _select(False, False, True)
+        or _select(True, True, False)
+        or _select(True, False, False)
+        or _select(False, False, False)
+    )
+    offset, cand = pick  # type: ignore[misc]
+    chosen = cand.copy()
     chosen["card_style"] = preferred_style
     chosen["source"] = "content_bank"
-    history["bank_cursor"] = (cursor + 1) % len(bank)
+    history["bank_cursor"] = (cursor + offset + 1) % len(bank)
     return chosen
 
 
@@ -268,7 +308,7 @@ def _build_next_post(
                 history["news_urls"] = history["news_urls"][-100:]
             return live
 
-    return _pick_post_from_bank(history, pillar, card_style)
+    return _pick_post_from_bank(history, pillar, card_style, date_str=date_str)
 
 
 def _format_preview_text(post: dict) -> str:
@@ -399,7 +439,7 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
                 temp_history.setdefault("news_urls", []).append(news_article["link"])
 
         if not post:
-            post = _pick_post_from_bank(temp_history, pillar, card_style)
+            post = _pick_post_from_bank(temp_history, pillar, card_style, date_str=date_str)
 
         errs = validate_linkedin_post(post)
         if errs:
@@ -440,7 +480,7 @@ def cmd_dry_run(count: int, allow_ai: bool) -> None:
 def cmd_publish_next() -> None:
     now = _now_local()
     date_str = now.strftime("%Y-%m-%d")
-    posts_per_day = int(os.getenv("LINKEDIN_POSTS_PER_DAY", "3"))
+    posts_per_day = int(os.getenv("LINKEDIN_POSTS_PER_DAY", "1"))
     handle = os.getenv("BRAND_HANDLE", "@aiwithaftab").strip() or "@aiwithaftab"
     token = os.getenv("LINKEDIN_ACCESS_TOKEN", "").strip()
     person_urn = os.getenv("LINKEDIN_PERSON_URN", "").strip()
