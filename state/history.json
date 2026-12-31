@@ -1179,6 +1179,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-31T14:02:20.925158+05:00"
+    },
+    {
+      "date": "2026-12-31",
+      "slot": 4,
+      "id": "ai_2026-12-31_04_ai_learning",
+      "pillar": "AI_LEARNING",
+      "layout": "prompt_box",
+      "style": "royal_blue_tech_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "5 MIN REEL EDITING",
+      "highlight": "SAVE 2 HOURS DAILY",
+      "rel_image": "posts/2026-12-31/slot_04_ai_2026-12-31_04_ai_learning.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-31/slot_04_ai_2026-12-31_04_ai_learning.jpg",
+      "full_caption": "2 ghante ki raw video editing ab sirf 5 minute mein hoti hai jab aap Antigravity aur Claude ka sahi workflow use karo. Silent gaps aur extra pauses manually kaatna band karo!\n\nYe 4 step workflow try karo:\n1. Apni raw video Antigravity mein import karo.\n2. Auto pause-cutting tool se saare dead air aur silent gaps aik click mein remove karo.\n3. Claude ko prompt de kar exact timestamps nikalo jahan b-roll ya zoom-ins lagane hain.\n4. Auto-captions generate karo aur branded font select karke export karo.\n\nTension khatam aur output professional! Roz aisi fast practical AI editing tricks seekhne ke liye @aiwithaftab ko follow kar lo.\n\nComments mein batao: Aap editing ke liye konsa software use karte ho - Premiere ya Antigravity?\n\n#LearnAI #PromptEngineering #AIwithAftab #StudentsPK",
+      "results": {
+        "facebook": "558140044038859_122204234786694385",
+        "instagram": "17920830984499701"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-31T18:02:08.278036+05:00"
     }
   ],
   "bank_cursor": 14,
