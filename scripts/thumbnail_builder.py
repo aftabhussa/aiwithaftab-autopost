@@ -101,7 +101,7 @@ def _trim_words(text: str, max_chars: int) -> str:
             break
     result = out or text[: max_chars - 1].rstrip()
     # Never leave a dangling connector word or punctuation at the end
-    trailing = {"&", "AND", "OR", "IN", "OF", "TO", "THE", "A", "AN", "WITH", "FOR", "EVERY"}
+    trailing = {"&", "AND", "OR", "IN", "OF", "TO", "THE", "A", "AN", "WITH", "FOR", "EVERY", "FROM", "YOUR", "INTO", "BY", "ON", "AT", "IS", "ARE"}
     parts = result.split()
     while len(parts) > 1 and parts[-1].upper().rstrip(".,;:") in trailing:
         parts.pop()
@@ -145,7 +145,7 @@ def _smart_title(s: str) -> str:
         up = w.upper()
         if up in _BRAND_CASE:
             out.append(_BRAND_CASE[up])
-        elif w.isupper() and len(w) > 3:
+        elif w.isupper() and len(w) >= 3:
             out.append(w.title())
         elif w.islower():
             out.append(w.title())
@@ -224,8 +224,8 @@ def _split_two_lines(title: str, highlight: str) -> Tuple[str, str]:
 def _build_card_and_pills(script: dict) -> Tuple[str, str, List[Tuple[str, str, str, str]], List[Tuple[str, str, str, str]]]:
     """Extract real video-specific (card_title, card_sub, 4 rows, 4 pills) from script JSON."""
     topic = _clean_ascii(script.get("topic", "AI GUIDE")).upper() or "AI GUIDE"
-    card_title = _trim_words(_smart_title(topic), 16)
-    card_sub = _trim_words(_clean_ascii(script.get("highlight", "PRACTICAL GUIDE")).upper(), 26) or "PRACTICAL GUIDE"
+    card_title = _trim_words(_smart_title(topic), 21)
+    card_sub = _trim_words(_clean_ascii(script.get("highlight", "PRACTICAL GUIDE")).upper(), 28) or "PRACTICAL GUIDE"
 
     scenes = script.get("scenes") if isinstance(script.get("scenes"), list) else []
     flow_items: List[Tuple[str, str]] = []
@@ -275,23 +275,23 @@ def _build_card_and_pills(script: dict) -> Tuple[str, str, List[Tuple[str, str, 
     def _fmt_title(s: str, max_c: int = 18) -> str:
         return _trim_words(_smart_title(s), max_c) or "Key Point"
 
-    def _fmt_sub(s: str, max_c: int = 28) -> str:
+    def _fmt_sub(s: str, max_c: int = 32) -> str:
         return _trim_words(_clean_ascii(s).upper(), max_c) or "PRACTICAL TIP"
 
     rows = [
-        ("g", _fmt_title(r_g[0], 16), _fmt_sub(r_g[1], 27), "on-g"),
-        ("c", _fmt_title(r_c[0], 16), _fmt_sub(r_c[1], 27), "on-b"),
-        ("r", _fmt_title(r_r[0], 16), _fmt_sub(r_r[1], 27), "off"),
-        ("y", _fmt_title(r_y[0], 16), _fmt_sub(r_y[1], 27), "on-y"),
+        ("g", _fmt_title(r_g[0], 18), _fmt_sub(r_g[1], 32), "on-g"),
+        ("c", _fmt_title(r_c[0], 18), _fmt_sub(r_c[1], 32), "on-b"),
+        ("r", _fmt_title(r_r[0], 18), _fmt_sub(r_r[1], 32), "off"),
+        ("y", _fmt_title(r_y[0], 18), _fmt_sub(r_y[1], 32), "on-y"),
     ]
 
     # Assemble 4 neon callout pills: (color_key, icon_type, title, subtitle)
     p3_src = flow_items[2] if (len(flow_items) >= 3 and comp_right) else None
     pills = [
-        ("g", "check", _fmt_title(r_g[0], 18), _fmt_sub(r_g[1], 28)),
-        ("c", "check", _fmt_title(r_c[0], 18), _fmt_sub(r_c[1], 28)),
-        ("r", "cross", _fmt_title(r_r[0], 18), _fmt_sub(r_r[1], 28)),
-        ("y", "star", _fmt_title(p3_src[0] if p3_src else r_y[0], 18), _fmt_sub(p3_src[1] if p3_src else r_y[1], 28)),
+        ("g", "check", _fmt_title(r_g[0], 19), _fmt_sub(r_g[1], 32)),
+        ("c", "check", _fmt_title(r_c[0], 19), _fmt_sub(r_c[1], 32)),
+        ("r", "cross", _fmt_title(r_r[0], 19), _fmt_sub(r_r[1], 32)),
+        ("y", "star", _fmt_title(p3_src[0] if p3_src else r_y[0], 19), _fmt_sub(p3_src[1] if p3_src else r_y[1], 32)),
     ]
     return card_title, card_sub, rows, pills
 
