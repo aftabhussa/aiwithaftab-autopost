@@ -247,6 +247,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-30T21:56:26.831900+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2026-12-31_s01_thumb.jpg",
+      "date": "2026-12-31",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "ECOMMERCE AI",
+      "title": "AUTOMATE YOUR STORE",
+      "yt_title": "Automate Your Store: 3 Safe AI Workflows #Shorts",
+      "description": "Online store chalane walay har roz order status, FAQ aur review replies par ghante zaya karte hain. Yeh 3 workflows safely automate karein — refunds par human approval lazmi rakhein! Aap ka store konsa platform use karta hai?\n\nKey Takeaways:\n• Automate These First\n• Fast Replies, Zero Risk\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "Ecommerce AI",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 20.79,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_07_ecommerce_ai.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "gx55T8tx4bE",
+      "url": "https://youtube.com/shorts/gx55T8tx4bE",
+      "studio_url": "https://studio.youtube.com/video/gx55T8tx4bE/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2026-12-31T14:33:58.927710+05:00"
     }
   ],
   "news_urls": [
@@ -258,7 +294,8 @@
     "reel_02_ai_agents.wav",
     "reel_03_ai_income_2027.wav",
     "reel_04_prompt_injection.wav",
-    "reel_06_rag_hallucinations.wav"
+    "reel_06_rag_hallucinations.wav",
+    "reel_07_ecommerce_ai.wav"
   ],
   "used_avatar_files": []
 }
