@@ -271,6 +271,23 @@
       "source": "content_bank",
       "status": "LIVE",
       "published_at": "2026-12-30T14:30:43.127038+05:00"
+    },
+    {
+      "date": "2026-12-31",
+      "slot": 1,
+      "id": "li_ai_2026-12-31_01_weekly_off",
+      "pillar": "WEEKLY_OFFER",
+      "card_style": "text_only",
+      "title": "SYSTEM BUILDS",
+      "highlight": "WEEKLY AVAILABILITY",
+      "rel_image": "",
+      "full_text": "Production AI systems require deterministic code, scoped agents, and strict guardrails. Here are 3 ways we can work together to build reliable operations this week.\n\n1. AI Guardrails & Audits to eliminate hallucinated quotes and failure modes.\n2. Lead & Intake Workflows for HVAC, roofing, plumbing, dental, and med spas.\n3. Custom Agent Systems using Python, Pydantic, n8n, LangGraph, and MCP.\n\nDeterministic software beats fragile prompt wrappers every time.\n\nReview Services on my profile or DM WORKFLOW or GUARDRAIL to discuss your architecture.\n\n#AIAutomation #AIAgents #AIGuardrails #AgenticAI",
+      "post_urn": "urn:li:share:7544258725834948608",
+      "image_urn": null,
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2026-12-31T09:30:44.477145+05:00"
     }
   ],
   "bank_cursor": 3,
