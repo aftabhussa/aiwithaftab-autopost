@@ -1157,6 +1157,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-31T11:02:05.317500+05:00"
+    },
+    {
+      "date": "2026-12-31",
+      "slot": 3,
+      "id": "ai_2026-12-31_03_ai_career_income",
+      "pillar": "AI_CAREER_INCOME",
+      "layout": "myth_fact",
+      "style": "isometric_emerald_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "TWO AI BUDGET CAPS",
+      "highlight": "NEVER OVERSPEND TOKENS",
+      "rel_image": "posts/2026-12-31/slot_03_ai_2026-12-31_03_ai_career_income.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2026-12-31/slot_03_ai_2026-12-31_03_ai_career_income.jpg",
+      "full_caption": "Agentic workflows chalatay waqt aksar API bill unexpected high ho jata hai jab loops infinite run karne lagtay hain. Is cost leak ko rokne ke liye simple safety habit adopt karna zaroori hai.\n\nLocal automated task setup karte waqt ye 2 cheezain lazmi configure karain:\n\n1. Hard token spending limit lagain taake daily budget cross na ho.\n2. Har major file write ya email dispatch se pehle manual approval prompt set karain.\n\nYe choti c habit aapko bari financial surprises se bacha le gi aur client projects mein trust build kare gi.\n\nRoz 1 practical AI workflow, automation trick ya safety guide seekhna ho to @aiwithaftab follow kar lo.\n\nApproval\n\n#AIIncomePath #DigitalSkills #AIwithAftab #LearnAI",
+      "results": {
+        "facebook": "558140044038859_122204223392694385",
+        "instagram": "18135469618887106"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2026-12-31T14:02:20.925158+05:00"
     }
   ],
   "bank_cursor": 14,
