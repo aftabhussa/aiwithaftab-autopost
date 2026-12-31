@@ -283,6 +283,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-31T14:33:58.927710+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2026-12-31_s01_thumb.jpg",
+      "date": "2026-12-31",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "FIRST AI OFFER",
+      "title": "BUILD YOUR FIRST OFFER",
+      "yt_title": "Build Your First Offer: Step By Step Realistic #Shorts",
+      "description": "AI skill ko practical freelance offer mein kaise badlein? Koi overnight hype nahi: 1 niche, 1 slow task, 60-second demo, chhota pilot. Aap kis niche ko target kar rahe hain? Comment karein!\n\nKey Takeaways:\n• Simple Pilot Blueprint\n• Sell Time Saved, Not Tools\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "First AI Offer",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 20.48,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_08_first_ai_offer.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "1UF4gXDAvyc",
+      "url": "https://youtube.com/shorts/1UF4gXDAvyc",
+      "studio_url": "https://studio.youtube.com/video/1UF4gXDAvyc/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2026-12-31T19:33:54.708573+05:00"
     }
   ],
   "news_urls": [
@@ -295,7 +331,8 @@
     "reel_03_ai_income_2027.wav",
     "reel_04_prompt_injection.wav",
     "reel_06_rag_hallucinations.wav",
-    "reel_07_ecommerce_ai.wav"
+    "reel_07_ecommerce_ai.wav",
+    "reel_08_first_ai_offer.wav"
   ],
   "used_avatar_files": []
 }
