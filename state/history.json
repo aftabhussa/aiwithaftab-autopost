@@ -1245,9 +1245,31 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2027-01-01T11:02:22.175984+05:00"
+    },
+    {
+      "date": "2027-01-01",
+      "slot": 3,
+      "id": "income_10",
+      "pillar": "AI_CAREER_INCOME",
+      "layout": "stat_tip",
+      "style": "isometric_emerald_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "MONETIZE AI",
+      "highlight": "CONTENT THE RIGHT WAY",
+      "rel_image": "posts/2027-01-01/slot_03_income_10.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2027-01-01/slot_03_income_10.jpg",
+      "full_caption": "Posting generic copy-paste AI spam rarely builds lasting income.\n\nHow creators responsibly turn AI content into long-term potential:\n1. Teach one practical niche clearly\n2. Use AI for faster editing & structure — keep human judgment\n3. Earn through services, workshops, templates, or honest partnerships over time\n\nSlow trust beats viral fluff every time.\n\n#AISkills #Career2027 #AIwithAftab #PakistanTech",
+      "results": {
+        "facebook": "558140044038859_122204325830694385",
+        "instagram": "18235380814334509"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2027-01-01T14:01:51.927817+05:00"
     }
   ],
-  "bank_cursor": 33,
+  "bank_cursor": 34,
   "news_urls": [
     "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
     "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
