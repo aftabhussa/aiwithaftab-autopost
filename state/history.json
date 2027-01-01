@@ -1223,6 +1223,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2027-01-01T02:56:50.545593+05:00"
+    },
+    {
+      "date": "2027-01-01",
+      "slot": 2,
+      "id": "ai_2027-01-01_02_ai_automation",
+      "pillar": "AI_AUTOMATION",
+      "layout": "tool_card",
+      "style": "dark_gold_executive_hero",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "AGENT COST CONTROL",
+      "highlight": "SET HARD BUDGET CAPS",
+      "rel_image": "posts/2027-01-01/slot_02_ai_2027-01-01_02_ai_automation.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2027-01-01/slot_02_ai_2027-01-01_02_ai_automation.jpg",
+      "full_caption": "Agent ko autonomous chhorne se pehle API key par hard spend limit zaroor lagao warna subah uth kar bill dekh kar shock lag jaye ga.\n\nRozana office work mein agents use karte waqt ye 3 guardrails follow kiya karo:\n\n1. Agent settings mein ja kar daily maximum dollar cap set karo.\n2. Token usage ka alert setup karo taake limit cross hone par stop ho jaye.\n3. Koi bhi lamba data loop run karne se pehle human approval step lazmi add karo.\n\nRoz 1 real AI workflow, GitHub repo ya editing trick seekhna ho to @aiwithaftab follow kar lo.\n\nLimit\n\n#SmartSystems #AutomationSkills #AIwithAftab #TechPakistan",
+      "results": {
+        "facebook": "558140044038859_122204317916694385",
+        "instagram": "17920942941485788"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2027-01-01T11:02:22.175984+05:00"
     }
   ],
   "bank_cursor": 33,
