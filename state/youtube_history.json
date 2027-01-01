@@ -355,6 +355,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2027-01-01T14:33:47.652278+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2027-01-01_s01_thumb.jpg",
+      "date": "2027-01-01",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "VIDEO EDITING",
+      "title": "EDIT WITH ANTIGRAVITY",
+      "yt_title": "Edit With Antigravity: Reels In 10 Minutes #Shorts",
+      "description": "CapCut pe 2 ghante lagane band karo — Antigravity + FFmpeg se silence cut, captions aur ducked music ek workflow mein lagao! Roz 1 real AI editing trick ke liye @aiwithaftab follow kar lo. Aap CapCut use karte ho (A) ya AI workflow (B)?\n\nKey Takeaways:\n• Automated Reel Pipeline\n• Work Smart, Not Slow\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "Video Editing",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 23.07,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_10_antigravity_edit.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "r9VYISDRHn4",
+      "url": "https://youtube.com/shorts/r9VYISDRHn4",
+      "studio_url": "https://studio.youtube.com/video/r9VYISDRHn4/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2027-01-01T19:33:38.054264+05:00"
     }
   ],
   "news_urls": [
@@ -369,7 +405,8 @@
     "reel_06_rag_hallucinations.wav",
     "reel_07_ecommerce_ai.wav",
     "reel_08_first_ai_offer.wav",
-    "reel_09_ai_cost_caps.wav"
+    "reel_09_ai_cost_caps.wav",
+    "reel_10_antigravity_edit.wav"
   ],
   "used_avatar_files": []
 }
