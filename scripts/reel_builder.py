@@ -1218,25 +1218,26 @@ def _render_intro(
     amp: float = 0.0,
     avatar_presenter: bool = False,
 ) -> None:
-    ease = _ease_out_cubic(local_t / 0.42)
-    rise_y = int((1.0 - ease) * 52)
+    # Instant-read hook frame: already crisp & legible at t=0.0s (stops early swipe-aways!)
+    ease = _ease_out_cubic(min(1.0, (local_t + 0.24) / 0.36))
+    rise_y = int((1.0 - ease) * 28)
 
     # Precomputed subtle cyan + warm gold rim glow behind cutout (reacts to voice in avatar mode!)
     if intro_halos is not None:
         h_cyan, h_gold = intro_halos
         sway = int(amp * 14) if avatar_presenter else 0
-        frame.alpha_composite(h_cyan, (100 - sway, 140))
-        frame.alpha_composite(h_gold, (380 + sway, 160))
+        frame.alpha_composite(h_cyan, (100 - sway, 128))
+        frame.alpha_composite(h_gold, (380 + sway, 148))
 
     # Subtle scale settle + live speaking micro-zoom when presenter mode is active
-    p_scale = 1.0 + (1.0 - ease) * 0.04 + (0.018 * amp if avatar_presenter else 0.0)
+    p_scale = 1.0 + (1.0 - ease) * 0.025 + (0.018 * amp if avatar_presenter else 0.0)
     if p_scale > 1.003:
         pw, ph = int(portrait_img.width * p_scale), int(portrait_img.height * p_scale)
         p_draw = portrait_img.resize((pw, ph), Image.Resampling.BILINEAR)
     else:
         p_draw = portrait_img
     px = (WIDTH - p_draw.width) // 2
-    py = 175 + rise_y // 2
+    py = 148 + rise_y // 2
     frame.alpha_composite(p_draw, (px, py))
 
     # Compact dark chest pill
@@ -1248,7 +1249,7 @@ def _render_intro(
     rb = dm.textbbox((0, 0), ROLE_PILL_TEXT, font=fr)
     nw = max(nb[2] - nb[0], rb[2] - rb[0]) + 64
     nh = 78
-    nx, ny = (WIDTH - nw) // 2, 175 + portrait_img.height - 102 + rise_y // 3
+    nx, ny = (WIDTH - nw) // 2, 148 + portrait_img.height - 110 + rise_y // 3
     _paste_rounded_box(
         frame, (nx, ny, nx + nw, ny + nh), radius=39,
         fill=(6, 9, 14, 245), outline=(*RIM_CYAN, 195), width=2, shadow_alpha=150,
@@ -1258,9 +1259,10 @@ def _render_intro(
     d.text((WIDTH // 2 - (rb[2] - rb[0]) // 2, ny + 44), ROLE_PILL_TEXT, font=fr, fill=RIM_GOLD)
 
     heading = str(scene.get("heading", "AI Guide")).strip()
+    # Punch the hook headline slightly higher & tighter so it grabs attention instantly at t=0.0s
     hy = _draw_kinetic_heading(
-        frame, 80, ny + 114, heading, str(scene.get("highlight_word", "")),
-        WIDTH - 160, local_t, is_dark=True, centered=True,
+        frame, 64, ny + 96, heading, str(scene.get("highlight_word", "")),
+        WIDTH - 128, local_t + 0.30, is_dark=True, centered=True,
     )
 
     bullets = [str(b).strip() for b in scene.get("bullets", []) if str(b).strip()][:2]

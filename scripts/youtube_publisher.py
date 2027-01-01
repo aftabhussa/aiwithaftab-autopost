@@ -78,12 +78,9 @@ def _sanitize_title(title: str) -> str:
     cleaned = " ".join(title.replace("<", "").replace(">", "").split()).strip()
     if not cleaned:
         cleaned = "AI Update — AI With Aftab"
-    if "#shorts" not in cleaned.lower():
-        if len(cleaned) <= 91:
-            cleaned = f"{cleaned} #Shorts"
-        else:
-            cleaned = f"{cleaned[:90].rstrip()} #Shorts"
-    return cleaned[:100]
+    # Strip trailing #Shorts from title so grids don't truncate real hook words (#Shorts stays in description)
+    cleaned = cleaned.replace("#Shorts", "").replace("#shorts", "").strip(" :-|")
+    return " ".join(cleaned.split())[:100]
 
 
 def _sanitize_tags(tags: Optional[List[str]]) -> List[str]:

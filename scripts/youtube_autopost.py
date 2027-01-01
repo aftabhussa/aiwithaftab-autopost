@@ -174,6 +174,18 @@ def _clean_text(text: str) -> str:
 
 
 _KEEP_UPPER = {"AI", "API", "APIS", "LLM", "LLMS", "GPT", "RAG", "PDF", "PDFS", "UI", "UX", "SEO", "TTS", "CRM", "ROI", "JSON", "VS", "DM", "FB", "IG", "YT"}
+_BRAND_WORDS = {
+    "CHATGPT": "ChatGPT",
+    "FFMPEG": "FFmpeg",
+    "GITHUB": "GitHub",
+    "YOUTUBE": "YouTube",
+    "TIKTOK": "TikTok",
+    "WHATSAPP": "WhatsApp",
+    "NOTEBOOKLM": "NotebookLM",
+    "OPENAI": "OpenAI",
+    "LINKEDIN": "LinkedIn",
+    "CAPCUT": "CapCut",
+}
 
 
 def _smart_title(text: str) -> str:
@@ -181,7 +193,9 @@ def _smart_title(text: str) -> str:
     out: List[str] = []
     for w in words:
         core = re.sub(r"[^A-Za-z0-9]", "", w).upper()
-        if core in _KEEP_UPPER:
+        if core in _BRAND_WORDS:
+            out.append(re.sub(r"[A-Za-z0-9]+", _BRAND_WORDS[core], w, count=1))
+        elif core in _KEEP_UPPER:
             out.append(w.upper())
         elif w.isupper() and len(w) > 1:
             out.append(w.capitalize())
@@ -195,11 +209,17 @@ def _build_youtube_metadata(script: dict, handle: str) -> Tuple[str, str, List[s
     highlight = _smart_title(str(script.get("highlight", "")))
     topic = _smart_title(str(script.get("topic", "AI Tools")))
 
-    if highlight and len(f"{raw_title}: {highlight}") <= 82:
-        yt_title = f"{raw_title}: {highlight} #Shorts"
+    # Keep title crisp (< 56 chars) with ZERO #Shorts suffix so titles never truncate
+    # awkwardly in the Shorts grid (#Shorts stays in the description where YouTube indexes it!).
+    if highlight and len(f"{raw_title}: {highlight}") <= 56:
+        yt_title = f"{raw_title}: {highlight}"
+    elif len(raw_title) >= 18:
+        yt_title = raw_title
+    elif highlight:
+        yt_title = f"{raw_title} — {highlight}"[:56].rstrip()
     else:
-        yt_title = f"{raw_title} | {topic} #Shorts"
-    yt_title = yt_title[:100]
+        yt_title = f"{raw_title} | {topic}"[:56].rstrip()
+    yt_title = yt_title[:68].rstrip(" :-|")
 
     summary = _clean_text(str(script.get("caption", "")))
     takeaways: List[str] = []

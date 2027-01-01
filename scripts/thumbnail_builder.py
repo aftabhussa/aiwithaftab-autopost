@@ -401,12 +401,33 @@ def _radial_glow(size: Tuple[int, int], center: Tuple[int, int], radius: int, co
     return small.resize((w, h), Image.Resampling.BILINEAR)
 
 
-def _build_background(w: int, h: int, accent: Tuple[int, int, int]) -> Image.Image:
+THEME_PALETTES = [
+    (EMERALD, CYAN),           # Theme 0: Emerald Teal (signature)
+    ((41, 121, 255), (0, 229, 255)),  # Theme 1: Electric Royal Blue
+    (RED, (255, 145, 0)),      # Theme 2: Editorial Crimson / Amber
+]
+
+
+def _pick_theme(script: dict, is_news: bool, line1: str, line2: str) -> Tuple[Tuple[int, int, int], Tuple[int, int, int]]:
+    if is_news:
+        return THEME_PALETTES[2]
+    key = f"{script.get('topic', '')} {line1} {line2}".strip().upper()
+    idx = sum(ord(c) for c in key) % len(THEME_PALETTES)
+    return THEME_PALETTES[idx]
+
+
+def _build_background(
+    w: int,
+    h: int,
+    accent: Tuple[int, int, int],
+    secondary: Optional[Tuple[int, int, int]] = None,
+) -> Image.Image:
+    sec = secondary or CYAN
     img = Image.new("RGBA", (w, h), (*BG, 255))
-    img.alpha_composite(_radial_glow((w, h), (int(w * 0.26), int(h * 0.42)), int(max(w, h) * 0.42), accent, 66))
-    img.alpha_composite(_radial_glow((w, h), (int(w * 0.76), int(h * 0.36)), int(max(w, h) * 0.36), CYAN, 56))
-    img.alpha_composite(_radial_glow((w, h), (int(w * 0.50), int(h * 0.66)), int(max(w, h) * 0.40), BLUE, 64))
-    img.alpha_composite(_radial_glow((w, h), (int(w * 0.50), int(h * 0.10)), int(max(w, h) * 0.26), YELLOW, 34))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.26), int(h * 0.42)), int(max(w, h) * 0.42), accent, 72))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.76), int(h * 0.36)), int(max(w, h) * 0.36), sec, 60))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.50), int(h * 0.66)), int(max(w, h) * 0.40), BLUE, 58))
+    img.alpha_composite(_radial_glow((w, h), (int(w * 0.50), int(h * 0.14)), int(max(w, h) * 0.26), YELLOW, 36))
 
     # Subtle 64px blueprint grid with smooth vertical fade
     grid = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -727,13 +748,13 @@ def render_thumbnail(
         is_news = bool(script.get("is_news")) or any(
             k in str(script.get("title", "")).lower() for k in ("hack", "incident", "rogue", "inject", "alert")
         )
-    accent = RED if is_news else EMERALD
+    accent, secondary = _pick_theme(script, is_news, line1, line2)
     icon_kind = _pick_icon_kind(script, f"{line1} {line2}")
     card_title, card_sub, rows, pills = _build_card_and_pills(script)
 
     if orientation == "landscape":
         W, H = 1280, 720
-        img = _build_background(W, H, accent)
+        img = _build_background(W, H, accent, secondary)
         portrait = _load_portrait(int(H * 0.96), accent)
         if portrait is not None:
             img.alpha_composite(portrait, (W - portrait.width + 60, H - portrait.height + 44))
@@ -750,37 +771,37 @@ def render_thumbnail(
         _draw_brand_badge(img, W - 28, H - 24, handle=handle)
     else:
         W, H = 1080, 1920
-        img = _build_background(W, H, accent)
+        img = _build_background(W, H, accent, secondary)
 
         # Dashed connectors linking card rows cleanly to the 4 right pills
         conn = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         cd = ImageDraw.Draw(conn)
-        _draw_dashed_bezier(cd, (462, 578), (522, 548), (584, 514), EMERALD, 5)
-        _draw_dashed_bezier(cd, (470, 678), (534, 650), (598, 622), CYAN, 5)
-        _draw_dashed_bezier(cd, (478, 774), (530, 756), (584, 738), RED, 5)
-        _draw_dashed_bezier(cd, (468, 876), (528, 862), (590, 848), YELLOW, 5)
+        _draw_dashed_bezier(cd, (462, 622), (522, 592), (584, 558), EMERALD, 5)
+        _draw_dashed_bezier(cd, (470, 722), (534, 694), (598, 666), CYAN, 5)
+        _draw_dashed_bezier(cd, (478, 818), (530, 800), (584, 782), RED, 5)
+        _draw_dashed_bezier(cd, (468, 920), (528, 906), (590, 892), YELLOW, 5)
         img.alpha_composite(conn)
 
-        # Tilted left card + 4 stacked neon right pills (slight breathing room for dashed links)
+        # Tilted left card + 4 stacked neon right pills (shifted safely below top headline!)
         card = _render_phone_card(card_title, card_sub, rows, accent)
-        img.alpha_composite(card, (-6, 404))
+        img.alpha_composite(card, (-6, 448))
 
         pill_specs = [
-            (562, 434, -1.5, 464),
-            (576, 546, 1.2, 464),
-            (562, 658, -1.0, 464),
-            (570, 770, 1.5, 464),
+            (562, 478, -1.5, 464),
+            (576, 590, 1.2, 464),
+            (562, 702, -1.0, 464),
+            (570, 814, 1.5, 464),
         ]
         for (px, py, ang, pw), (key, itype, pt, ps) in zip(pill_specs, pills[:4]):
             pimg = _render_neon_pill(key, itype, pt, ps, angle=ang, width=pw)
             img.alpha_composite(pimg, (px, py))
 
-        # Top slanted headline + yellow ribbon banner
-        head = _render_top_headline(line1, line2, icon_kind, max_w=1000)
-        img.alpha_composite(head, ((W - head.width) // 2, 48))
+        # Top slanted headline + yellow ribbon banner (safe top margin for Shorts grid!)
+        head = _render_top_headline(line1, line2, icon_kind, max_w=920)
+        img.alpha_composite(head, ((W - head.width) // 2, 118))
 
         # Foreground Aftab navy-kurta cutout + subtle bottom fade
-        portrait = _load_portrait(int(H * 0.49), accent)
+        portrait = _load_portrait(int(H * 0.48), accent)
         if portrait is not None:
             px = (W - portrait.width) // 2
             py = H - portrait.height + 52
