@@ -61,24 +61,51 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2026-12-31T21:49:20.725007+05:00"
+    },
+    {
+      "date": "2027-01-01",
+      "slot": 1,
+      "id": "cloned_ecommerce_ai_07",
+      "pillar": "AI_BUSINESS",
+      "title": "AUTOMATE YOUR STORE",
+      "voice_file": "reel_07_ecommerce_ai.wav",
+      "audio_hash": "1b6a907bc2bbeb48db4e37f73a2eeb3f4ec883368e2bed233f0342872fe6dcd5",
+      "duration_sec": 20.79,
+      "rel_video": "posts/2027-01-01/vq_reel_01_reel_07_ecommerce_ai.mp4",
+      "rel_thumb": "posts/2027-01-01/vq_reel_01_reel_07_ecommerce_ai_thumb.jpg",
+      "thumbnail_status": {
+        "facebook": "custom",
+        "instagram": "cover_url"
+      },
+      "video_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2027-01-01/vq_reel_01_reel_07_ecommerce_ai.mp4",
+      "results": {
+        "facebook": "30327763623578359",
+        "instagram": "18004751369825661"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2027-01-01T21:57:44.760966+05:00"
     }
   ],
   "used_voice_files": [
     "reel_05_which_ai_model.wav",
     "reel_03_ai_income_2027.wav",
     "reel_04_prompt_injection.wav",
-    "reel_06_rag_hallucinations.wav"
+    "reel_06_rag_hallucinations.wav",
+    "reel_07_ecommerce_ai.wav"
   ],
   "used_audio_hashes": [
     "5be69ff4712c14bd51c38e872e47d32c70961a21278b39a1e1c2f0d64b891d53",
     "b27c8bf7797b02dee2b5856a5c386d3fd0c1bf9dd78d3f20be4e31405d6baabd",
     "d9993c04d104f75faf37dcd7e02b9481937e674267689c0633eb6bef4d6f05f6",
-    "737325d76f41816bb25de3d294981e21ef1a231fe47fe67c2ebf795b0a7b8256"
+    "737325d76f41816bb25de3d294981e21ef1a231fe47fe67c2ebf795b0a7b8256",
+    "1b6a907bc2bbeb48db4e37f73a2eeb3f4ec883368e2bed233f0342872fe6dcd5"
   ],
   "used_titles": [
     "WHICH AI MODEL TO USE",
     "ENTER AI IN 2027",
     "STOP PROMPT INJECTION",
-    "FIX AI HALLUCINATIONS"
+    "FIX AI HALLUCINATIONS",
+    "AUTOMATE YOUR STORE"
   ]
 }
