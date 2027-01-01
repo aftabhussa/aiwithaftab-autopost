@@ -288,6 +288,23 @@
       "source": "live_ai",
       "status": "LIVE",
       "published_at": "2026-12-31T09:30:44.477145+05:00"
+    },
+    {
+      "date": "2027-01-01",
+      "slot": 1,
+      "id": "li_bonus_03",
+      "pillar": "ENG_GUARDRAILS",
+      "card_style": "model_comparison",
+      "title": "SMART MODEL ROUTING",
+      "highlight": "3 COMPLEXITY TIERS",
+      "rel_image": "2027-01-01/li_slot_01_li_bonus_03.jpg",
+      "full_text": "Sending every intake message to a flagship reasoning model is like taking a freight truck to buy milk.\n\nSingle-model agents quietly burn budget and add unnecessary latency on routine steps. Smart routing fixes that by matching task complexity to 3 clear tiers:\n1. Fast tier: Handle classification, intent tagging, spam checks, and clean field extraction at a fraction of the cost and latency.\n2. Balanced tier: Handle standard drafting, ticket summaries, and bounded single-loop tool calls once inputs are structured.\n3. Reasoning tier: Escalate only when confidence drops, multi-step conflicts appear, or complex code/planning is actually required.\n\nPut a plain deterministic router in front of the models, trace token spend in LangSmith, and keep every escalation measurable.\n\nDo your production workflows route by task complexity, or still run one default model end-to-end?\n\n#AIGuardrails #AIAgents #LangGraph #MCP",
+      "post_urn": "urn:li:share:7544621092074848256",
+      "image_urn": "urn:li:image:D4D10AQGwDsk9NIxsiA",
+      "api_version": "202611",
+      "source": "pinned_schedule",
+      "status": "LIVE",
+      "published_at": "2027-01-01T09:30:39.521026+05:00"
     }
   ],
   "bank_cursor": 3,
