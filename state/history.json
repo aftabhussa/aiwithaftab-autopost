@@ -1289,6 +1289,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2027-01-01T18:02:15.650404+05:00"
+    },
+    {
+      "date": "2027-01-02",
+      "slot": 1,
+      "id": "ai_2027-01-02_01_ai_tools",
+      "pillar": "AI_TOOLS",
+      "layout": "checklist",
+      "style": "electric_blue_hud_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "SAFE AGENT WORKFLOW",
+      "highlight": "4 GUARDRAILS TO ADD",
+      "rel_image": "posts/2027-01-02/slot_01_ai_2027-01-02_01_ai_tools.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2027-01-02/slot_01_ai_2027-01-02_01_ai_tools.jpg",
+      "full_caption": "Bina guardrails ke AI agent chalana aisi hi hai jaise bina brake ki gaadi highway pe daudana. Ek chota sa loop ya hallucinated file overwrite poora project kharab kar sakta hai.\n\nRoz office work aur automation me agents use karte waqt ye 4 simple safety checks zaroor lagao taake data leak na ho aur bills control me rahe:\n\n1. Sensitive customer data aur keys ko prompt se pehle mask karo.\n2. Agent settings me maximum token aur dollar spend limit set karo.\n3. Koi bhi file delete ya overwrite hone se pehle manual click maango.\n4. Research outputs me source links check karne ki condition rakho.\n\nRoz 1 real AI workflow, GitHub repo ya editing trick seekhna ho to @aiwithaftab follow kar lo.\n\nSafety\n\n#BestAITools #WorkSmarter #AIwithAftab #PakistanTech",
+      "results": {
+        "facebook": "558140044038859_122204377502694385",
+        "instagram": "18361053052267773"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2027-01-02T03:20:53.220010+05:00"
     }
   ],
   "bank_cursor": 34,
