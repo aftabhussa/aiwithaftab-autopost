@@ -319,6 +319,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2026-12-31T19:33:54.708573+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2027-01-01_s01_thumb.jpg",
+      "date": "2027-01-01",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "AI COST CAPS",
+      "title": "CONTROL YOUR AI BILLS",
+      "yt_title": "Control Your AI Bills: Stop Runaway API Costs #Shorts",
+      "description": "AI agent loop ya heavy model choice ek raat mein aap ka API bill double kar sakta hai. Yeh 3 budget guardrails har workflow mein lazmi lagayein! Aap ka monthly AI budget kitna hai?\n\nKey Takeaways:\n• Protect Your Token Budget\n• Route Smart, Pay Less\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "AI Cost Caps",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 18.35,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_09_ai_cost_caps.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "QfPlhV_9anE",
+      "url": "https://youtube.com/shorts/QfPlhV_9anE",
+      "studio_url": "https://studio.youtube.com/video/QfPlhV_9anE/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2027-01-01T14:33:47.652278+05:00"
     }
   ],
   "news_urls": [
@@ -332,7 +368,8 @@
     "reel_04_prompt_injection.wav",
     "reel_06_rag_hallucinations.wav",
     "reel_07_ecommerce_ai.wav",
-    "reel_08_first_ai_offer.wav"
+    "reel_08_first_ai_offer.wav",
+    "reel_09_ai_cost_caps.wav"
   ],
   "used_avatar_files": []
 }
