@@ -1267,6 +1267,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2027-01-01T14:01:51.927817+05:00"
+    },
+    {
+      "date": "2027-01-01",
+      "slot": 4,
+      "id": "ai_2027-01-01_04_ai_learning",
+      "pillar": "AI_LEARNING",
+      "layout": "prompt_box",
+      "style": "royal_blue_tech_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "FREE GITHUB REPOS",
+      "highlight": "BYPASS PAID SUBSCRIPTIONS",
+      "rel_image": "posts/2027-01-01/slot_04_ai_2027-01-01_04_ai_learning.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2027-01-01/slot_04_ai_2027-01-01_04_ai_learning.jpg",
+      "full_caption": "Bade software kharidne ka budget nahi hai? Open-source community ne aisi free GitHub repos bana di hain jo mahenge paid tools ko seedha takkar de rahi hain.\n\nMaine yeh 4 zabardast categories test ki hain:\n\n1. WhisperX: Bina internet ya cloud cost ke ghanton ki audio files seconds me transcribe karo.\n2. Stable Diffusion: Apne PC par unlimited AI images generate karo bina kisi monthly subscription ke.\n3. AnythingLLM: Apni private PDFs aur docs ke sath locally chat karo bina data leak hone ke dar ke.\n4. Flowise: Drag-and-drop karke khud ke powerful AI automation agents banao.\n\nInhe setup karna aasan hai aur yeh aapke hazaron rupay mahana bacha sakte hain.\n\nRoz aisi useful GitHub repos aur practical AI workflow seekhna ho to @aiwithaftab follow kar lo.\n\nComment REPO to get the exact open-source links list.\n\n#AIEducation #FutureOfWork #AIwithAftab #UrduAI",
+      "results": {
+        "facebook": "558140044038859_122204341148694385",
+        "instagram": "17940570903142854"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2027-01-01T18:02:15.650404+05:00"
     }
   ],
   "bank_cursor": 34,
