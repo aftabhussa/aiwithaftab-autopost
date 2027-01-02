@@ -427,6 +427,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2027-01-02T14:33:44.743266+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2027-01-02_s01_thumb.jpg",
+      "date": "2027-01-02",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "CHATGPT HOOKS",
+      "title": "CHATGPT REEL HOOKS",
+      "yt_title": "ChatGPT Reel Hooks: Stop The Scroll Fast",
+      "description": "Pehle 2 seconds weak hon to puri Reel dead ho jati hai! ChatGPT se yeh 3 hook angles generate karo aur views ka farq dekho. Roz growth hacks ke liye @aiwithaftab follow karo. Comment 'HOOK' for my prompt!\n\nKey Takeaways:\n• Ask ChatGPT for These\n• Cut Throat-Clearing\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "ChatGPT Hooks",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 19.0,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_12_chatgpt_reel_hooks.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "5PMGb7P2v1o",
+      "url": "https://youtube.com/shorts/5PMGb7P2v1o",
+      "studio_url": "https://studio.youtube.com/video/5PMGb7P2v1o/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2027-01-02T19:34:01.703350+05:00"
     }
   ],
   "news_urls": [
@@ -443,7 +479,8 @@
     "reel_08_first_ai_offer.wav",
     "reel_09_ai_cost_caps.wav",
     "reel_10_antigravity_edit.wav",
-    "reel_11_claude_video_script.wav"
+    "reel_11_claude_video_script.wav",
+    "reel_12_chatgpt_reel_hooks.wav"
   ],
   "used_avatar_files": []
 }
