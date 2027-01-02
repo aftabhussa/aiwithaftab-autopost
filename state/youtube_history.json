@@ -391,6 +391,42 @@
       "privacy": "unlisted",
       "status": "UPLOADED",
       "uploaded_at": "2027-01-01T19:33:38.054264+05:00"
+    },
+    {
+      "thumbnail_file": "yt_short_2027-01-02_s01_thumb.jpg",
+      "date": "2027-01-02",
+      "slot": 1,
+      "style": "youtube_urdu_news",
+      "pillar": "AI_TOOLS",
+      "topic": "CLAUDE EDITING",
+      "title": "CLAUDE VIDEO SCRIPTS",
+      "yt_title": "Claude Video Scripts: Better Hooks & Cuts",
+      "description": "Claude sirf text nahi — clean FFmpeg commands, timestamped shot lists aur natural Urdu Reel scripts likhne mein zabardast hai! Roz practical creator prompts ke liye @aiwithaftab follow karo. Script ke liye ChatGPT (A) ya Claude (B)?\n\nKey Takeaways:\n• From Idea to Shot List\n• Write Natural, Edit Fast\n\nSubscribe to AI With Aftab (@aiwithaftab) for daily AI news, tools, automation workflows, and practical tutorials in Urdu.\n\n#Shorts #AIWithAftab #AI #UrduAI #AITools #AIAutomation #ArtificialIntelligence",
+      "tags": [
+        "AI With Aftab",
+        "Claude Editing",
+        "AI Tools",
+        "AI News",
+        "AI Automation",
+        "Urdu AI",
+        "AI Pakistan",
+        "Tech Urdu",
+        "Shorts",
+        "YouTube Shorts"
+      ],
+      "news_url": "",
+      "duration_sec": 22.6,
+      "avatar_mode": "animated_cutout",
+      "avatar_file": "",
+      "voice_file": "reel_11_claude_video_script.wav",
+      "source": "live_ai_reel",
+      "thumbnail_status": "custom",
+      "video_id": "CZH1kOUMNtA",
+      "url": "https://youtube.com/shorts/CZH1kOUMNtA",
+      "studio_url": "https://studio.youtube.com/video/CZH1kOUMNtA/edit",
+      "privacy": "unlisted",
+      "status": "UPLOADED",
+      "uploaded_at": "2027-01-02T14:33:44.743266+05:00"
     }
   ],
   "news_urls": [
@@ -406,7 +442,8 @@
     "reel_07_ecommerce_ai.wav",
     "reel_08_first_ai_offer.wav",
     "reel_09_ai_cost_caps.wav",
-    "reel_10_antigravity_edit.wav"
+    "reel_10_antigravity_edit.wav",
+    "reel_11_claude_video_script.wav"
   ],
   "used_avatar_files": []
 }
