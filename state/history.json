@@ -1355,6 +1355,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2027-01-02T14:01:55.835191+05:00"
+    },
+    {
+      "date": "2027-01-02",
+      "slot": 4,
+      "id": "ai_2027-01-02_04_ai_learning",
+      "pillar": "AI_LEARNING",
+      "layout": "prompt_box",
+      "style": "royal_blue_tech_photo",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "EXCEL HELL SOLVED",
+      "highlight": "OFFICE WORK FLOW",
+      "rel_image": "posts/2027-01-02/slot_04_ai_2027-01-02_04_ai_learning.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2027-01-02/slot_04_ai_2027-01-02_04_ai_learning.jpg",
+      "full_caption": "Roz subah office desk pe bethte hi 2 ghante sirf messy Excel sheets, emails ke jawab dene aur lambi meeting notes banane mein barbad ho jate hain? Yeh routine khatam karo.\n\nOffice work ko automate karne ka simple tarika yeh hai:\n\n1. Raw data ko ChatGPT mein paste karke clean formulas aur pivot tables mangwao.\n2. Meeting ki recording ya notes Claude ko do taake professional action items ban jayein.\n3. Daily status reports aur emails ke liye ready-to-use templates save rakho.\n\nRoz 1 real AI workflow, GitHub repo ya editing trick seekhna ho to @aiwithaftab follow kar lo.\n\nOffice ka kaun sa task aapka sab se zyada waqt zaya karta hai?\n\n#AISkills #SelfLearning #AIwithAftab #TechEducation",
+      "results": {
+        "facebook": "558140044038859_122204436422694385",
+        "instagram": "18130599755069088"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2027-01-02T18:02:14.142560+05:00"
     }
   ],
   "bank_cursor": 34,
