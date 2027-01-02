@@ -1,12 +1,12 @@
 name: Executive LinkedIn Autopost (Free)
 
 on:
-  # 1 high-impact executive post/day (Option A — Asia/Karachi UTC+5):
-  #   04:27 UTC ≈ 09:27 AM PKT
+  # 1 high-impact executive post/day (Option A — global buyer overlap window):
+  #   13:27 UTC ≈ 06:27 PM PKT (08:27 AM EST / 01:27 PM UK / 02:27 PM EU / 05:27 PM GCC)
   # Weekly mix: 4 Image Designs + 3 Text-Only posts (zero feed cannibalization).
   # Offset off :00/:30 reduces GitHub Actions queue drops/delays.
   schedule:
-    - cron: "27 4 * * *"
+    - cron: "27 13 * * *"
   workflow_dispatch:
     inputs:
       mode:

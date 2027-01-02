@@ -4,7 +4,7 @@ Dedicated Executive LinkedIn Autopost Orchestrator for Aftab Hussain (@aiwithaft
 Completely isolated from the FB/IG pipeline:
   - State file:      state/linkedin_history.json
   - Previews/output: docs/linkedin/
-  - Cadence:         2-3 prime executive posts/day (default 3 -> 09:30, 14:30, 19:30 PKT)
+  - Cadence:         1 high-impact post/day (default 1 -> 18:30 PKT / 13:30 UTC global overlap)
   - Guardrail:       120-minute minimum gap between live posts to protect LinkedIn reach
 
 Usage:

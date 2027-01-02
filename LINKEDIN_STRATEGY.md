@@ -32,7 +32,7 @@ Every post is mapped to one of six authority pillars designed to attract founder
 
 ## 2. Option A Weekly Cadence (`1 High-Impact Post/Day` — 4 Images + 3 Text/Week)
 
-Live analytics proved posting 3–6×/day cannibalized impressions (`14–35` impr/post vs `380` impr on a standalone text post). The automation now publishes **exactly 1 high-impact post/day** at **`09:30 AM PKT`** (`cron: "27 4 * * *"` UTC backup; `cron-job.org`: `30 9 * * *` `Asia/Karachi`) with a **12-hour spacing guard**, **30-day duplicate ID cooldown**, **zero outbound links in post bodies**, and **`.md` auto-link sanitization**:
+Live analytics proved posting 3–6×/day cannibalized impressions (`14–35` impr/post vs `380` impr on a standalone text post). The automation now publishes **exactly 1 high-impact post/day** at **`06:30 PM PKT`** (`13:30 UTC` — prime overlap for **US East Coast `08:30 AM EST`, UK `01:30 PM`, EU `02:30 PM`, GCC `05:30 PM`, and PKT `06:30 PM`**; `cron: "27 13 * * *"` UTC backup; `cron-job.org`: `30 18 * * *` `Asia/Karachi`) with a **12-hour spacing guard**, **30-day duplicate ID cooldown**, **zero outbound links in post bodies**, and **`.md` auto-link sanitization**:
 
 | Day | Format | Pillar & Focus | CTA Rule |
 | --- | --- | --- | --- |
