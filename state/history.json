@@ -1311,6 +1311,28 @@
       "errors": [],
       "status": "LIVE",
       "published_at": "2027-01-02T03:20:53.220010+05:00"
+    },
+    {
+      "date": "2027-01-02",
+      "slot": 2,
+      "id": "ai_2027-01-02_02_ai_automation",
+      "pillar": "AI_AUTOMATION",
+      "layout": "tool_card",
+      "style": "dark_gold_executive_hero",
+      "fb_mode": "photo",
+      "news_url": "",
+      "title": "2 GHANTE KI EDITING",
+      "highlight": "AB 5 MINUTE MEIN",
+      "rel_image": "posts/2027-01-02/slot_02_ai_2027-01-02_02_ai_automation.jpg",
+      "image_url": "https://aftabhussa.github.io/aiwithaftab-autopost/posts/2027-01-02/slot_02_ai_2027-01-02_02_ai_automation.jpg",
+      "full_caption": "2 ghante lagane ke bawajood agar Reels pe reach nahi milti, to masla editing speed ka nahi balkay workflow ka hai. Aaj kal top creators Antigravity aur Claude use karke manually cut lagane ki bajaye AI se pura rough cut aik minute mein tayar kar lete hain.\n\nAgar aap bhi roz ghanto timeline par beth kar bore hotay hain, to yeh simple 3-step automated editing workflow lazmi try karen:\n\n1. Claude ya ChatGPT ko apni raw video ka transcript bhej kar dead silences aur filler words remove karwayen.\n2. Antigravity AI mein cut file import karke dynamic auto-captions aur relevant B-roll clips add karen.\n3. FFmpeg-powered export preset use karke final 4K video bina lag ke export kar len.\n\nAise hi practical AI tools, useful GitHub repos aur daily office work hacks seekhne ke liye @aiwithaftab follow kar lo.\n\nAap apni videos edit karne ke liye konsa software use karte hain? Premiere ya CapCut?\n\n#AIAutomation #NoCode #AIwithAftab #AIAgents",
+      "results": {
+        "facebook": "558140044038859_122204405078694385",
+        "instagram": "17904236448683480"
+      },
+      "errors": [],
+      "status": "LIVE",
+      "published_at": "2027-01-02T11:01:52.715290+05:00"
     }
   ],
   "bank_cursor": 34,
