@@ -305,6 +305,23 @@
       "source": "pinned_schedule",
       "status": "LIVE",
       "published_at": "2027-01-01T09:30:39.521026+05:00"
+    },
+    {
+      "date": "2027-01-02",
+      "slot": 1,
+      "id": "li_ai_2027-01-02_01_personal_b",
+      "pillar": "PERSONAL_BRAND",
+      "card_style": "text_only",
+      "title": "DROP THE BUZZWORDS",
+      "highlight": "SPEAK PLAIN ENGLISH",
+      "rel_image": "",
+      "full_text": "High-ticket buyers do not care about your model weights or transformer attention heads.\n\n1. OUTCOMES: Translate latency and tokens into reduced overhead and saved hours.\n2. GUARDRAILS: Explain limits as safety valves instead of abstract parameters.\n3. STACK: Describe architecture through reliability rather than framework names.\n\nFounders buy certainty. When you strip away the hype and explain systems using plain operational English, trust follows naturally.\n\nHow do you explain complex agent behavior to non-technical stakeholders?\n\n#AgenticAI #AIAgents #AIAutomation #LangGraph",
+      "post_urn": "urn:li:share:7545119387792338944",
+      "image_urn": null,
+      "api_version": "202611",
+      "source": "live_ai",
+      "status": "LIVE",
+      "published_at": "2027-01-02T18:30:40.218351+05:00"
     }
   ],
   "bank_cursor": 3,
